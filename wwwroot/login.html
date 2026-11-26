@@ -1,0 +1,895 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkTrack | Own Your Time</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #101F3C;
+    --panel: #172B4D;
+    --blue: #3B82F6;
+    --blue-light: #60A5FA;
+    --blue-pale: #DBEAFE;
+    --white: #FFFFFF;
+    --muted: #A8B9D2;
+    --line: rgba(255,255,255,.12);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    overflow-x: hidden;
+}
+
+/* Background */
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 550px;
+    height: 550px;
+    border-radius: 50%;
+    background: rgba(59,130,246,.17);
+    filter: blur(100px);
+    top: -250px;
+    left: -150px;
+    pointer-events: none;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    width: 450px;
+    height: 450px;
+    border-radius: 50%;
+    background: rgba(96,165,250,.12);
+    filter: blur(100px);
+    bottom: -200px;
+    right: -100px;
+    pointer-events: none;
+}
+
+.page {
+    width: 100%;
+    max-width: 1120px;
+    min-height: 690px;
+    display: grid;
+    grid-template-columns: 1.08fr .92fr;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    overflow: hidden;
+    background: #142440;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 35px 100px rgba(0,0,0,.4);
+    animation: enter .7s ease;
+}
+
+@keyframes enter {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* LEFT SIDE */
+
+.left {
+    padding: 42px 48px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(145deg, #1C3762, #101F3C);
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-symbol {
+    width: 43px;
+    height: 43px;
+    background: var(--blue);
+    color: white;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    font-size: 26px;
+    font-weight: 800;
+    font-family: 'Space Grotesk';
+}
+
+.brand-name {
+    font-family: 'Space Grotesk';
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.brand-name span {
+    color: var(--blue-light);
+}
+
+.version {
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    border-radius: 30px;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* Hero */
+
+.hero {
+    position: relative;
+    z-index: 2;
+    margin-top: 45px;
+}
+
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--blue-light);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.eyebrow::before {
+    content: "";
+    width: 24px;
+    height: 2px;
+    background: var(--blue-light);
+}
+
+.hero h1 {
+    font-family: 'Space Grotesk';
+    font-size: clamp(43px, 5vw, 67px);
+    line-height: 1.04;
+    letter-spacing: -3px;
+    margin-top: 24px;
+}
+
+.hero h1 span {
+    color: var(--blue-light);
+}
+
+.hero p {
+    color: #B5C5DC;
+    font-size: 14px;
+    line-height: 1.9;
+    margin-top: 23px;
+    max-width: 390px;
+}
+
+/* Clock illustration */
+
+.clock-area {
+    height: 230px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+}
+
+.clock {
+    width: 185px;
+    height: 185px;
+    border: 1px solid rgba(96,165,250,.5);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: radial-gradient(circle, rgba(59,130,246,.15), transparent 70%);
+    box-shadow: 0 0 70px rgba(59,130,246,.12);
+}
+
+.clock::before,
+.clock::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(96,165,250,.18);
+    border-radius: 50%;
+}
+
+.clock::before {
+    inset: -17px;
+}
+
+.clock::after {
+    inset: -34px;
+}
+
+.clock-center {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    position: absolute;
+    z-index: 3;
+}
+
+.hand {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: bottom center;
+    border-radius: 10px;
+}
+
+.hand-hour {
+    height: 45px;
+    width: 4px;
+    background: white;
+    transform: translateX(-50%) rotate(40deg);
+}
+
+.hand-minute {
+    height: 65px;
+    width: 3px;
+    background: var(--blue-light);
+    transform: translateX(-50%) rotate(150deg);
+}
+
+.clock-number {
+    position: absolute;
+    font-family: 'Space Grotesk';
+    font-size: 11px;
+    color: #B5C5DC;
+}
+
+.n12 { top: 13px; }
+.n3 { right: 15px; }
+.n6 { bottom: 13px; }
+.n9 { left: 15px; }
+
+.orbit-dot {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--blue-light);
+    box-shadow: 0 0 16px var(--blue-light);
+    top: 15px;
+    right: 28%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    50% {
+        box-shadow: 0 0 25px 8px rgba(96,165,250,.15);
+    }
+}
+
+.clock-caption {
+    position: absolute;
+    right: 0;
+    bottom: 20px;
+    color: #A8B9D2;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.bottom-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    color: #91A6C3;
+    font-size: 11px;
+}
+
+.live {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #60A5FA;
+}
+
+/* RIGHT SIDE */
+
+.right {
+    background: #F8FAFC;
+    color: #17223B;
+    padding: 55px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.form-top {
+    margin-bottom: 36px;
+}
+
+.form-top .tag {
+    display: inline-block;
+    background: #DBEAFE;
+    color: #1D4ED8;
+    border-radius: 30px;
+    padding: 7px 12px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.form-top h2 {
+    font-family: 'Space Grotesk';
+    font-size: 34px;
+    letter-spacing: -1.5px;
+    margin-top: 20px;
+}
+
+.form-top p {
+    color: #78869B;
+    font-size: 13px;
+    margin-top: 9px;
+    line-height: 1.7;
+}
+
+.field {
+    margin-bottom: 23px;
+}
+
+.field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 9px;
+    color: #34415B;
+}
+
+.input-wrap {
+    position: relative;
+}
+
+.input-wrap input {
+    width: 100%;
+    height: 53px;
+    border: 1px solid #DCE5F0;
+    border-radius: 10px;
+    padding: 0 45px;
+    background: #FFFFFF;
+    outline: none;
+    color: #17223B;
+    font-family: 'DM Sans';
+    font-size: 13px;
+    transition: .2s;
+}
+
+.input-wrap input:focus {
+    border-color: #3B82F6;
+    box-shadow: 0 0 0 4px rgba(59,130,246,.12);
+}
+
+.input-wrap input::placeholder {
+    color: #A6B1C1;
+}
+
+.field-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #8292A8;
+    font-size: 16px;
+}
+
+.toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #2563EB;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 3px 0 27px;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: #6D7B90;
+    cursor: pointer;
+}
+
+.remember input {
+    accent-color: #2563EB;
+    width: 15px;
+    height: 15px;
+}
+
+.forgot {
+    color: #2563EB;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.forgot:hover {
+    text-decoration: underline;
+}
+
+/* Login button */
+
+.submit {
+    height: 54px;
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(100deg, #2563EB, #3B82F6);
+    color: white;
+    font-family: 'Space Grotesk';
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transition: .25s;
+    box-shadow: 0 8px 20px rgba(37,99,235,.2);
+}
+
+.submit:hover {
+    background: linear-gradient(100deg, #1D4ED8, #2563EB);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 25px rgba(37,99,235,.3);
+}
+
+.submit:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.arrow {
+    font-size: 20px;
+    transition: .2s;
+}
+
+.submit:hover .arrow {
+    transform: translateX(5px);
+}
+
+.message {
+    min-height: 38px;
+    margin-top: 16px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.divider {
+    height: 1px;
+    background: #E3EAF3;
+    margin: 24px 0;
+}
+
+.security {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    color: #8996A8;
+    font-size: 10px;
+}
+
+.security span {
+    color: #2563EB;
+}
+
+.footer {
+    text-align: center;
+    color: #A0AABB;
+    font-size: 10px;
+    margin-top: 35px;
+}
+
+/* Responsive */
+
+@media(max-width: 850px) {
+    body {
+        padding: 15px;
+    }
+
+    .page {
+        max-width: 520px;
+        grid-template-columns: 1fr;
+    }
+
+    .left {
+        min-height: 440px;
+        padding: 30px;
+    }
+
+    .hero {
+        margin-top: 35px;
+    }
+
+    .hero h1 {
+        font-size: 46px;
+    }
+
+    .clock-area {
+        height: 160px;
+    }
+
+    .clock {
+        width: 125px;
+        height: 125px;
+    }
+
+    .hand-hour {
+        height: 30px;
+    }
+
+    .hand-minute {
+        height: 43px;
+    }
+
+    .right {
+        padding: 42px 35px;
+    }
+}
+
+@media(max-width: 430px) {
+    .left {
+        padding: 25px;
+    }
+
+    .right {
+        padding: 35px 24px;
+    }
+
+    .hero h1 {
+        font-size: 39px;
+    }
+
+    .form-top h2 {
+        font-size: 29px;
+    }
+
+    .version {
+        display: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <!-- LEFT DESIGN PANEL -->
+    <section class="left">
+
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-symbol">W.</div>
+                <div class="brand-name">Work<span>Track</span></div>
+            </div>
+
+            <div class="version">WORKSPACE · 2026</div>
+        </div>
+
+        <div class="hero">
+            <div class="eyebrow">Time is your advantage</div>
+
+            <h1>
+                Make every<br>
+                minute <span>count.</span>
+            </h1>
+
+            <p>
+                One workspace. Better productivity.
+                Smarter teams. Take control of your
+                workday with WorkTrack.
+            </p>
+        </div>
+
+        <div class="clock-area">
+
+            <div class="clock">
+                <span class="clock-number n12">12</span>
+                <span class="clock-number n3">03</span>
+                <span class="clock-number n6">06</span>
+                <span class="clock-number n9">09</span>
+
+                <div class="hand hand-hour"></div>
+                <div class="hand hand-minute"></div>
+                <div class="clock-center"></div>
+            </div>
+
+            <div class="orbit-dot"></div>
+            <div class="clock-caption">YOUR TIME. YOUR PROGRESS.</div>
+
+        </div>
+
+        <div class="bottom-info">
+            <div>Designed for focused teams.</div>
+            <div class="live">
+                <span class="live-dot"></span>
+                SYSTEM READY
+            </div>
+        </div>
+
+    </section>
+
+    <!-- LOGIN PANEL -->
+    <section class="right">
+
+        <div class="form-top">
+            <div class="tag">✦ Your workspace awaits</div>
+
+            <h2>Welcome back.</h2>
+
+            <p>
+                Sign in to continue where you left off.
+                Enter your account details below.
+            </p>
+        </div>
+
+        <form id="loginForm">
+
+            <div class="field">
+                <label for="email">EMAIL ADDRESS</label>
+
+                <div class="input-wrap">
+                    <span class="field-icon">✉</span>
+
+                    <input
+                        type="email"
+                        id="email"
+                        placeholder="Enter your email address"
+                        autocomplete="username"
+                        required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="password">PASSWORD</label>
+
+                <div class="input-wrap">
+                    <span class="field-icon">⌑</span>
+
+                    <input
+                        type="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        class="password-input"
+                        autocomplete="current-password"
+                        required
+                        style="padding-right:65px">
+
+                    <button
+                        type="button"
+                        class="toggle"
+                        id="togglePassword">
+                        SHOW
+                    </button>
+                </div>
+            </div>
+
+            <div class="options">
+
+                <label class="remember">
+                    <input type="checkbox" id="rememberMe">
+                    Remember me
+                </label>
+
+                <a href="#" class="forgot" id="forgotPassword">
+                    Forgot password?
+                </a>
+
+            </div>
+
+            <button type="submit" class="submit" id="loginButton">
+                <span>Sign in to WorkTrack</span>
+                <span class="arrow">→</span>
+            </button>
+
+            <p class="message" id="message" aria-live="polite"></p>
+
+        </form>
+
+        <div class="divider"></div>
+
+        <div class="security">
+            <span>▣</span>
+            Your workspace is protected by secure authentication
+        </div>
+
+        <div class="footer">
+            © 2026 WorkTrack · All rights reserved
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+const API_URL = "/api/auth/login";
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+// Show / hide password
+document.getElementById("togglePassword")
+.addEventListener("click", function() {
+
+    const password = document.getElementById("password");
+
+    if (password.type === "password") {
+        password.type = "text";
+        this.textContent = "HIDE";
+    } else {
+        password.type = "password";
+        this.textContent = "SHOW";
+    }
+});
+
+// Login
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const rememberMe = document.getElementById("rememberMe").checked;
+
+    message.style.color = "#2563EB";
+    message.textContent = "Checking your account...";
+
+    loginButton.disabled = true;
+    loginButton.innerHTML = "<span>Signing in...</span>";
+
+    try {
+
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        });
+
+        const responseText = await response.text();
+
+        let result = {};
+
+        try {
+            result = responseText ? JSON.parse(responseText) : {};
+        } catch {
+            throw new Error("Invalid server response. Check your API.");
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Invalid email or password."
+            );
+        }
+
+        const dashboards = {
+            Admin: "/admin/index.html",
+            Manager1: "/manager1/index.html",
+            Manager2: "/manager2/index.html",
+            Employee: "/employee/index.html"
+        };
+
+        const dashboard = dashboards[result.role];
+
+        if (!result.token || !dashboard) {
+            throw new Error("Invalid login information or user role.");
+        }
+
+        if (result.dashboard && result.dashboard !== dashboard) {
+            throw new Error("Dashboard does not match your assigned role.");
+        }
+
+        // Clear old session information
+        const keys = [
+            "authToken",
+            "userRole",
+            "userName",
+            "userId"
+        ];
+
+        keys.forEach(key => {
+            sessionStorage.removeItem(key);
+            localStorage.removeItem(key);
+        });
+
+        // Store authentication information
+        const storage = rememberMe ? localStorage : sessionStorage;
+
+        storage.setItem("authToken", result.token);
+        storage.setItem("userRole", result.role);
+        storage.setItem("userName", result.fullName || "");
+        storage.setItem("userId", result.userId ?? "");
+
+        message.style.color = "#2563EB";
+        message.textContent = "Welcome back! Opening your dashboard...";
+
+        window.location.href = dashboard;
+
+    } catch (error) {
+
+        message.style.color = "#DC3545";
+        message.textContent = error.message;
+
+        loginButton.disabled = false;
+        loginButton.innerHTML =
+            "<span>Sign in to WorkTrack</span><span class='arrow'>→</span>";
+
+        console.error("Login error:", error);
+    }
+});
+
+// Forgot password
+document.getElementById("forgotPassword")
+.addEventListener("click", function(event) {
+    event.preventDefault();
+
+    alert(
+        "Please contact your system administrator to reset your password."
+    );
+});
+</script>
+
+</body>
+</html>

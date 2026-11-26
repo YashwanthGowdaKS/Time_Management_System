@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager 2 Dashboard | WorkTrack</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #ecfdf5;
+            padding: 40px 20px;
+            color: #123c35;
+        }
+
+        .dashboard {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(120deg, #064e3b, #0f766e, #14b8a6);
+            padding: 45px 40px;
+            border-radius: 24px;
+            color: white;
+            margin-bottom: 38px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(6, 78, 59, 0.22);
+        }
+
+        .header::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border: 35px solid rgba(255, 255, 255, 0.10);
+            border-radius: 50%;
+            right: -55px;
+            top: -85px;
+        }
+
+        .header h1 {
+            font-size: 34px;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 16px;
+            color: #ccfbf1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-size: 23px;
+            margin-bottom: 24px;
+            color: #115e59;
+        }
+
+        nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 24px;
+        }
+
+        nav a {
+            background: white;
+            color: #115e59;
+            text-decoration: none;
+            padding: 32px 25px;
+            border-radius: 20px;
+            font-size: 17px;
+            font-weight: 650;
+            border: 1px solid #ccfbf1;
+            box-shadow: 0 7px 22px rgba(15, 118, 110, 0.07);
+            transition: all 0.35s ease;
+            position: relative;
+            overflow: hidden;
+            min-height: 110px;
+            display: flex;
+            align-items: center;
+        }
+
+        nav a::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 5px;
+            height: 100%;
+            background: #14b8a6;
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover {
+            transform: translateY(-9px);
+            background: #f0fdfa;
+            border-color: #5eead4;
+            box-shadow: 0 15px 30px rgba(15, 118, 110, 0.16);
+        }
+
+        nav a:hover::before {
+            width: 9px;
+        }
+
+        .logout-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 40px;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #0f766e, #064e3b);
+            color: white;
+            padding: 14px 34px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 7px 18px rgba(6, 78, 59, 0.18);
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(135deg, #115e59, #022c22);
+            box-shadow: 0 12px 22px rgba(6, 78, 59, 0.25);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            .header {
+                padding: 30px 23px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            nav {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="dashboard">
+
+        <div class="header">
+            <h1>Manager 2 Dashboard</h1>
+            <p>Lead your team, manage approvals and track team performance.</p>
+        </div>
+
+        <h2 class="section-title">Team Management</h2>
+
+        <nav>
+            <a href="/manager2/team.html">👥 &nbsp; Assigned Employees</a>
+            <a href="/manager2/approvals.html">📋 &nbsp; Approve / Reject Timesheets</a>
+            <a href="/manager2/team-reports.html">📊 &nbsp; Team Reports</a>
+            <a href="/manager2/notifications.html">🔔 &nbsp; Notifications</a>
+        </nav>
+
+        <div class="logout-container">
+            <button type="button" class="logout-btn" onclick="logout()">
+                Logout ↪
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const token =
+            sessionStorage.getItem("authToken") ||
+            localStorage.getItem("authToken");
+
+        const role =
+            sessionStorage.getItem("userRole") ||
+            localStorage.getItem("userRole");
+
+        // Protect Manager 2 dashboard
+        if (!token) {
+            window.location.replace("/login.html");
+        } else if (role !== "Manager2") {
+            alert("You are not authorized to access Manager 2 dashboard.");
+            window.location.replace("/login.html");
+        }
+
+        function logout() {
+            const keys = [
+                "authToken",
+                "userRole",
+                "userName",
+                "userId"
+            ];
+
+            keys.forEach(function(key) {
+                sessionStorage.removeItem(key);
+                localStorage.removeItem(key);
+            });
+
+            window.location.href = "/login.html";
+        }
+    </script>
+
+</body>
+</html>

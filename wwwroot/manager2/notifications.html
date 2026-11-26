@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manager 2 | Notifications</title>
+
+<style>
+:root {
+    --navy: #14532d;
+    --green: #15803d;
+    --light-green: #22c55e;
+    --bg: #f0fdf4;
+    --text: #253b2d;
+    --muted: #718096;
+    --border: #dcfce7;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.sidebar {
+    position: fixed;
+    width: 250px;
+    height: 100vh;
+    background: var(--navy);
+    color: white;
+    padding: 25px 16px;
+}
+
+.brand {
+    font-size: 24px;
+    font-weight: bold;
+    padding: 5px 12px 30px;
+}
+
+.brand span { color: var(--light-green); }
+
+.manager-info {
+    background: rgba(255,255,255,.08);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.manager-info h3 { font-size: 15px; margin-bottom: 6px; }
+.manager-info p { color: #bbf7d0; font-size: 12px; }
+
+.nav-title {
+    color: #a7c9b0;
+    font-size: 11px;
+    margin: 20px 12px 10px;
+    text-transform: uppercase;
+}
+
+.nav-link {
+    display: block;
+    color: #dcfce7;
+    text-decoration: none;
+    padding: 13px 14px;
+    margin: 5px 0;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.nav-link:hover, .nav-link.active {
+    background: var(--green);
+    color: white;
+}
+
+.logout {
+    position: absolute;
+    bottom: 25px;
+    left: 16px;
+    right: 16px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.main {
+    margin-left: 250px;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+h1, h2 { color: var(--navy); }
+
+.topbar p {
+    color: var(--muted);
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+.badge {
+    background: #dcfce7;
+    color: #166534;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.stat-card, .content-card {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 { font-size: 27px; }
+
+.content-card { padding: 24px; }
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.content-header h2 { font-size: 19px; }
+
+.refresh-btn {
+    background: #dcfce7;
+    color: var(--green);
+    border: none;
+    padding: 10px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.notification {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 18px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.notification:last-child { border-bottom: none; }
+
+.notification-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #dcfce7;
+    color: var(--green);
+    font-size: 19px;
+}
+
+.notification h3 {
+    color: var(--navy);
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.notification p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.notification small {
+    display: block;
+    color: #94a3b8;
+    margin-top: 7px;
+    font-size: 11px;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+}
+
+.message {
+    padding: 12px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: none;
+}
+
+@media(max-width:850px) {
+    .sidebar { width: 200px; }
+    .main { margin-left: 200px; padding: 20px; }
+    .stats { grid-template-columns: 1fr; }
+}
+
+@media(max-width:600px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+    .logout {
+        position: static;
+        width: 100%;
+        margin-top: 15px;
+    }
+    .main { margin-left: 0; padding: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">Work<span>Track</span></div>
+
+    <div class="manager-info">
+        <h3 id="managerName">Manager 2</h3>
+        <p>Team Management Portal</p>
+    </div>
+
+    <div class="nav-title">Main Menu</div>
+
+    <a href="/manager2/index.html" class="nav-link">Dashboard</a>
+    <a href="/manager2/team.html" class="nav-link">My Team</a>
+    <a href="/manager2/approvals.html" class="nav-link">Approvals</a>
+    <a href="/manager2/team-reports.html" class="nav-link">Team Reports</a>
+    <a href="/manager2/notifications.html" class="nav-link active">Notifications</a>
+
+    <button class="logout" onclick="logout()">Logout</button>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Notifications</h1>
+            <p>Stay updated about your team's activities.</p>
+        </div>
+        <div class="badge">MANAGER 2</div>
+    </header>
+
+    <section class="stats">
+        <div class="stat-card">
+            <p>Total Notifications</p>
+            <h2 id="totalCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Unread Notifications</p>
+            <h2 id="unreadCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Approval Notifications</p>
+            <h2 id="approvalCount">0</h2>
+        </div>
+    </section>
+
+    <section class="content-card">
+        <div class="content-header">
+            <h2>Recent Updates</h2>
+            <button class="refresh-btn" onclick="loadNotifications()">
+                Refresh
+            </button>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div id="notificationList">
+            <div class="empty">Loading notifications...</div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+const API_URL = "/api/manager";
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
+
+const managerName =
+    sessionStorage.getItem("userName") ||
+    localStorage.getItem("userName") ||
+    "Manager 2";
+
+document.getElementById("managerName").textContent = managerName;
+
+let notifications = [];
+
+if (!token) {
+    window.location.replace("/login.html");
+} else if (role !== "Manager2") {
+    alert("You are not authorized to access this page.");
+    window.location.replace("/login.html");
+}
+
+async function loadNotifications() {
+    const list = document.getElementById("notificationList");
+
+    list.innerHTML = '<div class="empty">Loading notifications...</div>';
+
+    try {
+        const response = await fetch(`${API_URL}/notifications`, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`Unable to load notifications. Status: ${response.status}`);
+        }
+
+        notifications = await response.json();
+
+        if (!Array.isArray(notifications)) {
+            throw new Error("Unexpected notifications API response.");
+        }
+
+        updateStats();
+        displayNotifications();
+
+    } catch (error) {
+        console.error(error);
+
+        const message = document.getElementById("message");
+        message.textContent = error.message;
+        message.style.display = "block";
+
+        list.innerHTML = '<div class="empty">Could not load notifications.</div>';
+    }
+}
+
+function updateStats() {
+    document.getElementById("totalCount").textContent =
+        notifications.length;
+
+    document.getElementById("unreadCount").textContent =
+        notifications.filter(n => n.isRead === false || n.isRead === 0).length;
+
+    document.getElementById("approvalCount").textContent =
+        notifications.filter(n =>
+            String(n.type || "").toLowerCase().includes("approval")
+        ).length;
+}
+
+function displayNotifications() {
+    const list = document.getElementById("notificationList");
+
+    if (notifications.length === 0) {
+        list.innerHTML = '<div class="empty">No notifications available.</div>';
+        return;
+    }
+
+    list.innerHTML = notifications.map(n => `
+        <div class="notification">
+            <div class="notification-icon">🔔</div>
+            <div>
+                <h3>${escapeHtml(n.title || "Team Update")}</h3>
+                <p>${escapeHtml(n.message || "You have a new notification.")}</p>
+                <small>${escapeHtml(formatDate(n.createdAt))}</small>
+            </div>
+        </div>
+    `).join("");
+}
+
+function formatDate(value) {
+    if (!value) return "Date unavailable";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? String(value)
+        : date.toLocaleString("en-IN");
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+}
+
+function logout() {
+    ["authToken", "userRole", "userName", "userId"].forEach(key => {
+        sessionStorage.removeItem(key);
+        localStorage.removeItem(key);
+    });
+
+    window.location.href = "/login.html";
+}
+
+if (token && role === "Manager2") {
+    loadNotifications();
+}
+</script>
+
+</body>
+</html>

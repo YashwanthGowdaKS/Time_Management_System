@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manager 1 | My Team - WorkTrack</title>
+
+<style>
+:root {
+    --navy:#142b4a;
+    --blue:#2563eb;
+    --sky:#38bdf8;
+    --bg:#f1f5fb;
+    --white:#fff;
+    --text:#25344a;
+    --muted:#718096;
+    --border:#e2eaf3;
+    --green:#16a34a;
+    --red:#dc2626;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:var(--bg);color:var(--text)}
+
+.sidebar{
+    position:fixed;left:0;top:0;width:250px;height:100vh;
+    background:var(--navy);color:white;padding:25px 16px;z-index:5
+}
+.brand{font-size:24px;font-weight:bold;padding:5px 12px 30px}
+.brand span{color:var(--sky)}
+.manager-info{background:#ffffff14;padding:16px;border-radius:12px;margin-bottom:25px}
+.manager-info h3{font-size:15px;margin-bottom:6px}
+.manager-info p{color:#b9cbe0;font-size:12px}
+.nav-title{color:#91a8c4;font-size:11px;margin:20px 12px 10px;text-transform:uppercase;letter-spacing:1px}
+.nav-link{display:block;color:#d7e4f3;text-decoration:none;padding:13px 14px;margin:5px 0;border-radius:8px;font-size:14px}
+.nav-link:hover,.nav-link.active{background:var(--blue);color:white}
+.logout{position:absolute;bottom:25px;left:16px;right:16px;background:#dc3545;color:white;border:0;padding:13px;border-radius:8px;cursor:pointer;font-size:14px}
+
+.main{margin-left:250px;padding:30px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:28px}
+.topbar h1{color:var(--navy);font-size:27px}
+.topbar p{color:var(--muted);margin-top:7px;font-size:14px}
+.manager-badge{background:#dbeafe;color:#1d4ed8;padding:10px 16px;border-radius:20px;font-size:13px;font-weight:bold}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:25px}
+.stat-card,.content-card{background:white;border:1px solid var(--border);box-shadow:0 3px 12px #142b4a0a}
+.stat-card{padding:22px;border-radius:13px}
+.stat-card p{color:var(--muted);font-size:13px;margin-bottom:12px}
+.stat-card h2{color:var(--navy);font-size:28px}
+
+.content-card{border-radius:14px;padding:24px}
+.content-header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.content-header h2{color:var(--navy);font-size:19px}
+.header-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.filters{display:grid;grid-template-columns:minmax(200px,1.5fr) repeat(2,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.field{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:8px;background:white;color:var(--text);outline:none;font-size:13px}
+.field:focus{border-color:var(--blue)}
+
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th{background:#f3f7fc;color:#52647c;font-size:12px;text-align:left;padding:15px 12px}
+td{padding:15px 12px;border-bottom:1px solid #edf1f6;font-size:13px;vertical-align:middle}
+.employee-cell{display:flex;align-items:center;gap:11px}
+.avatar{width:38px;height:38px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-weight:bold}
+.employee-name{font-weight:bold;color:var(--navy)}
+.employee-email{color:var(--muted);font-size:12px;margin-top:5px}
+
+.status{display:inline-block;padding:6px 11px;border-radius:20px;font-size:11px;font-weight:bold}
+.active-status{background:#dcfce7;color:#15803d}
+.inactive-status{background:#fee2e2;color:#b91c1c}
+
+.actions{display:flex;gap:7px;align-items:center}
+.action-btn{border:0;border-radius:7px;padding:8px 10px;cursor:pointer;font-size:12px;font-weight:bold}
+.view-btn{background:#eaf2ff;color:#2563eb}
+.edit-btn{background:#fff7ed;color:#c2410c}
+.delete-btn{background:#fee2e2;color:#b91c1c}
+.action-btn:disabled{opacity:.4;cursor:not-allowed}
+
+.primary-btn{background:var(--blue);color:white;border:0;padding:11px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:bold}
+.primary-btn:hover{background:#1d4ed8}
+.refresh-btn{border:1px solid var(--border);background:white;color:var(--navy);padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:bold}
+.refresh-btn:hover{background:#f3f7fc}
+
+.message{display:none;padding:13px 15px;border-radius:8px;margin-bottom:15px;font-size:13px}
+.message.error{display:block;color:#b91c1c;background:#fee2e2}
+.message.success{display:block;color:#166534;background:#dcfce7}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+
+.modal-backdrop{
+    display:none;position:fixed;inset:0;background:#0f172a99;
+    z-index:20;align-items:center;justify-content:center;padding:18px
+}
+.modal-backdrop.show{display:flex}
+.modal{
+    background:white;width:100%;max-width:650px;max-height:90vh;
+    overflow-y:auto;border-radius:16px;box-shadow:0 20px 60px #0003
+}
+.modal-header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:20px 24px;border-bottom:1px solid var(--border)
+}
+.modal-header h2{font-size:19px;color:var(--navy)}
+.close-btn{border:0;background:#f1f5f9;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;color:#475569}
+.modal-body{padding:24px}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;padding:18px 24px;border-top:1px solid var(--border)}
+
+.profile-top{display:flex;align-items:center;gap:16px;padding:18px;border-radius:12px;background:#f1f6fc;margin-bottom:22px}
+.profile-avatar{width:62px;height:62px;display:grid;place-items:center;border-radius:50%;background:#dbeafe;color:#1d4ed8;font-size:21px;font-weight:bold;flex-shrink:0}
+.profile-top h3{color:var(--navy);font-size:18px;margin-bottom:6px}
+.profile-top p{color:var(--muted);font-size:13px}
+.section-title{font-size:13px;color:#64748b;text-transform:uppercase;letter-spacing:.7px;margin:20px 0 12px}
+.details-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-item{background:#f8fafc;border:1px solid #edf1f6;padding:14px;border-radius:9px;min-width:0}
+.detail-item small{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}
+.detail-item strong{font-size:13px;color:var(--navy);overflow-wrap:anywhere}
+
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:bold;color:#475569;margin-bottom:7px}
+.form-help{display:block;color:var(--muted);font-size:11px;margin-top:6px}
+.btn{border:0;padding:11px 17px;border-radius:8px;font-weight:bold;cursor:pointer}
+.btn-secondary{background:#e2e8f0;color:#334155}
+.btn-primary{background:var(--blue);color:white}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+
+@media(max-width:900px){
+    .sidebar{width:205px}
+    .main{margin-left:205px;padding:22px}
+    .filters{grid-template-columns:1fr 1fr}
+    .filters input{grid-column:1/-1}
+}
+@media(max-width:650px){
+    .sidebar{position:relative;width:100%;height:auto}
+    .logout{position:static;width:100%;margin-top:15px}
+    .main{margin-left:0;padding:16px}
+    .stats{grid-template-columns:1fr}
+    .filters{grid-template-columns:1fr}
+    .filters input{grid-column:auto}
+    .details-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">Work<span>Track</span></div>
+
+    <div class="manager-info">
+        <h3 id="managerName">Manager 1</h3>
+        <p>Team Management Portal</p>
+    </div>
+
+    <div class="nav-title">Main Menu</div>
+    <a href="/manager1/index.html" class="nav-link">Dashboard</a>
+    <a href="/manager1/team.html" class="nav-link active">My Team</a>
+    <a href="/manager1/approvals.html" class="nav-link">Approvals</a>
+    <a href="/manager1/team-reports.html" class="nav-link">Team Reports</a>
+    <a href="/manager1/notifications.html" class="nav-link">Notifications</a>
+
+    <button class="logout" onclick="logout()">Logout</button>
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>My Team</h1>
+            <p>Manage, organize and monitor your organization's workforce.</p>
+        </div>
+        <div class="manager-badge">MANAGER 1</div>
+    </header>
+
+    <section class="stats">
+        <div class="stat-card">
+            <p>Total Employees</p>
+            <h2 id="totalEmployees">0</h2>
+        </div>
+        <div class="stat-card">
+            <p>Active Employees</p>
+            <h2 id="activeEmployees">0</h2>
+        </div>
+        <div class="stat-card">
+            <p>Inactive Employees</p>
+            <h2 id="inactiveEmployees">0</h2>
+        </div>
+    </section>
+
+    <section class="content-card">
+        <div class="content-header">
+            <h2>Employee Details</h2>
+            <div class="header-actions">
+                <button class="refresh-btn" onclick="loadTeam()">↻ Refresh</button>
+                <button class="primary-btn" onclick="addEmployee()">+ Add Employee</button>
+            </div>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="filters">
+            <input id="searchInput" class="field" type="search"
+                   placeholder="Search name, email or employee ID...">
+
+            <select id="departmentFilter" class="field">
+                <option value="">All Departments</option>
+            </select>
+
+            <select id="statusFilter" class="field">
+                <option value="">All Statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Employee ID</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="teamTable">
+                    <tr><td colspan="5" class="empty">Loading team members...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div class="modal-backdrop" id="employeeModal" onclick="backdropClose(event)">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">Employee Details</h2>
+            <button class="close-btn" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer" id="modalFooter"></div>
+    </div>
+</div>
+
+<script>
+const API_URL = "/api/Manager/employees";
+const DEPARTMENT_URL = "/api/Manager/departments";
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
+
+const managerName =
+    sessionStorage.getItem("userName") ||
+    localStorage.getItem("userName") ||
+    "Manager 1";
+
+let employees = [];
+let departments = [];
+
+document.getElementById("managerName").textContent = managerName;
+
+if (!token) {
+    window.location.href = "/login.html";
+} else if (role !== "Manager1") {
+    alert("You are not authorized to access Manager 1's team.");
+    window.location.href = "/login.html";
+}
+
+function authHeaders(json = false) {
+    const headers = { Authorization: `Bearer ${token}` };
+    if (json) headers["Content-Type"] = "application/json";
+    return headers;
+}
+
+function isActive(employee) {
+    const value = employee.isActive ?? employee.IsActive;
+
+    return value === true ||
+           value === 1 ||
+           value === "1" ||
+           String(value).toLowerCase() === "true";
+}
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+function initials(name) {
+    return String(name || "Employee")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0] || "")
+        .join("")
+        .toUpperCase();
+}
+
+function showMessage(text, type = "error") {
+    const message = document.getElementById("message");
+    message.textContent = text;
+    message.className = "message " + type;
+    message.style.display = "block";
+}
+
+function hideMessage() {
+    const message = document.getElementById("message");
+    message.style.display = "none";
+}
+
+async function loadDepartments() {
+    const response = await fetch(DEPARTMENT_URL, {
+        headers: authHeaders()
+    });
+
+    if (!response.ok) {
+        throw new Error("Could not load departments. Check the departments API.");
+    }
+
+    departments = await response.json();
+
+    if (!Array.isArray(departments)) {
+        throw new Error("Invalid departments API response.");
+    }
+
+    populateDepartmentFilter();
+}
+
+function populateDepartmentFilter() {
+    const select = document.getElementById("departmentFilter");
+    const selected = select.value;
+
+    select.innerHTML = '<option value="">All Departments</option>';
+
+    departments.forEach(department => {
+        const option = document.createElement("option");
+        option.value = department.departmentName;
+        option.textContent = department.departmentName;
+        select.appendChild(option);
+    });
+
+    select.value = selected;
+}
+
+async function loadTeam() {
+    const table = document.getElementById("teamTable");
+    table.innerHTML = '<tr><td colspan="5" class="empty">Loading team members...</td></tr>';
+    hideMessage();
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "GET",
+            headers: authHeaders()
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            throw new Error("Your session is invalid or you do not have permission.");
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to load employees. API returned " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+            throw new Error("Unexpected response from the employees API.");
+        }
+
+        employees = data;
+
+        await loadDepartments();
+
+        updateStats();
+        applyFilters();
+
+    } catch (error) {
+        console.error("Team loading error:", error);
+        showMessage(error.message);
+        table.innerHTML = '<tr><td colspan="5" class="empty">Could not load employees. Check the server and API.</td></tr>';
+    }
+}
+
+function updateStats() {
+    const active = employees.filter(isActive).length;
+
+    document.getElementById("totalEmployees").textContent = employees.length;
+    document.getElementById("activeEmployees").textContent = active;
+    document.getElementById("inactiveEmployees").textContent = employees.length - active;
+}
+
+function applyFilters() {
+    const search = document.getElementById("searchInput").value.trim().toLowerCase();
+    const department = document.getElementById("departmentFilter").value;
+    const status = document.getElementById("statusFilter").value;
+
+    const filtered = employees.filter(employee => {
+        const matchesSearch =
+            String(employee.fullName || "").toLowerCase().includes(search) ||
+            String(employee.email || "").toLowerCase().includes(search) ||
+            String(employee.userId || "").includes(search);
+
+        const matchesDepartment =
+            !department || employee.departmentName === department;
+
+        const active = isActive(employee);
+
+        const matchesStatus =
+            !status ||
+            (status === "active" && active) ||
+            (status === "inactive" && !active);
+
+        return matchesSearch && matchesDepartment && matchesStatus;
+    });
+
+    displayEmployees(filtered);
+}
+
+document.getElementById("searchInput").addEventListener("input", applyFilters);
+document.getElementById("departmentFilter").addEventListener("change", applyFilters);
+document.getElementById("statusFilter").addEventListener("change", applyFilters);
+
+function displayEmployees(data) {
+    const table = document.getElementById("teamTable");
+
+    if (data.length === 0) {
+        table.innerHTML = '<tr><td colspan="5" class="empty">No employees match your search or filters.</td></tr>';
+        return;
+    }
+
+    table.innerHTML = data.map(employee => {
+        const id = Number(employee.userId);
+        const active = isActive(employee);
+
+        return `
+            <tr>
+                <td>
+                    <div class="employee-cell">
+                        <div class="avatar">${escapeHtml(initials(employee.fullName))}</div>
+                        <div>
+                            <div class="employee-name">${escapeHtml(employee.fullName)}</div>
+                            <div class="employee-email">${escapeHtml(employee.email)}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>${id}</td>
+                <td>${escapeHtml(employee.departmentName || "Not assigned")}</td>
+                <td>
+                    <span class="status ${active ? "active-status" : "inactive-status"}">
+                        ${active ? "Active" : "Inactive"}
+                    </span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <button class="action-btn view-btn" onclick="viewEmployee(${id})">View</button>
+                        <button class="action-btn edit-btn"
+                            onclick="editEmployee(${id})">Edit</button>
+                        <button class="action-btn delete-btn"
+                            ${active ? "" : "disabled"}
+                            onclick="deleteEmployee(${id})">Delete</button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+/* Modal functions */
+
+function openModal(title, body, footer) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalBody").innerHTML = body;
+    document.getElementById("modalFooter").innerHTML = footer;
+    document.getElementById("employeeModal").classList.add("show");
+}
+
+function closeModal() {
+    document.getElementById("employeeModal").classList.remove("show");
+}
+
+function backdropClose(event) {
+    if (event.target.id === "employeeModal") closeModal();
+}
+
+function departmentOptions(selectedId = null) {
+    return `
+        <option value="">Not assigned</option>
+        ${departments.map(department => `
+            <option value="${department.departmentId}"
+                ${Number(selectedId) === Number(department.departmentId) ? "selected" : ""}>
+                ${escapeHtml(department.departmentName)}
+            </option>
+        `).join("")}
+    `;
+}
+
+/* Add Employee */
+
+function addEmployee() {
+    const body = `
+        <form id="addEmployeeForm">
+            <div class="form-group">
+                <label for="addFullName">Employee Name *</label>
+                <input class="field" id="addFullName" maxlength="100"
+                       placeholder="Enter full name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="addEmail">Email Address *</label>
+                <input class="field" id="addEmail" type="email" maxlength="100"
+                       placeholder="Enter email address" required>
+            </div>
+
+            <div class="form-group">
+                <label for="addPassword">Temporary Password *</label>
+                <input class="field" id="addPassword" type="password"
+                       minlength="8" placeholder="Minimum 8 characters" required>
+                <small class="form-help">The employee can use this password to log in.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="addDepartment">Department</label>
+                <select class="field" id="addDepartment">
+                    ${departmentOptions()}
+                </select>
+            </div>
+        </form>
+    `;
+
+    const footer = `
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="addEmployeeBtn" onclick="saveNewEmployee()">Add Employee</button>
+    `;
+
+    openModal("Add New Employee", body, footer);
+}
+
+async function saveNewEmployee() {
+    const form = document.getElementById("addEmployeeForm");
+
+    if (!form.reportValidity()) return;
+
+    const fullName = document.getElementById("addFullName").value.trim();
+    const email = document.getElementById("addEmail").value.trim();
+    const password = document.getElementById("addPassword").value;
+    const departmentValue = document.getElementById("addDepartment").value;
+
+    const departmentId = departmentValue ? Number(departmentValue) : null;
+
+    const button = document.getElementById("addEmployeeBtn");
+    button.disabled = true;
+    button.textContent = "Adding...";
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: authHeaders(true),
+            body: JSON.stringify({
+                fullName,
+                email,
+                password,
+                departmentId
+            })
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not add employee.");
+        }
+
+        closeModal();
+        await loadTeam();
+        showMessage(result.message || "Employee added successfully.", "success");
+
+    } catch (error) {
+        alert(error.message);
+        button.disabled = false;
+        button.textContent = "Add Employee";
+    }
+}
+
+/* View Employee */
+
+async function viewEmployee(id) {
+    try {
+        const response = await fetch(`${API_URL}/${id}`, {
+            headers: authHeaders()
+        });
+
+        if (!response.ok) {
+            throw new Error("Unable to load employee details.");
+        }
+
+        const e = await response.json();
+        const active = isActive(e);
+
+        const body = `
+            <div class="profile-top">
+                <div class="profile-avatar">${escapeHtml(initials(e.fullName))}</div>
+                <div>
+                    <h3>${escapeHtml(e.fullName)}</h3>
+                    <p>${escapeHtml(e.email)}</p>
+                    <div style="margin-top:9px">
+                        <span class="status ${active ? "active-status" : "inactive-status"}">
+                            ${active ? "Active Employee" : "Inactive Employee"}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-title">Employee Information</h3>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <small>Employee ID</small>
+                    <strong>${escapeHtml(e.userId)}</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Full Name</small>
+                    <strong>${escapeHtml(e.fullName)}</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Email Address</small>
+                    <strong>${escapeHtml(e.email)}</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Department</small>
+                    <strong>${escapeHtml(e.departmentName || "Not assigned")}</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Manager ID</small>
+                    <strong>${escapeHtml(e.managerId ?? "Not available")}</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Account Status</small>
+                    <strong>${active ? "Active" : "Inactive"}</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Created Date</small>
+                    <strong>${e.createdAt ? escapeHtml(new Date(e.createdAt).toLocaleDateString()) : "Not available"}</strong>
+                </div>
+                <div class="detail-item">
+                    <small>Role</small>
+                    <strong>${escapeHtml(e.role || "Employee")}</strong>
+                </div>
+            </div>
+        `;
+
+        openModal("Employee Profile", body,
+            '<button class="btn btn-secondary" onclick="closeModal()">Close</button>');
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+/* Edit Employee */
+
+function editEmployee(id) {
+    const e = employees.find(item => Number(item.userId) === id);
+
+    if (!e) {
+        showMessage("Employee not found.");
+        return;
+    }
+
+    const body = `
+        <form id="editEmployeeForm">
+            <div class="form-group">
+                <label for="editFullName">Employee Name *</label>
+                <input class="field" id="editFullName" maxlength="100"
+                       value="${escapeHtml(e.fullName)}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="editEmail">Email Address *</label>
+                <input class="field" id="editEmail" type="email" maxlength="100"
+                       value="${escapeHtml(e.email)}" required>
+            </div>
+
+            <div class="form-group">
+                <label for="editDepartment">Department</label>
+                <select class="field" id="editDepartment">
+                    ${departmentOptions(e.departmentId)}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="editStatus">Employee Status</label>
+                <select class="field" id="editStatus" required>
+                    <option value="true" ${isActive(e) ? "selected" : ""}>Active</option>
+                    <option value="false" ${!isActive(e) ? "selected" : ""}>Inactive</option>
+                </select>
+                <small class="form-help">Choose Active to restore an inactive employee's access.</small>
+            </div>
+        </form>
+    `;
+
+    const footer = `
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="saveEmployeeBtn"
+            onclick="saveEmployee(${id})">Save Changes</button>
+    `;
+
+    openModal("Edit Employee", body, footer);
+}
+
+async function saveEmployee(id) {
+    const form = document.getElementById("editEmployeeForm");
+
+    if (!form.reportValidity()) return;
+
+    const fullName = document.getElementById("editFullName").value.trim();
+    const email = document.getElementById("editEmail").value.trim();
+    const departmentValue = document.getElementById("editDepartment").value;
+    const isActiveValue = document.getElementById("editStatus").value === "true";
+
+    const departmentId = departmentValue ? Number(departmentValue) : null;
+
+    const button = document.getElementById("saveEmployeeBtn");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "PUT",
+            headers: authHeaders(true),
+            body: JSON.stringify({
+                fullName,
+                email,
+                departmentId,
+                isActive: isActiveValue
+            })
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not update employee.");
+        }
+
+        closeModal();
+        await loadTeam();
+        showMessage(result.message || "Employee updated successfully.", "success");
+
+    } catch (error) {
+        alert(error.message);
+        button.disabled = false;
+        button.textContent = "Save Changes";
+    }
+}
+
+/* Deactivate Employee */
+
+async function deleteEmployee(id) {
+    const employee = employees.find(e => Number(e.userId) === id);
+
+    if (!employee) {
+        showMessage("Employee not found.");
+        return;
+    }
+
+    const confirmed = confirm(
+        `Are you sure you want to deactivate ${employee.fullName}?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+        const response = await fetch(`${API_URL}/${id}`, {
+            method: "DELETE",
+            headers: authHeaders()
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(result.message || "Could not deactivate employee.");
+        }
+
+        await loadTeam();
+        showMessage(result.message || "Employee deactivated successfully.", "success");
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+function logout() {
+    ["authToken", "userRole", "userName", "userId"].forEach(key => {
+        sessionStorage.removeItem(key);
+        localStorage.removeItem(key);
+    });
+
+    window.location.href = "/login.html";
+}
+
+if (token && role === "Manager1") {
+    loadTeam();
+}
+</script>
+
+</body>
+</html>

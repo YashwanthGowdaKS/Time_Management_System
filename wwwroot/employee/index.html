@@ -1,0 +1,725 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Employee Dashboard | WorkTrack</title>
+
+<style>
+:root {
+    --primary: #536dfe;
+    --secondary: #7657d5;
+    --dark: #17223b;
+    --background: #f4f6fc;
+    --text: #26334d;
+    --muted: #8993a8;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 255px;
+    background: linear-gradient(180deg, #17223b, #25365b);
+    color: white;
+    padding: 30px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0 10px 12px;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: #8295ff;
+}
+
+.tagline {
+    font-size: 11px;
+    color: #aebbd5;
+    margin: 0 10px 45px;
+}
+
+.menu-heading {
+    font-size: 10px;
+    color: #8795b3;
+    letter-spacing: 2px;
+    margin: 15px 12px;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px 15px;
+    margin: 5px 0;
+    border-radius: 10px;
+    color: #c5cfe3;
+    text-decoration: none;
+    font-size: 13px;
+    transition: .25s;
+}
+
+.nav-link .icon {
+    font-size: 19px;
+    width: 25px;
+    text-align: center;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: linear-gradient(90deg, #536dfe, #7657d5);
+    color: white;
+    transform: translateX(4px);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 18px;
+    border-radius: 13px;
+    background: #ffffff12;
+    border: 1px solid #ffffff18;
+}
+
+.sidebar-bottom h4 {
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.sidebar-bottom p {
+    color: #b8c5df;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* MAIN */
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: 30px 38px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.topbar h2 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.topbar p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e2e8ff;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 17px;
+}
+
+.profile-info strong {
+    font-size: 13px;
+}
+
+.profile-info p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+.logout-btn {
+    background: #fff0f0;
+    color: #dc3545;
+    border: 1px solid #ffdada;
+    padding: 11px 17px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.logout-btn:hover {
+    background: #dc3545;
+    color: white;
+}
+
+/* WELCOME BANNER */
+
+.welcome {
+    background: linear-gradient(115deg, #536dfe, #7657d5);
+    padding: 34px;
+    border-radius: 18px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 25px #536dfe25;
+}
+
+.welcome h1 {
+    font-size: 27px;
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #e9eaff;
+}
+
+.welcome-icon {
+    font-size: 65px;
+    opacity: .9;
+}
+
+/* SECTION */
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 19px;
+}
+
+.section-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+/* DASHBOARD CARDS */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.feature-card {
+    background: white;
+    padding: 24px;
+    border-radius: 15px;
+    border: 1px solid #edf0f7;
+    box-shadow: 0 4px 16px rgba(35, 48, 80, .04);
+    transition: .25s;
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(35, 48, 80, .09);
+    border-color: #dce2ff;
+}
+
+.feature-icon {
+    width: 49px;
+    height: 49px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    margin-bottom: 19px;
+}
+
+.icon-blue {
+    background: #edf0ff;
+    color: #536dfe;
+}
+
+.icon-purple {
+    background: #f1eaff;
+    color: #8055d6;
+}
+
+.icon-green {
+    background: #e5f8ef;
+    color: #20a36b;
+}
+
+.icon-orange {
+    background: #fff1e4;
+    color: #e58b36;
+}
+
+.icon-pink {
+    background: #ffeaf1;
+    color: #dc5480;
+}
+
+.feature-card h3 {
+    font-size: 16px;
+    margin-bottom: 9px;
+}
+
+.feature-card p {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    min-height: 42px;
+}
+
+.card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 20px;
+    text-decoration: none;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.card-link:hover {
+    color: #7657d5;
+}
+
+/* INFORMATION */
+
+.info-panel {
+    margin-top: 28px;
+    background: white;
+    border-radius: 15px;
+    padding: 24px;
+    border: 1px solid #edf0f7;
+}
+
+.info-panel h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.info-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.info-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 13px;
+    background: #f8f9fe;
+    border-radius: 10px;
+}
+
+.info-item span {
+    color: #536dfe;
+    font-size: 18px;
+}
+
+.info-item p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #66728a;
+}
+
+.footer {
+    text-align: center;
+    font-size: 11px;
+    color: #a0a9ba;
+    margin-top: 30px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 1050px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 700px) {
+    .sidebar {
+        width: 72px;
+        padding: 20px 8px;
+    }
+
+    .logo {
+        font-size: 15px;
+        text-align: center;
+        margin: 10px 0 35px;
+    }
+
+    .logo span,
+    .tagline,
+    .menu-heading,
+    .nav-link .nav-text,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .nav-link {
+        justify-content: center;
+        padding: 14px 5px;
+    }
+
+    .main {
+        padding: 20px 13px;
+    }
+
+    .topbar {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .topbar h2 {
+        font-size: 19px;
+    }
+
+    .profile {
+        flex-wrap: wrap;
+    }
+
+    .welcome {
+        padding: 24px;
+    }
+
+    .welcome h1 {
+        font-size: 21px;
+    }
+
+    .welcome-icon {
+        font-size: 40px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .info-list {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">Work<span>Track.</span></div>
+        <div class="tagline">EMPLOYEE WORKSPACE</div>
+
+        <div class="menu-heading">MY WORKSPACE</div>
+
+        <a href="index.html" class="nav-link active">
+            <span class="icon">▦</span>
+            <span class="nav-text">Dashboard</span>
+        </a>
+
+        <a href="timelog.html" class="nav-link">
+            <span class="icon">◷</span>
+            <span class="nav-text">Record Working Hours</span>
+        </a>
+
+        <a href="my-tasks.html" class="nav-link">
+            <span class="icon">▤</span>
+            <span class="nav-text">My Assigned Tasks</span>
+        </a>
+
+        <div class="menu-heading">MY ACTIVITY</div>
+
+        <a href="attendance.html" class="nav-link">
+            <span class="icon">✓</span>
+            <span class="nav-text">My Attendance</span>
+        </a>
+
+        <a href="my-reports.html" class="nav-link">
+            <span class="icon">▥</span>
+            <span class="nav-text">My Reports</span>
+        </a>
+
+        <a href="notifications.html" class="nav-link">
+            <span class="icon">♢</span>
+            <span class="nav-text">Notifications</span>
+        </a>
+
+        <div class="sidebar-bottom">
+            <h4>Work smarter!</h4>
+            <p>Stay organized, record your hours and keep track of your daily productivity.</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <h2>Employee Dashboard</h2>
+                <p>Manage your daily work and track your progress.</p>
+            </div>
+
+            <div class="profile">
+
+                <div class="avatar" id="avatar">EM</div>
+
+                <div class="profile-info">
+                    <strong id="employeeName">Employee</strong>
+                    <p>Employee Account</p>
+                </div>
+
+                <button class="logout-btn" type="button" onclick="logout()">
+                    ↪ Logout
+                </button>
+
+            </div>
+
+        </header>
+
+        <!-- WELCOME -->
+        <section class="welcome">
+
+            <div>
+                <h1 id="welcomeHeading">Welcome, Employee! 👋</h1>
+                <p>
+                    Welcome to your WorkTrack workspace.<br>
+                    Record your working hours, manage your tasks
+                    and monitor your productivity.
+                </p>
+            </div>
+
+            <div class="welcome-icon">👨‍💻</div>
+
+        </section>
+
+        <!-- QUICK ACCESS -->
+        <section>
+
+            <div class="section-heading">
+                <h2>My Workspace</h2>
+                <p>Choose an option to manage your work activities.</p>
+            </div>
+
+            <div class="dashboard-grid">
+
+                <div class="feature-card">
+
+                    <div class="feature-icon icon-blue">◷</div>
+
+                    <h3>Record Daily Working Hours</h3>
+
+                    <p>
+                        Enter your daily working hours and
+                        submit your work details.
+                    </p>
+
+                    <a href="timelog.html" class="card-link">
+                        Record Hours →
+                    </a>
+
+                </div>
+
+                <div class="feature-card">
+
+                    <div class="feature-icon icon-purple">▤</div>
+
+                    <h3>My Assigned Tasks</h3>
+
+                    <p>
+                        View your assigned tasks and
+                        monitor your task progress.
+                    </p>
+
+                    <a href="my-tasks.html" class="card-link">
+                        View My Tasks →
+                    </a>
+
+                </div>
+
+                <div class="feature-card">
+
+                    <div class="feature-icon icon-green">✓</div>
+
+                    <h3>My Attendance</h3>
+
+                    <p>
+                        Check your attendance records
+                        and daily working status.
+                    </p>
+
+                    <a href="attendance.html" class="card-link">
+                        View Attendance →
+                    </a>
+
+                </div>
+
+                <div class="feature-card">
+
+                    <div class="feature-icon icon-orange">▥</div>
+
+                    <h3>My Reports</h3>
+
+                    <p>
+                        Review your working hours,
+                        timesheets and productivity reports.
+                    </p>
+
+                    <a href="my-reports.html" class="card-link">
+                        View Reports →
+                    </a>
+
+                </div>
+
+                <div class="feature-card">
+
+                    <div class="feature-icon icon-pink">♢</div>
+
+                    <h3>Notifications</h3>
+
+                    <p>
+                        Check important updates,
+                        reminders and work notifications.
+                    </p>
+
+                    <a href="notifications.html" class="card-link">
+                        View Notifications →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- INFORMATION -->
+        <section class="info-panel">
+
+            <h3>Employee Quick Guide</h3>
+
+            <div class="info-list">
+
+                <div class="info-item">
+                    <span>✓</span>
+                    <p>Record your working hours regularly and accurately.</p>
+                </div>
+
+                <div class="info-item">
+                    <span>✓</span>
+                    <p>Check your assigned tasks and complete them on time.</p>
+                </div>
+
+                <div class="info-item">
+                    <span>✓</span>
+                    <p>Review your attendance and timesheet information.</p>
+                </div>
+
+                <div class="info-item">
+                    <span>✓</span>
+                    <p>Check notifications for important updates from your manager.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 WorkTrack | Employee Time Management System
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- Existing dashboard script -->
+<script src="/js/dashboard.js"></script>
+
+<!-- Logout and employee profile -->
+<script>
+
+function logout() {
+
+    // Remove login information from both browser storages
+    const keys = [
+        "authToken",
+        "userRole",
+        "userName",
+        "userId"
+    ];
+
+    keys.forEach(function(key) {
+        sessionStorage.removeItem(key);
+        localStorage.removeItem(key);
+    });
+
+    // Return to login page
+    window.location.replace("/login.html");
+}
+
+// Display logged-in employee name
+const storedName =
+    sessionStorage.getItem("userName") ||
+    localStorage.getItem("userName") ||
+    "Employee";
+
+document.getElementById("employeeName").textContent = storedName;
+document.getElementById("welcomeHeading").textContent =
+    "Welcome, " + storedName + "! 👋";
+
+const initials = storedName
+    .trim()
+    .split(/\s+/)
+    .map(word => word.charAt(0))
+    .join("")
+    .substring(0, 2)
+    .toUpperCase();
+
+document.getElementById("avatar").textContent = initials || "EM";
+
+</script>
+
+</body>
+</html>

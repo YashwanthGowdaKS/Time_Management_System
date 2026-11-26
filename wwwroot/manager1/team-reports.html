@@ -1,0 +1,587 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manager 1 | Team Reports</title>
+
+<style>
+:root {
+    --navy: #142b4a;
+    --blue: #2563eb;
+    --sky: #38bdf8;
+    --bg: #f1f6fc;
+    --text: #25344a;
+    --muted: #718096;
+    --border: #e2eaf3;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.sidebar {
+    position: fixed;
+    width: 250px;
+    height: 100vh;
+    background: var(--navy);
+    color: white;
+    padding: 25px 16px;
+}
+
+.brand {
+    font-size: 24px;
+    font-weight: bold;
+    padding: 5px 12px 30px;
+}
+
+.brand span { color: var(--sky); }
+
+.manager-info {
+    background: rgba(255,255,255,.08);
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.manager-info h3 { font-size: 15px; margin-bottom: 6px; }
+.manager-info p { color: #b9cbe0; font-size: 12px; }
+
+.nav-title {
+    color: #91a8c4;
+    font-size: 11px;
+    margin: 20px 12px 10px;
+    text-transform: uppercase;
+}
+
+.nav-link {
+    display: block;
+    color: #d7e4f3;
+    text-decoration: none;
+    padding: 13px 14px;
+    margin: 5px 0;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.nav-link:hover, .nav-link.active {
+    background: var(--blue);
+    color: white;
+}
+
+.logout {
+    position: absolute;
+    bottom: 25px;
+    left: 16px;
+    right: 16px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.main {
+    margin-left: 250px;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+h1, h2 { color: var(--navy); }
+
+.topbar p {
+    color: var(--muted);
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+.badge {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.filters {
+    background: white;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    display: flex;
+    gap: 15px;
+    align-items: end;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-group label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+input, select {
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: none;
+    min-width: 160px;
+}
+
+input:focus, select:focus {
+    border-color: var(--blue);
+}
+
+.primary-btn, .export-btn {
+    border: none;
+    padding: 12px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.primary-btn {
+    background: var(--blue);
+    color: white;
+}
+
+.export-btn {
+    background: #eaf2ff;
+    color: var(--blue);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.stat-card, .content-card {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 { font-size: 28px; }
+
+.content-card { padding: 24px; }
+
+.content-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.content-header h2 { font-size: 19px; }
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th {
+    background: #f3f7fc;
+    color: #52647c;
+    text-align: left;
+    padding: 15px 12px;
+    font-size: 12px;
+}
+
+td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+}
+
+.employee {
+    color: var(--navy);
+    font-weight: bold;
+}
+
+.status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.approved { background: #dcfce7; color: #15803d; }
+.pending { background: #fef3c7; color: #92400e; }
+.rejected { background: #fee2e2; color: #b91c1c; }
+
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+@media(max-width:850px) {
+    .sidebar { width: 200px; }
+    .main { margin-left: 200px; padding: 20px; }
+    .stats { grid-template-columns: 1fr; }
+}
+
+@media(max-width:600px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+    .logout {
+        position: static;
+        width: 100%;
+        margin-top: 15px;
+    }
+    .main { margin-left: 0; padding: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">Work<span>Track</span></div>
+
+    <div class="manager-info">
+        <h3 id="managerName">Manager 1</h3>
+        <p>Team Management Portal</p>
+    </div>
+
+    <div class="nav-title">Main Menu</div>
+
+    <a href="/manager1/index.html" class="nav-link">Dashboard</a>
+    <a href="/manager1/team.html" class="nav-link">My Team</a>
+    <a href="/manager1/approvals.html" class="nav-link">Approvals</a>
+    <a href="/manager1/team-reports.html" class="nav-link active">Team Reports</a>
+    <a href="/manager1/notifications.html" class="nav-link">Notifications</a>
+
+    <button class="logout" onclick="logout()">Logout</button>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+    <div>
+        <h1>Team Reports</h1>
+        <p>Monitor your team's working hours and timesheet activity.</p>
+    </div>
+    <div class="badge">MANAGER 1</div>
+</header>
+
+<section class="filters">
+
+    <div class="filter-group">
+        <label for="fromDate">From Date</label>
+        <input type="date" id="fromDate">
+    </div>
+
+    <div class="filter-group">
+        <label for="toDate">To Date</label>
+        <input type="date" id="toDate">
+    </div>
+
+    <div class="filter-group">
+        <label for="statusFilter">Timesheet Status</label>
+        <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="Approved">Approved</option>
+            <option value="Pending">Pending</option>
+            <option value="Rejected">Rejected</option>
+        </select>
+    </div>
+
+    <button class="primary-btn" onclick="loadReports()">Apply Filters</button>
+</section>
+
+<section class="stats">
+    <div class="stat-card">
+        <p>Total Employees</p>
+        <h2 id="employeeCount">0</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Total Hours Worked</p>
+        <h2 id="totalHours">0.00</h2>
+    </div>
+
+    <div class="stat-card">
+        <p>Average Hours / Entry</p>
+        <h2 id="averageHours">0.00</h2>
+    </div>
+</section>
+
+<section class="content-card">
+
+    <div class="content-header">
+        <h2>Employee Work-Hour Details</h2>
+        <button class="export-btn" onclick="exportCSV()">Export CSV</button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Task</th>
+                    <th>Date</th>
+                    <th>Hours Worked</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="reportTable">
+                <tr>
+                    <td colspan="5" class="empty">Loading reports...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+</main>
+
+<script>
+const API_URL = "/api/manager";
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
+
+const managerName =
+    sessionStorage.getItem("userName") ||
+    localStorage.getItem("userName") ||
+    "Manager 1";
+
+let reports = [];
+
+document.getElementById("managerName").textContent = managerName;
+
+if (!token) {
+    window.location.href = "/login.html";
+} else if (role !== "Manager1") {
+    alert("You are not authorized to access this page.");
+    window.location.href = "/login.html";
+}
+
+async function loadReports() {
+    const table = document.getElementById("reportTable");
+    const message = document.getElementById("message");
+
+    table.innerHTML = '<tr><td colspan="5" class="empty">Loading reports...</td></tr>';
+    message.style.display = "none";
+
+    const params = new URLSearchParams();
+
+    const fromDate = document.getElementById("fromDate").value;
+    const toDate = document.getElementById("toDate").value;
+    const status = document.getElementById("statusFilter").value;
+
+    if (fromDate) params.set("fromDate", fromDate);
+    if (toDate) params.set("toDate", toDate);
+    if (status) params.set("status", status);
+
+    try {
+        const response = await fetch(
+            `${API_URL}/team-reports?${params.toString()}`,
+            {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Unable to load reports. Status: ${response.status}`);
+        }
+
+        reports = await response.json();
+
+        if (!Array.isArray(reports)) {
+            throw new Error("Unexpected reports API response.");
+        }
+
+        displayReports();
+        updateStats();
+
+    } catch (error) {
+        console.error(error);
+
+        message.textContent = error.message;
+        message.style.display = "block";
+
+        table.innerHTML = '<tr><td colspan="5" class="empty">Could not load reports.</td></tr>';
+    }
+}
+
+function displayReports() {
+    const table = document.getElementById("reportTable");
+
+    if (reports.length === 0) {
+        table.innerHTML = '<tr><td colspan="5" class="empty">No report records found.</td></tr>';
+        return;
+    }
+
+    table.innerHTML = reports.map(item => {
+        const status = String(item.status || "Pending");
+        const statusClass = status.toLowerCase();
+
+        return `
+            <tr>
+                <td class="employee">${escapeHtml(item.fullName || "Unknown")}</td>
+                <td>${escapeHtml(item.taskName || "N/A")}</td>
+                <td>${escapeHtml(formatDate(item.logDate))}</td>
+                <td>${escapeHtml(String(item.hoursWorked ?? 0))} hrs</td>
+                <td>
+                    <span class="status ${statusClass}">
+                        ${escapeHtml(status)}
+                    </span>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+function updateStats() {
+    const employees = new Set(
+        reports.map(r => r.userId).filter(id => id !== null && id !== undefined)
+    );
+
+    const total = reports.reduce(
+        (sum, r) => sum + Number(r.hoursWorked || 0), 0
+    );
+
+    const average = reports.length ? total / reports.length : 0;
+
+    document.getElementById("employeeCount").textContent = employees.size;
+    document.getElementById("totalHours").textContent = total.toFixed(2);
+    document.getElementById("averageHours").textContent = average.toFixed(2);
+}
+
+function formatDate(value) {
+    if (!value) return "N/A";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? String(value).split("T")[0]
+        : date.toLocaleDateString("en-IN");
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[c]);
+}
+
+function exportCSV() {
+    if (reports.length === 0) {
+        alert("There are no reports to export.");
+        return;
+    }
+
+    const headers = ["Employee", "Task", "Date", "Hours Worked", "Status"];
+
+    const rows = reports.map(r => [
+        r.fullName || "",
+        r.taskName || "",
+        r.logDate || "",
+        r.hoursWorked ?? "",
+        r.status || ""
+    ]);
+
+    const csv = [headers, ...rows].map(row =>
+        row.map(value =>
+            '"' + String(value).replace(/"/g, '""') + '"'
+        ).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Manager1-Team-Reports.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function logout() {
+    ["authToken", "userRole", "userName", "userId"].forEach(key => {
+        sessionStorage.removeItem(key);
+        localStorage.removeItem(key);
+    });
+
+    window.location.href = "/login.html";
+}
+
+if (token && role === "Manager1") {
+    loadReports();
+}
+</script>
+
+</body>
+</html>

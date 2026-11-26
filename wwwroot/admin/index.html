@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | WorkTrack</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f3f5f9;
+            padding: 40px 20px;
+            color: #172033;
+        }
+
+        .dashboard {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        .header {
+            background: linear-gradient(120deg, #111827, #263449, #374151);
+            padding: 45px 40px;
+            border-radius: 22px;
+            color: white;
+            margin-bottom: 38px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(17, 24, 39, 0.20);
+        }
+
+        .admin-label {
+            display: inline-block;
+            background: rgba(212, 175, 55, 0.16);
+            color: #f5d77a;
+            padding: 7px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 17px;
+        }
+
+        .header h1 {
+            font-size: 35px;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            color: #d1d5db;
+            font-size: 16px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 23px;
+            color: #1f2937;
+        }
+
+        nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 23px;
+        }
+
+        nav a {
+            background: white;
+            color: #263449;
+            text-decoration: none;
+            padding: 28px 25px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 650;
+            border: 1px solid #e5e7eb;
+            border-bottom: 4px solid #d4af37;
+            box-shadow: 0 7px 22px rgba(17, 24, 39, 0.06);
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            min-height: 95px;
+        }
+
+        nav a:hover {
+            transform: translateY(-6px);
+            background: #fffdf6;
+            color: #9a7415;
+        }
+
+        .logout-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 40px;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+            color: white;
+            padding: 14px 34px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        @media(max-width:600px) {
+            body { padding: 20px 15px; }
+            .header { padding: 30px 23px; }
+            .header h1 { font-size: 27px; }
+            nav { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <div class="header">
+        <div class="admin-label">ADMINISTRATOR</div>
+        <h1>Admin Dashboard</h1>
+        <p>Welcome, Admin! Manage your employees, managers and organization.</p>
+    </div>
+
+    <h2 class="section-title">Organization Management</h2>
+
+    <nav>
+        
+        <a href="employees.html">👥 &nbsp; Manage Employees</a>
+        <a href="managers.html">🧑‍💼 &nbsp; Manage Managers</a>
+        <a href="tasks.html">📋 &nbsp; Manage Tasks</a>
+        <a href="departments.html">🏢 &nbsp; Manage Departments</a>
+        <a href="reports.html">📊 &nbsp; All Work-Hour Reports</a>
+    </nav>
+
+    <div class="logout-container">
+        <button type="button" class="logout-btn" onclick="logout()">
+            Logout
+        </button>
+    </div>
+
+</div>
+
+<script>
+    function logout() {
+        const keys = [
+            "authToken",
+            "userRole",
+            "userName",
+            "userId"
+        ];
+
+        keys.forEach(key => {
+            sessionStorage.removeItem(key);
+            localStorage.removeItem(key);
+        });
+
+        window.location.replace("../login.html");
+    }
+</script>
+
+</body>
+</html>
