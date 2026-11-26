@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TimeManagementSystem")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+73c2d885b8950ae790414e9eb1081c30083af82c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2c3e100be4ffd832b8fb3447c050b64aa148ed6e")]
 [assembly: System.Reflection.AssemblyProductAttribute("TimeManagementSystem")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TimeManagementSystem")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
