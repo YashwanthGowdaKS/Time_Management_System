@@ -4,365 +4,607 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Manager 2 | Approvals</title>
+<title>Manager 2 | Task Approvals - WorkTrack</title>
 
 <style>
 :root {
-    --navy: #14532d;
-    --green: #15803d;
-    --light-green: #22c55e;
-    --bg: #f0fdf4;
-    --text: #253b2d;
-    --muted: #718096;
-    --border: #dcfce7;
+    --navy:#14532d;
+    --green:#15803d;
+    --light-green:#22c55e;
+    --bg:#f0fdf4;
+    --text:#253b2d;
+    --muted:#718096;
+    --border:#dcfce7;
+    --red:#dc2626;
 }
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
 }
 
 body {
-    background: var(--bg);
-    color: var(--text);
+    background:var(--bg);
+    color:var(--text);
 }
 
+/* SIDEBAR */
+
 .sidebar {
-    position: fixed;
-    width: 250px;
-    height: 100vh;
-    background: var(--navy);
-    color: white;
-    padding: 25px 16px;
+    position:fixed;
+    top:0;
+    left:0;
+    width:245px;
+    height:100vh;
+    background:#14532d;
+    color:white;
+    padding:25px 17px;
+    z-index:1000;
+    overflow-y:auto;
 }
 
 .brand {
-    font-size: 24px;
-    font-weight: bold;
-    padding: 5px 12px 30px;
+    font-size:25px;
+    font-weight:bold;
+    margin-bottom:7px;
 }
 
-.brand span { color: var(--light-green); }
+.subtitle {
+    font-size:12px;
+    color:#bbf7d0;
+    margin-bottom:28px;
+}
 
 .manager-info {
-    background: rgba(255,255,255,.08);
-    padding: 16px;
-    border-radius: 12px;
-    margin-bottom: 25px;
+    padding:14px;
+    background:rgba(255,255,255,.1);
+    border-radius:9px;
+    margin-bottom:25px;
 }
 
-.manager-info h3 { font-size: 15px; margin-bottom: 6px; }
-.manager-info p { color: #bbf7d0; font-size: 12px; }
+.manager-info strong {
+    display:block;
+    font-size:14px;
+    margin-bottom:5px;
+}
+
+.manager-info span {
+    color:#bbf7d0;
+    font-size:12px;
+}
 
 .nav-title {
-    color: #a7c9b0;
-    font-size: 11px;
-    margin: 20px 12px 10px;
-    text-transform: uppercase;
+    color:#86efac;
+    font-size:11px;
+    font-weight:bold;
+    text-transform:uppercase;
+    margin:20px 10px 12px;
 }
 
-.nav-link {
-    display: block;
-    color: #dcfce7;
-    text-decoration: none;
-    padding: 13px 14px;
-    margin: 5px 0;
-    border-radius: 8px;
-    font-size: 14px;
+.nav a {
+    display:block;
+    text-decoration:none;
+    color:#dcfce7;
+    padding:13px 14px;
+    border-radius:7px;
+    margin-bottom:7px;
+    font-size:14px;
+    transition:.2s;
 }
 
-.nav-link:hover, .nav-link.active {
-    background: var(--green);
-    color: white;
+.nav a:hover,
+.nav a.active {
+    background:#22c55e;
+    color:white;
 }
 
-.logout {
-    position: absolute;
-    bottom: 25px;
-    left: 16px;
-    right: 16px;
-    background: #dc3545;
-    color: white;
-    border: none;
-    padding: 13px;
-    border-radius: 8px;
-    cursor: pointer;
+.nav a.logout {
+    margin-top:25px;
+    background:#166534;
 }
 
-.main {
-    margin-left: 250px;
-    padding: 30px;
+/* MAIN CONTENT */
+
+.main-content {
+    margin-left:245px;
+    padding:30px;
+    min-height:100vh;
 }
 
 .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 25px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
 }
 
-h1, h2 { color: var(--navy); }
+h1,h2 {
+    color:var(--navy);
+}
 
 .topbar p {
-    color: var(--muted);
-    margin-top: 7px;
-    font-size: 14px;
+    color:var(--muted);
+    margin-top:7px;
+    font-size:14px;
 }
 
 .badge {
-    background: #dcfce7;
-    color: #166534;
-    padding: 10px 16px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: bold;
+    background:#dcfce7;
+    color:#166534;
+    padding:10px 16px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:bold;
 }
 
+.sidebar-toggle {
+    display:none;
+    background:#15803d;
+    color:white;
+    border:none;
+    padding:10px 14px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:18px;
+}
+
+/* STATISTICS */
+
 .stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    margin-bottom: 25px;
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:18px;
+    margin-bottom:25px;
 }
 
 .stat-card {
-    background: white;
-    padding: 22px;
-    border-radius: 13px;
-    border: 1px solid var(--border);
+    background:white;
+    padding:22px;
+    border-radius:13px;
+    border:1px solid var(--border);
 }
 
 .stat-card p {
-    color: var(--muted);
-    font-size: 13px;
-    margin-bottom: 12px;
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:12px;
 }
 
-.stat-card h2 { font-size: 28px; }
+.stat-card h2 {
+    font-size:28px;
+}
+
+/* CONTENT */
 
 .content-card {
-    background: white;
-    padding: 24px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
+    background:white;
+    padding:24px;
+    border-radius:14px;
+    border:1px solid var(--border);
 }
 
 .content-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-bottom:22px;
 }
 
-.content-header h2 { font-size: 19px; }
+.content-header h2 {
+    font-size:20px;
+}
+
+.content-header p {
+    color:var(--muted);
+    font-size:13px;
+    margin-top:6px;
+}
 
 .refresh-btn {
-    background: #dcfce7;
-    color: var(--green);
-    border: none;
-    padding: 10px 15px;
-    border-radius: 7px;
-    cursor: pointer;
-    font-weight: bold;
+    background:#dcfce7;
+    color:var(--green);
+    border:none;
+    padding:11px 17px;
+    border-radius:7px;
+    cursor:pointer;
+    font-weight:bold;
 }
 
-.table-wrap { overflow-x: auto; }
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 750px;
+.refresh-btn:hover {
+    background:#bbf7d0;
 }
 
-th {
-    background: #f0fdf4;
-    color: #526b59;
-    text-align: left;
-    padding: 15px 12px;
-    font-size: 12px;
+/* MESSAGE */
+
+.message {
+    display:none;
+    padding:13px;
+    border-radius:8px;
+    margin-bottom:16px;
+    font-size:13px;
 }
 
-td {
-    padding: 16px 12px;
-    border-bottom: 1px solid #edf5ef;
-    font-size: 13px;
+.message.show {
+    display:block;
 }
 
-.employee {
-    color: var(--navy);
-    font-weight: bold;
+.success {
+    background:#dcfce7;
+    color:#166534;
 }
 
-.muted {
-    color: var(--muted);
-    font-size: 12px;
-    margin-top: 4px;
+.error {
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+/* TASK CARDS */
+
+.task-list {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:20px;
+}
+
+.task-card {
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:21px;
+    box-shadow:0 3px 10px rgba(20,43,74,.04);
+}
+
+.task-card:hover {
+    border-color:#86efac;
+    box-shadow:0 5px 16px rgba(20,43,74,.08);
+}
+
+.card-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+    margin-bottom:16px;
+}
+
+.employee-name {
+    color:var(--navy);
+    font-size:17px;
+    font-weight:bold;
+    overflow-wrap:anywhere;
+}
+
+.employee-label {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:5px;
+}
+
+.task-title {
+    font-size:16px;
+    font-weight:bold;
+    color:#243b53;
+    margin-bottom:7px;
+    overflow-wrap:anywhere;
+}
+
+.task-description {
+    font-size:13px;
+    color:var(--muted);
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+.details {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin:18px 0;
+    padding:15px 0;
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+}
+
+.detail-label {
+    color:var(--muted);
+    font-size:11px;
+    margin-bottom:5px;
+}
+
+.detail-value {
+    color:#263b53;
+    font-size:13px;
+    font-weight:bold;
+    overflow-wrap:anywhere;
+}
+
+.status-row {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:16px;
 }
 
 .status {
-    display: inline-block;
-    padding: 6px 10px;
-    border-radius: 20px;
-    font-size: 11px;
-    font-weight: bold;
+    display:inline-block;
+    padding:7px 11px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:bold;
 }
 
-.pending { background: #fef3c7; color: #92400e; }
-.approved { background: #dcfce7; color: #15803d; }
-.rejected { background: #fee2e2; color: #b91c1c; }
+.status-pending {
+    background:#fef3c7;
+    color:#92400e;
+}
 
-.approve-btn, .reject-btn {
-    border: none;
-    padding: 8px 11px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
-    margin: 2px;
+.status-progress {
+    background:#ede9fe;
+    color:#6d28d9;
+}
+
+.status-completed {
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.status-approved {
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.status-rejected {
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+.remarks-box {
+    background:#fff7ed;
+    border-left:3px solid #f59e0b;
+    padding:11px;
+    border-radius:5px;
+    margin-bottom:15px;
+    font-size:12px;
+    color:#854d0e;
+    overflow-wrap:anywhere;
+}
+
+.remarks-box strong {
+    display:block;
+    margin-bottom:5px;
+}
+
+/* ACTION BUTTONS */
+
+.action-heading {
+    font-size:12px;
+    font-weight:bold;
+    color:#52647c;
+    margin-bottom:10px;
+}
+
+.action-buttons {
+    display:flex;
+    gap:12px;
+    width:100%;
+}
+
+.approve-btn,
+.reject-btn {
+    flex:1;
+    border:0;
+    padding:14px 10px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    font-weight:bold;
+    transition:.2s;
 }
 
 .approve-btn {
-    background: #dcfce7;
-    color: #15803d;
+    background:#15803d;
+    color:white;
 }
 
 .reject-btn {
-    background: #fee2e2;
-    color: #dc2626;
+    background:#dc2626;
+    color:white;
 }
 
-button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
+.approve-btn:hover {
+    background:#166534;
 }
 
-.message {
-    display: none;
-    padding: 13px;
-    border-radius: 8px;
-    margin-bottom: 15px;
-    font-size: 13px;
+.reject-btn:hover {
+    background:#b91c1c;
 }
 
-.message.show { display: block; }
-.success { background: #dcfce7; color: #166534; }
-.error { background: #fee2e2; color: #991b1b; }
+.approve-btn:disabled,
+.reject-btn:disabled {
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.no-action {
+    color:var(--muted);
+    font-size:12px;
+    padding:10px;
+    background:#f3f6fa;
+    border-radius:7px;
+    text-align:center;
+}
 
 .empty {
-    text-align: center;
-    padding: 30px;
-    color: var(--muted);
+    text-align:center;
+    padding:35px;
+    color:var(--muted);
+    background:white;
+    border:1px dashed var(--border);
+    border-radius:10px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1050px) {
+    .stats {
+        grid-template-columns:repeat(2,1fr);
+    }
 }
 
 @media(max-width:850px) {
-    .sidebar { width: 200px; }
-    .main { margin-left: 200px; padding: 20px; }
-    .stats { grid-template-columns: 1fr; }
+    .sidebar {
+        transform:translateX(-100%);
+        transition:transform .25s ease;
+    }
+
+    .sidebar.open {
+        transform:translateX(0);
+    }
+
+    .main-content {
+        margin-left:0;
+        padding:20px;
+    }
+
+    .sidebar-toggle {
+        display:block;
+    }
 }
 
 @media(max-width:600px) {
-    .sidebar {
-        position: relative;
-        width: 100%;
-        height: auto;
+    .main-content {
+        padding:16px;
     }
-    .logout {
-        position: static;
-        width: 100%;
-        margin-top: 15px;
+
+    .stats {
+        grid-template-columns:1fr 1fr;
     }
-    .main { margin-left: 0; padding: 16px; }
+
+    .task-list {
+        grid-template-columns:1fr;
+    }
+
+    .action-buttons {
+        flex-direction:column;
+    }
+
+    .content-card {
+        padding:15px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<aside class="sidebar">
-    <div class="brand">Work<span>Track</span></div>
+<!-- MANAGER 2 SIDEBAR -->
+
+<aside class="sidebar" id="managerSidebar">
+
+    <div class="brand">WorkTrack</div>
+    <div class="subtitle">Manager 2 Workspace</div>
 
     <div class="manager-info">
-        <h3 id="managerName">Manager 2</h3>
-        <p>Team Management Portal</p>
+        <strong id="sidebarManagerName">Manager 2</strong>
+        <span>Manager Account</span>
     </div>
 
     <div class="nav-title">Main Menu</div>
 
-    <a href="/manager2/index.html" class="nav-link">Dashboard</a>
-    <a href="/manager2/team.html" class="nav-link">My Team</a>
-    <a href="/manager2/approvals.html" class="nav-link active">Approvals</a>
-    <a href="/manager2/team-reports.html" class="nav-link">Team Reports</a>
-    <a href="/manager2/notifications.html" class="nav-link">Notifications</a>
+    <nav class="nav">
+        <a href="/manager2/index.html">Dashboard</a>
+        <a href="/manager2/team.html">My Team</a>
+        <a href="/manager2/assign-task.html">Assign Tasks</a>
+        <a href="/manager2/approvals.html" class="active">Approvals</a>
+        <a href="/manager2/team-reports.html">Team Reports</a>
+        <a href="/manager2/notifications.html">Notifications</a>
+        <a href="#" class="logout" onclick="logoutManager(event)">Logout</a>
+    </nav>
 
-    <button class="logout" onclick="logout()">Logout</button>
 </aside>
 
-<main class="main">
+<!-- MAIN CONTENT -->
 
-<header class="topbar">
-    <div>
-        <h1>Timesheet Approvals</h1>
-        <p>Review and manage your team's submitted working hours.</p>
-    </div>
-    <div class="badge">MANAGER 2</div>
-</header>
+<main class="main-content">
 
-<section class="stats">
-    <div class="stat-card">
-        <p>Pending Approvals</p>
-        <h2 id="pendingCount">0</h2>
-    </div>
+    <header class="topbar">
 
-    <div class="stat-card">
-        <p>Approved</p>
-        <h2 id="approvedCount">0</h2>
-    </div>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+            ☰
+        </button>
 
-    <div class="stat-card">
-        <p>Rejected</p>
-        <h2 id="rejectedCount">0</h2>
-    </div>
-</section>
+        <div>
+            <h1>Task Completion Approvals</h1>
+            <p>Review completed work submitted by your employees.</p>
+        </div>
 
-<section class="content-card">
-    <div class="content-header">
-        <h2>Employee Timesheets</h2>
-        <button class="refresh-btn" onclick="loadApprovals()">Refresh</button>
-    </div>
+        <div class="badge">MANAGER 2 PORTAL</div>
 
-    <div id="message" class="message"></div>
+    </header>
 
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Employee</th>
-                    <th>Task</th>
-                    <th>Date</th>
-                    <th>Hours</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
+    <!-- STATISTICS -->
 
-            <tbody id="approvalTable">
-                <tr>
-                    <td colspan="6" class="empty">Loading timesheets...</td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</section>
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Pending Approvals</p>
+            <h2 id="pendingCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Approved</p>
+            <h2 id="approvedCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Rejected</p>
+            <h2 id="rejectedCount">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Submissions</p>
+            <h2 id="totalCount">0</h2>
+        </div>
+
+    </section>
+
+    <!-- EMPLOYEE SUBMISSIONS -->
+
+    <section class="content-card">
+
+        <div class="content-header">
+            <div>
+                <h2>Employee Submissions</h2>
+                <p>Review each completed task and choose Approve or Reject.</p>
+            </div>
+
+            <button class="refresh-btn" onclick="loadApprovals()">
+                ↻ Refresh
+            </button>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div id="taskList" class="task-list">
+            <div class="empty">Loading submissions...</div>
+        </div>
+
+    </section>
 
 </main>
 
 <script>
-const API_URL = "/api/manager";
+"use strict";
+
+/* CONFIGURATION */
+
+const API_URL = "/api/TaskAssignment";
 
 const token =
     sessionStorage.getItem("authToken") ||
@@ -372,200 +614,505 @@ const role =
     sessionStorage.getItem("userRole") ||
     localStorage.getItem("userRole");
 
+let assignments = [];
+
+/* SIDEBAR */
+
+function toggleSidebar() {
+    document.getElementById("managerSidebar").classList.toggle("open");
+}
+
+function logoutManager(event) {
+    if (event) event.preventDefault();
+
+    if (confirm("Are you sure you want to logout?")) {
+        sessionStorage.clear();
+
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("userRole");
+        localStorage.removeItem("userName");
+        localStorage.removeItem("userId");
+
+        window.location.href = "/login.html";
+    }
+}
+
 const managerName =
     sessionStorage.getItem("userName") ||
     localStorage.getItem("userName") ||
     "Manager 2";
 
-document.getElementById("managerName").textContent = managerName;
+document.getElementById("sidebarManagerName").textContent = managerName;
 
-let timesheets = [];
+/* PROPERTY SUPPORT: CAMELCASE AND PASCALCASE */
 
-if (!token) {
-    window.location.replace("/login.html");
-} else if (role !== "Manager2") {
-    alert("You are not authorized to access this page.");
-    window.location.replace("/login.html");
+function getValue(item, camelName, pascalName) {
+    return item?.[camelName] ?? item?.[pascalName];
 }
 
-function showMessage(text, type) {
-    const message = document.getElementById("message");
-    message.textContent = text;
-    message.className = "message show " + type;
+/* MESSAGES */
+
+function showMessage(message, type) {
+    const box = document.getElementById("message");
+    box.textContent = message;
+    box.className = "message show " + type;
 }
+
+function clearMessage() {
+    const box = document.getElementById("message");
+    box.textContent = "";
+    box.className = "message";
+}
+
+/* HTML SECURITY */
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+/* DATE FORMAT */
+
+function formatDate(value) {
+    if (!value) return "—";
+
+    const text = String(value);
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+        const parts = text.split("-");
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return escapeHtml(text.split("T")[0]);
+    }
+
+    return date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
+}
+
+/* STATUS CLASSES */
+
+function taskStatusClass(status) {
+    const value = String(status || "Pending").toLowerCase();
+
+    if (value === "completed") return "status-completed";
+    if (value === "in progress") return "status-progress";
+
+    return "status-pending";
+}
+
+function approvalStatusClass(status) {
+    const value = String(status || "Pending").toLowerCase();
+
+    if (value === "approved") return "status-approved";
+    if (value === "rejected") return "status-rejected";
+
+    return "status-pending";
+}
+
+/* LOAD MANAGER 2 APPROVALS */
 
 async function loadApprovals() {
-    const table = document.getElementById("approvalTable");
 
-    table.innerHTML =
-        '<tr><td colspan="6" class="empty">Loading timesheets...</td></tr>';
+    const taskList = document.getElementById("taskList");
 
-    try {
-        const response = await fetch(`${API_URL}/pending-timesheets`, {
-            headers: {
-                "Authorization": `Bearer ${token}`
-            }
-        });
+    clearMessage();
 
-        if (!response.ok) {
-            throw new Error(`Unable to load timesheets. Status: ${response.status}`);
-        }
+    taskList.innerHTML =
+        '<div class="empty">Loading submissions...</div>';
 
-        timesheets = await response.json();
-
-        if (!Array.isArray(timesheets)) {
-            throw new Error("Unexpected timesheet API response.");
-        }
-
-        updateStats();
-        displayTimesheets();
-
-    } catch (error) {
-        console.error(error);
-        showMessage(error.message, "error");
-
-        table.innerHTML =
-            '<tr><td colspan="6" class="empty">Unable to load timesheets.</td></tr>';
-    }
-}
-
-function updateStats() {
-    document.getElementById("pendingCount").textContent =
-        timesheets.filter(t => String(t.status).toLowerCase() === "pending").length;
-
-    document.getElementById("approvedCount").textContent =
-        timesheets.filter(t => String(t.status).toLowerCase() === "approved").length;
-
-    document.getElementById("rejectedCount").textContent =
-        timesheets.filter(t => String(t.status).toLowerCase() === "rejected").length;
-}
-
-function displayTimesheets() {
-    const table = document.getElementById("approvalTable");
-
-    if (timesheets.length === 0) {
-        table.innerHTML =
-            '<tr><td colspan="6" class="empty">No timesheets found.</td></tr>';
+    if (!token) {
+        window.location.href = "/login.html";
         return;
     }
 
-    table.innerHTML = timesheets.map(item => {
-        const status = String(item.status || "Pending");
-        const statusClass = status.toLowerCase();
-        const pending = status.toLowerCase() === "pending";
-        const logId = Number(item.logId);
-
-        return `
-            <tr>
-                <td>
-                    <div class="employee">${escapeHtml(item.fullName || "Unknown")}</div>
-                    <div class="muted">${escapeHtml(item.email || "")}</div>
-                </td>
-
-                <td>${escapeHtml(item.taskName || "N/A")}</td>
-                <td>${escapeHtml(formatDate(item.logDate))}</td>
-                <td>${escapeHtml(String(item.hoursWorked ?? 0))} hrs</td>
-
-                <td>
-                    <span class="status ${statusClass}">
-                        ${escapeHtml(status)}
-                    </span>
-                </td>
-
-                <td>
-                    ${pending && Number.isInteger(logId) && logId > 0 ? `
-                        <button class="approve-btn"
-                            onclick="updateStatus(${logId}, 'approve', this)">
-                            Approve
-                        </button>
-
-                        <button class="reject-btn"
-                            onclick="updateStatus(${logId}, 'reject', this)">
-                            Reject
-                        </button>
-                    ` : "—"}
-                </td>
-            </tr>
-        `;
-    }).join("");
-}
-
-async function updateStatus(logId, action, button) {
-    const actionName = action === "approve" ? "approve" : "reject";
-
-    if (!confirm(`Are you sure you want to ${actionName} this timesheet?`)) {
-        return;
-    }
-
-    const row = button.closest("tr");
-    const buttons = row.querySelectorAll("button");
-
-    buttons.forEach(b => b.disabled = true);
-
     try {
+
         const response = await fetch(
-            `${API_URL}/timesheets/${logId}/${action}`,
+            `${API_URL}/manager/approvals`,
             {
-                method: "PUT",
+                method: "GET",
                 headers: {
-                    "Authorization": `Bearer ${token}`
+                    "Authorization": "Bearer " + token,
+                    "Accept": "application/json"
                 }
             }
         );
 
-        const result = await response.text();
+        const responseText = await response.text();
+
+        let result;
+
+        try {
+            result = responseText ? JSON.parse(responseText) : [];
+        } catch {
+            throw new Error("Invalid response from approvals API.");
+        }
 
         if (!response.ok) {
-            throw new Error(result || `Request failed: ${response.status}`);
+            throw new Error(
+                result.message ||
+                result.title ||
+                `HTTP ${response.status}`
+            );
+        }
+
+        if (!Array.isArray(result)) {
+            throw new Error("Approvals API did not return a list.");
+        }
+
+        console.log("Manager 2 approval records:", result);
+
+        assignments = result;
+
+        updateStats();
+        displayAssignments();
+
+    } catch (error) {
+
+        console.error("Approval loading error:", error);
+
+        showMessage(error.message, "error");
+
+        taskList.innerHTML = `
+            <div class="empty">
+                ${escapeHtml(error.message)}
+            </div>`;
+    }
+}
+
+/* UPDATE STATISTICS */
+
+function updateStats() {
+
+    document.getElementById("pendingCount").textContent =
+        assignments.filter(item =>
+            String(
+                getValue(item, "approvalStatus", "ApprovalStatus") || "Pending"
+            ).toLowerCase() === "pending"
+        ).length;
+
+    document.getElementById("approvedCount").textContent =
+        assignments.filter(item =>
+            String(
+                getValue(item, "approvalStatus", "ApprovalStatus") || ""
+            ).toLowerCase() === "approved"
+        ).length;
+
+    document.getElementById("rejectedCount").textContent =
+        assignments.filter(item =>
+            String(
+                getValue(item, "approvalStatus", "ApprovalStatus") || ""
+            ).toLowerCase() === "rejected"
+        ).length;
+
+    document.getElementById("totalCount").textContent =
+        assignments.length;
+}
+
+/* DISPLAY SUBMISSIONS */
+
+function displayAssignments() {
+
+    const taskList = document.getElementById("taskList");
+
+    if (!assignments.length) {
+
+        taskList.innerHTML = `
+            <div class="empty">
+                <h3>No Employee Submissions</h3>
+                <p style="margin-top:8px;">
+                    Completed employee tasks will appear here for your review.
+                </p>
+            </div>`;
+
+        return;
+    }
+
+    taskList.innerHTML = assignments.map((item, index) => {
+
+        const assignmentId = Number(
+            getValue(item, "assignmentId", "AssignmentId")
+        );
+
+        const taskStatus = String(
+            getValue(item, "taskStatus", "TaskStatus") || "Pending"
+        ).trim();
+
+        const approvalStatus = String(
+            getValue(item, "approvalStatus", "ApprovalStatus") || "Pending"
+        ).trim();
+
+        const employeeName =
+            getValue(item, "employeeName", "EmployeeName") ||
+            "Unknown Employee";
+
+        const taskName =
+            getValue(item, "taskName", "TaskName") || "N/A";
+
+        const taskDescription =
+            getValue(item, "taskDescription", "TaskDescription") || "";
+
+        const assignedDate =
+            getValue(item, "assignedDate", "AssignedDate");
+
+        const dueDate =
+            getValue(item, "dueDate", "DueDate");
+
+        const completionDate =
+            getValue(item, "completionDate", "CompletionDate");
+
+        const managerRemarks =
+            getValue(item, "managerRemarks", "ManagerRemarks") || "";
+
+        const canReview =
+            Number.isInteger(assignmentId) &&
+            assignmentId > 0 &&
+            approvalStatus.toLowerCase() === "pending" &&
+            taskStatus.toLowerCase() === "completed";
+
+        let actionHTML = "";
+
+        if (canReview) {
+
+            actionHTML = `
+                <div class="action-heading">
+                    TAKE ACTION ON THIS SUBMISSION
+                </div>
+
+                <div class="action-buttons">
+
+                    <button class="approve-btn"
+                        onclick="updateApproval(${assignmentId}, 'Approved', this)">
+                        ✓ APPROVE TASK
+                    </button>
+
+                    <button class="reject-btn"
+                        onclick="updateApproval(${assignmentId}, 'Rejected', this)">
+                        ✕ REJECT TASK
+                    </button>
+
+                </div>`;
+
+        } else {
+
+            let message = "No action available for this submission.";
+
+            if (approvalStatus.toLowerCase() === "approved") {
+                message = "This task has already been approved.";
+            } else if (approvalStatus.toLowerCase() === "rejected") {
+                message = "This submission has been rejected. Awaiting employee resubmission.";
+            }
+
+            actionHTML = `
+                <div class="no-action">
+                    ${escapeHtml(message)}
+                </div>`;
+        }
+
+        return `
+            <article class="task-card">
+
+                <div class="card-top">
+                    <div>
+                        <div class="employee-name">
+                            ${escapeHtml(employeeName)}
+                        </div>
+
+                        <div class="employee-label">
+                            EMPLOYEE SUBMISSION #${index + 1}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-title">
+                    ${escapeHtml(taskName)}
+                </div>
+
+                <div class="task-description">
+                    ${escapeHtml(taskDescription || "No task description available.")}
+                </div>
+
+                <div class="details">
+
+                    <div>
+                        <div class="detail-label">Assigned Date</div>
+                        <div class="detail-value">
+                            ${formatDate(assignedDate)}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="detail-label">Due Date</div>
+                        <div class="detail-value">
+                            ${formatDate(dueDate)}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="detail-label">Completed Date</div>
+                        <div class="detail-value">
+                            ${formatDate(completionDate)}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="detail-label">Assignment ID</div>
+                        <div class="detail-value">
+                            ${escapeHtml(assignmentId)}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="status-row">
+
+                    <span class="status ${taskStatusClass(taskStatus)}">
+                        Task: ${escapeHtml(taskStatus)}
+                    </span>
+
+                    <span class="status ${approvalStatusClass(approvalStatus)}">
+                        Approval: ${escapeHtml(approvalStatus)}
+                    </span>
+
+                </div>
+
+                ${managerRemarks ? `
+                    <div class="remarks-box">
+                        <strong>Previous Manager Remarks</strong>
+                        ${escapeHtml(managerRemarks)}
+                    </div>
+                ` : ""}
+
+                ${actionHTML}
+
+            </article>`;
+    }).join("");
+}
+
+/* APPROVE OR REJECT */
+
+async function updateApproval(assignmentId, action, button) {
+
+    if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+        showMessage("Invalid assignment ID.", "error");
+        return;
+    }
+
+    let managerRemarks = "";
+
+    if (action === "Rejected") {
+
+        managerRemarks = prompt(
+            "Enter the reason for rejecting this task:"
+        );
+
+        if (managerRemarks === null) {
+            return;
+        }
+
+        managerRemarks = managerRemarks.trim();
+
+        if (!managerRemarks) {
+            alert("Please enter rejection remarks.");
+            return;
+        }
+    }
+
+    const confirmation = action === "Approved"
+        ? "Are you sure you want to approve this task?"
+        : "Are you sure you want to reject this task?";
+
+    if (!confirm(confirmation)) {
+        return;
+    }
+
+    const card = button.closest(".task-card");
+    const buttons = card.querySelectorAll("button");
+
+    buttons.forEach(item => item.disabled = true);
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/manager/approvals/${assignmentId}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token,
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    approvalStatus: action,
+                    managerRemarks: managerRemarks
+                })
+            }
+        );
+
+        const responseText = await response.text();
+
+        let result = {};
+
+        try {
+            result = responseText ? JSON.parse(responseText) : {};
+        } catch {
+            result = { message: responseText };
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                result.message ||
+                result.title ||
+                `HTTP ${response.status}`
+            );
         }
 
         showMessage(
-            action === "approve"
-                ? "Timesheet approved successfully."
-                : "Timesheet rejected successfully.",
+            result.message ||
+            `Task ${action.toLowerCase()} successfully.`,
             "success"
         );
 
         await loadApprovals();
 
     } catch (error) {
-        console.error(error);
+
+        console.error("Approval update error:", error);
+
         showMessage(error.message, "error");
-        buttons.forEach(b => b.disabled = false);
+
+        buttons.forEach(item => item.disabled = false);
     }
 }
 
-function formatDate(value) {
-    if (!value) return "N/A";
+/* INITIALIZE MANAGER 2 PAGE */
 
-    const date = new Date(value);
-
-    return Number.isNaN(date.getTime())
-        ? String(value).split("T")[0]
-        : date.toLocaleDateString("en-IN");
-}
-
-function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, c => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[c]);
-}
-
-function logout() {
-    ["authToken", "userRole", "userName", "userId"].forEach(key => {
-        sessionStorage.removeItem(key);
-        localStorage.removeItem(key);
-    });
+if (!token) {
 
     window.location.href = "/login.html";
-}
 
-if (token && role === "Manager2") {
+} else if (role !== "Manager2") {
+
+    alert("You are not authorized to access Manager 2 approvals.");
+
+    window.location.href = "/login.html";
+
+} else {
+
     loadApprovals();
+
 }
 </script>
 

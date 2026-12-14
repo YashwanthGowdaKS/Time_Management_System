@@ -1,4 +1,3 @@
-
 // API URL - uses the same ASP.NET Core server as the login page
 const API_URL = "/api/auth/login";
 

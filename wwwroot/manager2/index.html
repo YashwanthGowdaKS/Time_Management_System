@@ -2,222 +2,783 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manager 2 Dashboard | WorkTrack</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manager 2 Dashboard | WorkTrack</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-        }
+<style>
+:root {
+    --green-dark: #064e3b;
+    --green: #0f766e;
+    --green-light: #14b8a6;
+    --background: #ecfdf5;
+    --text: #123c35;
+    --muted: #64748b;
+    --border: #ccfbf1;
+    --white: #ffffff;
+}
 
-        body {
-            min-height: 100vh;
-            background: #ecfdf5;
-            padding: 40px 20px;
-            color: #123c35;
-        }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
 
-        .dashboard {
-            max-width: 1100px;
-            margin: auto;
-        }
+body {
+    min-height: 100vh;
+    background: var(--background);
+    padding: 35px 20px;
+    color: var(--text);
+}
 
-        .header {
-            background: linear-gradient(120deg, #064e3b, #0f766e, #14b8a6);
-            padding: 45px 40px;
-            border-radius: 24px;
-            color: white;
-            margin-bottom: 38px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 15px 35px rgba(6, 78, 59, 0.22);
-        }
+.dashboard {
+    max-width: 1150px;
+    margin: auto;
+}
 
-        .header::after {
-            content: "";
-            position: absolute;
-            width: 220px;
-            height: 220px;
-            border: 35px solid rgba(255, 255, 255, 0.10);
-            border-radius: 50%;
-            right: -55px;
-            top: -85px;
-        }
+/* HEADER */
 
-        .header h1 {
-            font-size: 34px;
-            margin-bottom: 12px;
-            position: relative;
-            z-index: 1;
-        }
+.header {
+    background: linear-gradient(
+        120deg,
+        var(--green-dark),
+        var(--green),
+        var(--green-light)
+    );
+    padding: 42px 40px;
+    border-radius: 22px;
+    color: white;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(6,78,59,.18);
+}
 
-        .header p {
-            font-size: 16px;
-            color: #ccfbf1;
-            position: relative;
-            z-index: 1;
-        }
+.header::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.10);
+    border-radius: 50%;
+    right: -55px;
+    top: -85px;
+}
 
-        .section-title {
-            font-size: 23px;
-            margin-bottom: 24px;
-            color: #115e59;
-        }
+.header h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+}
 
-        nav {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 24px;
-        }
+.header p {
+    color: #ccfbf1;
+    font-size: 15px;
+    position: relative;
+    z-index: 1;
+}
 
-        nav a {
-            background: white;
-            color: #115e59;
-            text-decoration: none;
-            padding: 32px 25px;
-            border-radius: 20px;
-            font-size: 17px;
-            font-weight: 650;
-            border: 1px solid #ccfbf1;
-            box-shadow: 0 7px 22px rgba(15, 118, 110, 0.07);
-            transition: all 0.35s ease;
-            position: relative;
-            overflow: hidden;
-            min-height: 110px;
-            display: flex;
-            align-items: center;
-        }
+.welcome {
+    margin-top: 18px;
+    font-size: 14px;
+    color: #d1fae5;
+    position: relative;
+    z-index: 1;
+}
 
-        nav a::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 5px;
-            height: 100%;
-            background: #14b8a6;
-            transition: width 0.3s ease;
-        }
+/* MY ACCOUNT BUTTON */
 
-        nav a:hover {
-            transform: translateY(-9px);
-            background: #f0fdfa;
-            border-color: #5eead4;
-            box-shadow: 0 15px 30px rgba(15, 118, 110, 0.16);
-        }
+.account-btn {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    z-index: 2;
+    background: white;
+    color: #115e59;
+    text-decoration: none;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: .3s;
+}
 
-        nav a:hover::before {
-            width: 9px;
-        }
+.account-btn:hover {
+    background: #ccfbf1;
+    transform: translateY(-2px);
+}
 
-        .logout-container {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 40px;
-        }
+/* STATISTICS */
 
-        .logout-btn {
-            background: linear-gradient(135deg, #0f766e, #064e3b);
-            color: white;
-            padding: 14px 34px;
-            border: none;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 7px 18px rgba(6, 78, 59, 0.18);
-            transition: all 0.3s ease;
-        }
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 32px;
+}
 
-        .logout-btn:hover {
-            transform: translateY(-3px);
-            background: linear-gradient(135deg, #115e59, #022c22);
-            box-shadow: 0 12px 22px rgba(6, 78, 59, 0.25);
-        }
+.stat-card {
+    background: white;
+    padding: 23px;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    box-shadow: 0 7px 22px rgba(15,118,110,.06);
+}
 
-        @media (max-width: 600px) {
-            body {
-                padding: 20px 15px;
-            }
+.stat-card p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
 
-            .header {
-                padding: 30px 23px;
-            }
+.stat-card h2 {
+    font-size: 29px;
+    color: var(--green);
+}
 
-            .header h1 {
-                font-size: 26px;
-            }
+/* NAVIGATION */
 
-            nav {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+.section-title {
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: #115e59;
+}
+
+nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+}
+
+nav a {
+    background: white;
+    color: #115e59;
+    text-decoration: none;
+    padding: 28px 22px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 650;
+    border: 1px solid var(--border);
+    box-shadow: 0 7px 22px rgba(15,118,110,.07);
+    transition: all .3s ease;
+    min-height: 105px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+}
+
+nav a::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 5px;
+    height: 100%;
+    background: var(--green-light);
+    border-radius: 16px 0 0 16px;
+    transition: width .3s ease;
+}
+
+nav a:hover {
+    transform: translateY(-6px);
+    background: #f0fdfa;
+    border-color: #5eead4;
+    box-shadow: 0 12px 25px rgba(15,118,110,.15);
+}
+
+nav a:hover::before {
+    width: 9px;
+}
+
+/* NOTIFICATION BADGE */
+
+.notification-count {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #dc2626;
+    color: white;
+    border-radius: 20px;
+    min-width: 25px;
+    height: 25px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: bold;
+    position: relative;
+    z-index: 1;
+}
+
+.notification-count.show {
+    display: inline-flex;
+}
+
+/* BOTTOM ACTIONS */
+
+.bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+
+.refresh-btn {
+    background: white;
+    color: #115e59;
+    border: 1px solid #99f6e4;
+    padding: 12px 22px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.refresh-btn:hover {
+    background: #f0fdfa;
+}
+
+.logout-btn {
+    background: linear-gradient(135deg, #0f766e, #064e3b);
+    color: white;
+    padding: 13px 30px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.logout-btn:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(135deg, #115e59, #022c22);
+}
+
+/* ERROR MESSAGE */
+
+.message {
+    display: none;
+    margin-bottom: 18px;
+    padding: 13px 15px;
+    background: #fee2e2;
+    color: #991b1b;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+/* NOTIFICATION POPUP */
+
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: min(380px, calc(100% - 40px));
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.18);
+    border-left: 5px solid #16a34a;
+    z-index: 9999;
+    display: none;
+    animation: slideIn .3s ease;
+}
+
+.toast.show {
+    display: block;
+}
+
+.toast h3 {
+    font-size: 15px;
+    color: #166534;
+    margin-bottom: 7px;
+}
+
+.toast p {
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.5;
+    padding-right: 10px;
+}
+
+.toast a {
+    display: inline-block;
+    margin-top: 12px;
+    color: #0f766e;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.toast a:hover {
+    text-decoration: underline;
+}
+
+.toast-close {
+    float: right;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 19px;
+    color: #64748b;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 700px) {
+
+    body {
+        padding: 20px 14px;
+    }
+
+    .header {
+        padding: 70px 22px 28px;
+    }
+
+    .header h1 {
+        font-size: 25px;
+    }
+
+    .account-btn {
+        top: 15px;
+        right: 18px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    nav {
+        grid-template-columns: 1fr;
+    }
+
+    .toast {
+        top: 10px;
+        right: 10px;
+        width: calc(100% - 20px);
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <div class="dashboard">
+<div class="dashboard">
 
-        <div class="header">
-            <h1>Manager 2 Dashboard</h1>
-            <p>Lead your team, manage approvals and track team performance.</p>
+    <!-- HEADER -->
+
+    <header class="header">
+
+        <!-- MY ACCOUNT BUTTON -->
+
+        <a href="/manager2/my-account.html" class="account-btn">
+            👤 My Account
+        </a>
+
+        <h1>Manager 2 Dashboard</h1>
+
+        <p>
+            Lead your team, manage tasks, review approvals
+            and track team performance.
+        </p>
+
+        <div class="welcome">
+            Welcome, <strong id="managerName">Manager 2</strong>
         </div>
 
-        <h2 class="section-title">Team Management</h2>
+    </header>
 
-        <nav>
-            <a href="/manager2/team.html">👥 &nbsp; Assigned Employees</a>
-            <a href="/manager2/approvals.html">📋 &nbsp; Approve / Reject Timesheets</a>
-            <a href="/manager2/team-reports.html">📊 &nbsp; Team Reports</a>
-            <a href="/manager2/notifications.html">🔔 &nbsp; Notifications</a>
-        </nav>
+    <!-- ERROR MESSAGE -->
 
-        <div class="logout-container">
-            <button type="button" class="logout-btn" onclick="logout()">
-                Logout ↪
-            </button>
+    <div id="message" class="message"></div>
+
+    <!-- STATISTICS -->
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <p>Total Notifications</p>
+            <h2 id="totalNotifications">0</h2>
         </div>
+
+        <div class="stat-card">
+            <p>Unread Notifications</p>
+            <h2 id="unreadNotifications">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Task Completion Notifications</p>
+            <h2 id="completedNotifications">0</h2>
+        </div>
+
+    </section>
+
+    <!-- NAVIGATION -->
+
+    <h2 class="section-title">Team Management</h2>
+
+    <nav>
+
+        <a href="/manager2/team.html">
+            <span>👥 &nbsp; Assigned Employees</span>
+        </a>
+
+        <a href="/manager2/assign-task.html">
+            <span>📝 &nbsp; Assign Tasks</span>
+        </a>
+
+        <a href="/manager2/approvals.html">
+            <span>📋 &nbsp; Task Approvals</span>
+        </a>
+
+        <a href="/manager2/team-reports.html">
+            <span>📊 &nbsp; Team Reports</span>
+        </a>
+
+        <a href="/manager2/notifications.html">
+
+            <span>🔔 &nbsp; Notifications</span>
+
+            <span class="notification-count" id="notificationBadge"></span>
+
+        </a>
+
+    </nav>
+
+    <!-- BOTTOM BUTTONS -->
+
+    <div class="bottom">
+
+        <button
+            type="button"
+            class="refresh-btn"
+            onclick="loadNotifications()">
+            ↻ Refresh Dashboard
+        </button>
+
+        <button
+            type="button"
+            class="logout-btn"
+            onclick="logout()">
+            Logout ↪
+        </button>
 
     </div>
 
-    <script>
-        const token =
-            sessionStorage.getItem("authToken") ||
-            localStorage.getItem("authToken");
+</div>
 
-        const role =
-            sessionStorage.getItem("userRole") ||
-            localStorage.getItem("userRole");
+<!-- NOTIFICATION POPUP -->
 
-        // Protect Manager 2 dashboard
-        if (!token) {
-            window.location.replace("/login.html");
-        } else if (role !== "Manager2") {
-            alert("You are not authorized to access Manager 2 dashboard.");
-            window.location.replace("/login.html");
+<div class="toast" id="notificationToast">
+
+    <button
+        type="button"
+        class="toast-close"
+        onclick="closeToast()">×</button>
+
+    <h3>🔔 New Notification</h3>
+
+    <p id="toastMessage">
+        You have received a new employee task completion notification.
+    </p>
+
+    <a href="/manager2/notifications.html">
+        View Notifications →
+    </a>
+
+</div>
+
+<script>
+
+/* AUTHENTICATION */
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
+
+const managerName =
+    sessionStorage.getItem("userName") ||
+    localStorage.getItem("userName") ||
+    "Manager 2";
+
+const API = "/api/TaskAssignment";
+
+const badge = document.getElementById("notificationBadge");
+
+let previousNotificationIds = null;
+let toastTimer = null;
+
+document.getElementById("managerName").textContent = managerName;
+
+/* MANAGER 2 ACCESS PROTECTION */
+
+if (!token) {
+
+    window.location.replace("/login.html");
+
+}
+else if (role !== "Manager2") {
+
+    alert("You are not authorized to access Manager 2 Dashboard.");
+
+    window.location.replace("/login.html");
+
+}
+
+/* CHECK READ STATUS */
+
+function isRead(notification) {
+
+    return notification.isRead === true ||
+           notification.isRead === 1 ||
+           notification.isRead === "1";
+
+}
+
+/* IDENTIFY NOTIFICATION */
+
+function getNotificationKey(notification) {
+
+    if (notification.notificationId != null) {
+
+        return String(notification.notificationId);
+
+    }
+
+    return String(notification.notificationType || "") +
+           String(notification.message || "") +
+           String(notification.createdAt || "");
+
+}
+
+/* SHOW NOTIFICATION POPUP */
+
+function showToast(message) {
+
+    const toast = document.getElementById("notificationToast");
+
+    document.getElementById("toastMessage").textContent = message;
+
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+
+        toast.classList.remove("show");
+
+    }, 8000);
+
+}
+
+/* CLOSE POPUP */
+
+function closeToast() {
+
+    document.getElementById("notificationToast")
+        .classList.remove("show");
+
+    clearTimeout(toastTimer);
+
+}
+
+/* LOAD MANAGER 2 NOTIFICATIONS */
+
+async function loadNotifications() {
+
+    if (!token || role !== "Manager2") {
+        return;
+    }
+
+    const message = document.getElementById("message");
+
+    try {
+
+        const response = await fetch(
+            API + "/notifications",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (response.status === 401 || response.status === 403) {
+
+            message.textContent =
+                "Your session has expired or you are not authorized.";
+
+            message.style.display = "block";
+
+            return;
+
         }
 
-        function logout() {
-            const keys = [
-                "authToken",
-                "userRole",
-                "userName",
-                "userId"
-            ];
+        if (!response.ok) {
 
-            keys.forEach(function(key) {
-                sessionStorage.removeItem(key);
-                localStorage.removeItem(key);
+            throw new Error(
+                "Unable to load notifications. API returned " +
+                response.status
+            );
+
+        }
+
+        const notifications = await response.json();
+
+        if (!Array.isArray(notifications)) {
+
+            throw new Error("Unexpected notifications API response.");
+
+        }
+
+        /* UNREAD NOTIFICATIONS */
+
+        const unreadNotifications = notifications.filter(
+            n => !isRead(n)
+        );
+
+        const unreadCount = unreadNotifications.length;
+
+        /* TASK COMPLETION NOTIFICATIONS */
+
+        const completedNotifications = notifications.filter(n => {
+
+            const type = String(
+                n.notificationType || ""
+            ).toLowerCase();
+
+            return [
+                "taskcompleted",
+                "taskresubmitted",
+                "taskcompletion",
+                "taskresubmission"
+            ].includes(type);
+
+        });
+
+        /* UPDATE STATISTICS */
+
+        document.getElementById("totalNotifications").textContent =
+            notifications.length;
+
+        document.getElementById("unreadNotifications").textContent =
+            unreadCount;
+
+        document.getElementById("completedNotifications").textContent =
+            completedNotifications.length;
+
+        /* UPDATE NAVIGATION BADGE */
+
+        badge.textContent = unreadCount > 0
+            ? unreadCount
+            : "";
+
+        badge.classList.toggle("show", unreadCount > 0);
+
+        /* DETECT NEW NOTIFICATIONS */
+
+        const currentIds = new Set(
+            notifications.map(getNotificationKey)
+        );
+
+        // First load only records existing notifications.
+        // Old notifications will not trigger popups.
+
+        if (previousNotificationIds !== null) {
+
+            const newNotifications = notifications.filter(n => {
+
+                return !previousNotificationIds.has(
+                    getNotificationKey(n)
+                );
+
             });
 
-            window.location.href = "/login.html";
+            if (newNotifications.length > 0) {
+
+                const latest = newNotifications[0];
+
+                showToast(
+                    latest.message ||
+                    "An employee has submitted a task completion request."
+                );
+
+            }
+
         }
-    </script>
+
+        previousNotificationIds = currentIds;
+
+        message.style.display = "none";
+
+    }
+    catch (error) {
+
+        console.error("Dashboard notification error:", error);
+
+        message.textContent = error.message;
+
+        message.style.display = "block";
+
+    }
+
+}
+
+/* LOGOUT */
+
+function logout() {
+
+    const keys = [
+        "authToken",
+        "userRole",
+        "userName",
+        "userId"
+    ];
+
+    keys.forEach(function(key) {
+
+        sessionStorage.removeItem(key);
+
+        localStorage.removeItem(key);
+
+    });
+
+    window.location.replace("/login.html");
+
+}
+
+/* INITIAL LOAD AND AUTOMATIC REFRESH */
+
+if (token && role === "Manager2") {
+
+    loadNotifications();
+
+    // Check for notifications every 10 seconds.
+
+    setInterval(loadNotifications, 10000);
+
+}
+
+</script>
 
 </body>
 </html>

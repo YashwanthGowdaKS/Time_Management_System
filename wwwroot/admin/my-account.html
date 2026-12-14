@@ -1,0 +1,849 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkTrack | My Account</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+    --gold: #d6ad55;
+    --gold-light: #f3d995;
+    --bg: #090a0d;
+    --card: #14161c;
+    --text: #f7f7f7;
+    --muted: #999da8;
+    --border: rgba(214,173,85,.20);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background:
+        radial-gradient(ellipse at 15% 5%, rgba(214,173,85,.10), transparent 35%),
+        radial-gradient(ellipse at 90% 80%, rgba(214,173,85,.07), transparent 35%),
+        var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+.container {
+    width: min(1050px, 91%);
+    margin: auto;
+}
+
+header {
+    padding: 23px 0;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #f5df9c, #b98b32);
+    color: #111;
+    border-radius: 13px;
+    font-size: 21px;
+}
+
+.brand h2 {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
+
+.brand h2 span {
+    color: var(--gold);
+}
+
+.header-label {
+    color: var(--gold-light);
+    border: 1px solid var(--border);
+    background: rgba(214,173,85,.07);
+    padding: 11px 18px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.page-heading {
+    margin: 42px 0 25px;
+}
+
+.page-heading .tag {
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 13px;
+}
+
+.page-heading h1 {
+    font-size: clamp(27px, 4vw, 36px);
+    font-weight: 800;
+}
+
+.page-heading h1 span {
+    color: var(--gold);
+}
+
+.page-heading p {
+    color: var(--muted);
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.profile-card {
+    background: linear-gradient(145deg, #191b21, #111318);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(0,0,0,.25);
+}
+
+.profile-banner {
+    height: 145px;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(214,173,85,.17), transparent 35%),
+        linear-gradient(110deg, rgba(214,173,85,.16), transparent),
+        #17191e;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-content {
+    padding: 0 35px 35px;
+}
+
+.profile-top {
+    display: flex;
+    align-items: flex-end;
+    gap: 22px;
+    margin-top: -55px;
+    position: relative;
+}
+
+.avatar {
+    width: 112px;
+    height: 112px;
+    border-radius: 25px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #f5df9c, #b98b32);
+    border: 5px solid #191b21;
+    color: #171717;
+    font-size: 43px;
+    flex-shrink: 0;
+}
+
+.profile-title {
+    padding-bottom: 9px;
+}
+
+.profile-title h2 {
+    font-size: 23px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.profile-title p {
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: rgba(214,173,85,.12);
+    color: var(--gold-light);
+    border: 1px solid var(--border);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.details-heading {
+    margin: 37px 0 20px;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.detail-box {
+    padding: 21px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.07);
+    background: rgba(255,255,255,.025);
+    min-width: 0;
+}
+
+.detail-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.detail-label i {
+    color: var(--gold);
+    font-size: 13px;
+}
+
+.detail-value {
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.edit-input {
+    width: 100%;
+    padding: 12px 13px;
+    background: #0d0f13;
+    color: white;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.edit-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(214,173,85,.10);
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #72d6a0;
+}
+
+.status.inactive {
+    color: #ff8585;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.message {
+    display: none;
+    margin-top: 22px;
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.message.error {
+    display: block;
+    color: #ffaaaa;
+    background: rgba(255,75,75,.08);
+    border: 1px solid rgba(255,75,75,.2);
+}
+
+.message.success {
+    display: block;
+    color: #8de0ae;
+    background: rgba(75,255,145,.07);
+    border: 1px solid rgba(75,255,145,.2);
+}
+
+.message.loading {
+    display: block;
+    color: var(--gold-light);
+    background: rgba(214,173,85,.07);
+    border: 1px solid var(--border);
+}
+
+/* BUTTONS */
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 27px 0 45px;
+    flex-wrap: wrap;
+}
+
+.action-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.back-btn, .refresh-btn, .edit-btn, .update-btn, .cancel-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 19px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: .25s;
+}
+
+.back-btn, .update-btn {
+    background: linear-gradient(135deg, #f3d995, #c99c45);
+    border: none;
+    color: #111;
+}
+
+.back-btn:hover, .update-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(214,173,85,.2);
+}
+
+.refresh-btn, .edit-btn, .cancel-btn {
+    background: transparent;
+    color: var(--gold-light);
+    border: 1px solid var(--border);
+}
+
+.refresh-btn:hover, .edit-btn:hover, .cancel-btn:hover {
+    background: rgba(214,173,85,.1);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.hidden {
+    display: none !important;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    border-top: 1px solid rgba(255,255,255,.05);
+    color: #656873;
+    font-size: 11px;
+}
+
+@media(max-width: 600px) {
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-content {
+        padding: 0 20px 25px;
+    }
+
+    .profile-top {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .profile-title {
+        padding-bottom: 0;
+    }
+
+    .avatar {
+        width: 95px;
+        height: 95px;
+    }
+
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .action-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .back-btn {
+        width: 100%;
+    }
+
+    .action-group button {
+        width: 100%;
+    }
+
+    .header-label {
+        padding: 9px 11px;
+        font-size: 10px;
+    }
+
+    .brand h2 {
+        font-size: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="container navbar">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <h2>WORK<span>TRACK</span></h2>
+        </div>
+
+        <div class="header-label">
+            <i class="fa-solid fa-user-shield"></i>
+            ADMIN ACCOUNT
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="page-heading">
+        <div class="tag">
+            <i class="fa-solid fa-crown"></i>
+            &nbsp; ACCOUNT MANAGEMENT
+        </div>
+
+        <h1>My <span>Account</span></h1>
+
+        <p>View and manage your personal administrator account details.</p>
+    </section>
+
+    <section class="profile-card">
+        <div class="profile-banner"></div>
+
+        <div class="profile-content">
+
+            <div class="profile-top">
+                <div class="avatar">
+                    <i class="fa-solid fa-user"></i>
+                </div>
+
+                <div class="profile-title">
+                    <h2 id="adminName">Loading...</h2>
+                    <p>WorkTrack Administrator</p>
+
+                    <div class="role-badge">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        <span id="adminRole">ADMIN</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="details-heading">
+                <i class="fa-solid fa-address-card" style="color:var(--gold)"></i>
+                &nbsp; Account Information
+            </h3>
+
+            <div class="details-grid">
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        <i class="fa-solid fa-id-badge"></i>
+                        Admin ID
+                    </div>
+                    <div class="detail-value" id="adminId">Loading...</div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        <i class="fa-solid fa-envelope"></i>
+                        Email Address
+                    </div>
+                    <div id="emailDisplay" class="detail-value">Loading...</div>
+                    <input id="emailInput" class="edit-input hidden"
+                           type="email" maxlength="150"
+                           placeholder="Enter email address">
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        <i class="fa-solid fa-user"></i>
+                        Full Name
+                    </div>
+                    <div id="nameDisplay" class="detail-value">Loading...</div>
+                    <input id="nameInput" class="edit-input hidden"
+                           type="text" maxlength="100"
+                           placeholder="Enter full name">
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        <i class="fa-solid fa-user-shield"></i>
+                        Account Role
+                    </div>
+                    <div class="detail-value" id="adminRoleDetail">Loading...</div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        <i class="fa-solid fa-circle-check"></i>
+                        Account Status
+                    </div>
+                    <div class="detail-value" id="adminStatus">Loading...</div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Account Created
+                    </div>
+                    <div class="detail-value" id="adminCreated">Loading...</div>
+                </div>
+
+            </div>
+
+            <div id="message" class="message"></div>
+
+        </div>
+    </section>
+
+    <div class="actions">
+
+        <a href="index.html" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Back to Dashboard
+        </a>
+
+        <div class="action-group">
+
+            <button type="button" class="refresh-btn"
+                    id="refreshBtn" onclick="loadAdminAccount()">
+                <i class="fa-solid fa-rotate"></i>
+                Refresh
+            </button>
+
+            <button type="button" class="edit-btn"
+                    id="editBtn" onclick="enableEdit()">
+                <i class="fa-solid fa-pen"></i>
+                Edit
+            </button>
+
+            <button type="button" class="update-btn hidden"
+                    id="updateBtn" onclick="updateAdminAccount()">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Update
+            </button>
+
+            <button type="button" class="cancel-btn hidden"
+                    id="cancelBtn" onclick="cancelEdit()">
+                <i class="fa-solid fa-xmark"></i>
+                Cancel
+            </button>
+
+        </div>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 WorkTrack. All Rights Reserved.
+</footer>
+
+<script>
+const API_URL = "/api/AdminProfile/my-account";
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
+
+let originalName = "";
+let originalEmail = "";
+let editMode = false;
+
+if (!token) {
+    alert("Please login as Admin.");
+    window.location.replace("../login.html");
+}
+
+if (role && role.toLowerCase() !== "admin") {
+    alert("Only Admin can access this page.");
+    window.location.replace("../login.html");
+}
+
+function showMessage(message, type) {
+    const element = document.getElementById("message");
+    element.textContent = message;
+    element.className = "message " + type;
+}
+
+function clearMessage() {
+    const element = document.getElementById("message");
+    element.textContent = "";
+    element.className = "message";
+}
+
+function getValue(data, ...names) {
+    for (const name of names) {
+        if (data[name] !== undefined && data[name] !== null) {
+            return data[name];
+        }
+    }
+    return null;
+}
+
+function formatDate(value) {
+    if (!value) return "Not available";
+
+    const date = new Date(value);
+
+    if (isNaN(date.getTime())) return "Not available";
+
+    return date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+function setEditMode(enabled) {
+    editMode = enabled;
+
+    document.getElementById("nameDisplay").classList.toggle("hidden", enabled);
+    document.getElementById("emailDisplay").classList.toggle("hidden", enabled);
+
+    document.getElementById("nameInput").classList.toggle("hidden", !enabled);
+    document.getElementById("emailInput").classList.toggle("hidden", !enabled);
+
+    document.getElementById("editBtn").classList.toggle("hidden", enabled);
+    document.getElementById("updateBtn").classList.toggle("hidden", !enabled);
+    document.getElementById("cancelBtn").classList.toggle("hidden", !enabled);
+}
+
+function enableEdit() {
+    if (!originalName || !originalEmail) {
+        showMessage("Please load your account details before editing.", "error");
+        return;
+    }
+
+    document.getElementById("nameInput").value = originalName;
+    document.getElementById("emailInput").value = originalEmail;
+
+    setEditMode(true);
+    clearMessage();
+}
+
+function cancelEdit() {
+    document.getElementById("nameInput").value = originalName;
+    document.getElementById("emailInput").value = originalEmail;
+
+    setEditMode(false);
+    clearMessage();
+}
+
+async function loadAdminAccount() {
+    if (!token) return;
+
+    const refreshBtn = document.getElementById("refreshBtn");
+    refreshBtn.disabled = true;
+
+    showMessage("Loading your account information...", "loading");
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            throw new Error("Your session is invalid or expired. Please login again.");
+        }
+
+        if (!response.ok) {
+            throw new Error("Unable to retrieve account details. API returned " + response.status);
+        }
+
+        const data = await response.json();
+
+        const fullName = getValue(data, "fullName", "FullName", "name", "Name");
+        const email = getValue(data, "email", "Email");
+        const userId = getValue(data, "userId", "UserId", "id", "Id");
+        const adminRole = getValue(data, "role", "Role") || "Admin";
+        const isActive = getValue(data, "isActive", "IsActive");
+        const createdAt = getValue(data, "createdAt", "CreatedAt");
+
+        if (!fullName || !email) {
+            throw new Error("The API response is missing the admin name or email.");
+        }
+
+        originalName = fullName;
+        originalEmail = email;
+
+        document.getElementById("adminName").textContent = fullName;
+        document.getElementById("nameDisplay").textContent = fullName;
+        document.getElementById("emailDisplay").textContent = email;
+
+        document.getElementById("adminId").textContent =
+            userId !== null ? "ADM-" + userId : "Not available";
+
+        document.getElementById("adminRole").textContent =
+            adminRole.toUpperCase();
+
+        document.getElementById("adminRoleDetail").textContent = adminRole;
+
+        const statusElement = document.getElementById("adminStatus");
+
+        if (isActive === true || isActive === 1 || isActive === "1") {
+            statusElement.innerHTML =
+                '<span class="status"><span class="status-dot"></span> Active</span>';
+        } else if (isActive === false || isActive === 0 || isActive === "0") {
+            statusElement.innerHTML =
+                '<span class="status inactive"><span class="status-dot"></span> Inactive</span>';
+        } else {
+            statusElement.textContent = "Not available";
+        }
+
+        document.getElementById("adminCreated").textContent =
+            formatDate(createdAt);
+
+        document.getElementById("nameInput").value = fullName;
+        document.getElementById("emailInput").value = email;
+
+        setEditMode(false);
+        showMessage("Account details loaded successfully.", "success");
+
+    } catch (error) {
+        console.error("Admin account error:", error);
+        showMessage(error.message, "error");
+    } finally {
+        refreshBtn.disabled = false;
+    }
+}
+
+async function updateAdminAccount() {
+    const fullName = document.getElementById("nameInput").value.trim();
+    const email = document.getElementById("emailInput").value.trim();
+
+    if (!fullName || !email) {
+        showMessage("Please enter both your full name and email address.", "error");
+        return;
+    }
+
+    if (fullName.length > 100) {
+        showMessage("Full name cannot exceed 100 characters.", "error");
+        return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email)) {
+        showMessage("Please enter a valid email address.", "error");
+        return;
+    }
+
+    const updateBtn = document.getElementById("updateBtn");
+    updateBtn.disabled = true;
+    showMessage("Updating your account...", "loading");
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "PUT",
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                fullName: fullName,
+                email: email
+            })
+        });
+
+        const responseText = await response.text();
+
+        let result = {};
+        try {
+            result = responseText ? JSON.parse(responseText) : {};
+        } catch {
+            result = { message: responseText };
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                result.message ||
+                result.title ||
+                "Account update failed. API returned " + response.status
+            );
+        }
+
+        // Update the stored display name if the backend returned success.
+        sessionStorage.setItem("userName", fullName);
+        localStorage.setItem("userName", fullName);
+
+        originalName = fullName;
+        originalEmail = email;
+
+        setEditMode(false);
+
+        await loadAdminAccount();
+
+        showMessage(
+            result.message || "Your account details have been updated successfully.",
+            "success"
+        );
+
+    } catch (error) {
+        console.error("Account update error:", error);
+        showMessage(error.message, "error");
+    } finally {
+        updateBtn.disabled = false;
+    }
+}
+
+if (token && (!role || role.toLowerCase() === "admin")) {
+    loadAdminAccount();
+}
+</script>
+
+</body>
+</html>

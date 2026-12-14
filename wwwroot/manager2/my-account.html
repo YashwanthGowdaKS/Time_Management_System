@@ -1,0 +1,861 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>My Account | Manager 2 | WorkTrack</title>
+
+<style>
+:root {
+    --green-dark: #064e3b;
+    --green: #0f766e;
+    --green-light: #14b8a6;
+    --background: #ecfdf5;
+    --text: #123c35;
+    --muted: #64748b;
+    --border: #ccfbf1;
+    --white: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--text);
+    padding: 35px 20px;
+}
+
+.container {
+    max-width: 850px;
+    margin: auto;
+}
+
+/* HEADER */
+
+.header {
+    background: linear-gradient(
+        120deg,
+        var(--green-dark),
+        var(--green),
+        var(--green-light)
+    );
+    padding: 30px 35px;
+    border-radius: 20px;
+    color: white;
+    margin-bottom: 25px;
+    box-shadow: 0 12px 30px rgba(6,78,59,.15);
+}
+
+.header h1 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.header p {
+    color: #ccfbf1;
+    font-size: 14px;
+}
+
+/* BACK BUTTON */
+
+.back-btn {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #0f766e;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.back-btn:hover {
+    text-decoration: underline;
+}
+
+/* PROFILE CARD */
+
+.card {
+    background: white;
+    padding: 30px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 25px rgba(15,118,110,.06);
+    margin-bottom: 25px;
+}
+
+.card h2 {
+    font-size: 20px;
+    color: #115e59;
+    margin-bottom: 8px;
+}
+
+.card-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+/* FORM */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    color: #334155;
+    background: white;
+    transition: .2s;
+}
+
+.form-group input:focus {
+    border-color: var(--green-light);
+    box-shadow: 0 0 0 3px rgba(20,184,166,.12);
+}
+
+.form-group input:disabled {
+    background: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.form-group input[readonly] {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+/* BUTTONS */
+
+.actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.btn {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.primary-btn {
+    background: linear-gradient(135deg, #0f766e, #064e3b);
+    color: white;
+}
+
+.primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(6,78,59,.2);
+}
+
+.secondary-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.secondary-btn:hover {
+    background: #cbd5e1;
+}
+
+.password-btn {
+    background: #115e59;
+    color: white;
+}
+
+.password-btn:hover {
+    background: #064e3b;
+}
+
+/* PASSWORD SECTION */
+
+.password-section {
+    display: none;
+    margin-top: 25px;
+    padding-top: 25px;
+    border-top: 1px solid var(--border);
+}
+
+.password-section.show {
+    display: block;
+}
+
+/* MESSAGES */
+
+.message {
+    display: none;
+    padding: 13px 15px;
+    border-radius: 9px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+.message.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.message.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.loading {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 20px 14px;
+    }
+
+    .header {
+        padding: 25px 22px;
+    }
+
+    .header h1 {
+        font-size: 23px;
+    }
+
+    .card {
+        padding: 22px;
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- BACK TO DASHBOARD -->
+
+    <a href="/manager2/index.html" class="back-btn">
+        ← Back to Manager 2 Dashboard
+    </a>
+
+    <!-- HEADER -->
+
+    <header class="header">
+        <h1>My Account</h1>
+        <p>View and manage your Manager 2 profile information.</p>
+    </header>
+
+    <!-- MESSAGE -->
+
+    <div id="message" class="message"></div>
+
+    <p id="loading" class="loading">Loading your account details...</p>
+
+    <!-- PROFILE CARD -->
+
+    <section class="card">
+
+        <h2>Profile Information</h2>
+
+        <p class="card-description">
+            View and update your personal account information.
+        </p>
+
+        <form id="profileForm">
+
+            <div class="form-group">
+                <label for="managerId">Manager ID</label>
+                <input
+                    type="text"
+                    id="managerId"
+                    readonly
+                    placeholder="Loading Manager ID">
+            </div>
+
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input
+                    type="text"
+                    id="fullName"
+                    required
+                    minlength="2"
+                    maxlength="100"
+                    disabled>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    required
+                    maxlength="150"
+                    disabled>
+            </div>
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    class="btn primary-btn"
+                    id="editProfileBtn"
+                    onclick="enableEditing()">
+                    Edit Profile
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn primary-btn"
+                    id="saveProfileBtn"
+                    style="display:none;">
+                    Save Changes
+                </button>
+
+                <button
+                    type="button"
+                    class="btn secondary-btn"
+                    id="cancelProfileBtn"
+                    style="display:none;"
+                    onclick="cancelEditing()">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- PASSWORD CARD -->
+
+    <section class="card">
+
+        <h2>Security Settings</h2>
+
+        <p class="card-description">
+            Change your account password to keep your account secure.
+        </p>
+
+        <button
+            type="button"
+            class="btn password-btn"
+            id="showPasswordBtn"
+            onclick="togglePasswordSection()">
+            🔒 Change Password
+        </button>
+
+        <div class="password-section" id="passwordSection">
+
+            <form id="passwordForm">
+
+                <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <input
+                        type="password"
+                        id="currentPassword"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Enter current password">
+                </div>
+
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <input
+                        type="password"
+                        id="newPassword"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Enter new password">
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Confirm new password">
+                </div>
+
+                <div class="actions">
+
+                    <button
+                        type="submit"
+                        class="btn primary-btn"
+                        id="changePasswordBtn">
+                        Update Password
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn secondary-btn"
+                        onclick="togglePasswordSection()">
+                        Cancel
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+
+/* API CONFIGURATION */
+
+const PROFILE_API = "/api/ManagerProfile";
+
+/* AUTHENTICATION */
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
+
+/* ELEMENTS */
+
+const messageBox = document.getElementById("message");
+const loadingText = document.getElementById("loading");
+
+const fullNameInput = document.getElementById("fullName");
+const emailInput = document.getElementById("email");
+const managerIdInput = document.getElementById("managerId");
+
+const editProfileBtn = document.getElementById("editProfileBtn");
+const saveProfileBtn = document.getElementById("saveProfileBtn");
+const cancelProfileBtn = document.getElementById("cancelProfileBtn");
+
+/* STORE ORIGINAL PROFILE DETAILS */
+
+let originalProfile = {};
+
+/* AUTHORIZATION CHECK */
+
+if (!token) {
+
+    window.location.replace("/login.html");
+
+}
+else if (role !== "Manager2") {
+
+    alert("You are not authorized to access Manager 2 account.");
+
+    window.location.replace("/login.html");
+
+}
+else {
+
+    loadProfile();
+
+}
+
+/* SHOW MESSAGE */
+
+function showMessage(message, type) {
+
+    messageBox.textContent = message;
+
+    messageBox.className = "message " + type;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+/* CLEAR MESSAGE */
+
+function clearMessage() {
+
+    messageBox.textContent = "";
+
+    messageBox.className = "message";
+
+}
+
+/* LOAD PROFILE */
+
+async function loadProfile() {
+
+    loadingText.style.display = "block";
+
+    try {
+
+        const response = await fetch(
+            PROFILE_API + "/my-account",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (!response.ok) {
+
+            if (response.status === 401 || response.status === 403) {
+                throw new Error("Your session is invalid or expired. Please log in again.");
+            }
+
+            const errorData = await response.json().catch(() => ({}));
+
+            throw new Error(
+                errorData.message || "Unable to load account details."
+            );
+
+        }
+
+        const data = await response.json();
+
+        /* DISPLAY PROFILE DETAILS */
+
+        managerIdInput.value = data.managerId || "";
+
+        fullNameInput.value = data.fullName || "";
+
+        emailInput.value = data.email || "";
+
+        /* SAVE ORIGINAL VALUES */
+
+        originalProfile = {
+            fullName: fullNameInput.value,
+            email: emailInput.value
+        };
+
+        loadingText.style.display = "none";
+
+    }
+    catch (error) {
+
+        loadingText.style.display = "none";
+
+        showMessage(error.message, "error");
+
+        console.error("Profile loading error:", error);
+
+    }
+
+}
+
+/* ENABLE PROFILE EDITING */
+
+function enableEditing() {
+
+    clearMessage();
+
+    fullNameInput.disabled = false;
+
+    emailInput.disabled = false;
+
+    editProfileBtn.style.display = "none";
+
+    saveProfileBtn.style.display = "inline-block";
+
+    cancelProfileBtn.style.display = "inline-block";
+
+    fullNameInput.focus();
+
+}
+
+/* CANCEL PROFILE EDITING */
+
+function cancelEditing() {
+
+    fullNameInput.value = originalProfile.fullName;
+
+    emailInput.value = originalProfile.email;
+
+    fullNameInput.disabled = true;
+
+    emailInput.disabled = true;
+
+    editProfileBtn.style.display = "inline-block";
+
+    saveProfileBtn.style.display = "none";
+
+    cancelProfileBtn.style.display = "none";
+
+    clearMessage();
+
+}
+
+/* UPDATE PROFILE */
+
+document.getElementById("profileForm")
+    .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        clearMessage();
+
+        const fullName = fullNameInput.value.trim();
+
+        const email = emailInput.value.trim();
+
+        if (fullName.length < 2) {
+
+            showMessage("Full name must contain at least 2 characters.", "error");
+
+            return;
+
+        }
+
+        if (!email) {
+
+            showMessage("Please enter your email address.", "error");
+
+            return;
+
+        }
+
+        saveProfileBtn.disabled = true;
+
+        saveProfileBtn.textContent = "Saving...";
+
+        try {
+
+            const response = await fetch(
+                PROFILE_API + "/my-account",
+                {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify({
+                        fullName: fullName,
+                        email: email
+                    })
+                }
+            );
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message || "Unable to update profile."
+                );
+
+            }
+
+            originalProfile = {
+                fullName: fullName,
+                email: email
+            };
+
+            fullNameInput.disabled = true;
+
+            emailInput.disabled = true;
+
+            editProfileBtn.style.display = "inline-block";
+
+            saveProfileBtn.style.display = "none";
+
+            cancelProfileBtn.style.display = "none";
+
+            showMessage(
+                data.message || "Profile updated successfully.",
+                "success"
+            );
+
+        }
+        catch (error) {
+
+            showMessage(error.message, "error");
+
+            console.error("Profile update error:", error);
+
+        }
+        finally {
+
+            saveProfileBtn.disabled = false;
+
+            saveProfileBtn.textContent = "Save Changes";
+
+        }
+
+    });
+
+/* SHOW OR HIDE PASSWORD SECTION */
+
+function togglePasswordSection() {
+
+    const section = document.getElementById("passwordSection");
+
+    section.classList.toggle("show");
+
+    clearMessage();
+
+    if (!section.classList.contains("show")) {
+
+        document.getElementById("passwordForm").reset();
+
+    }
+
+}
+
+/* CHANGE PASSWORD */
+
+document.getElementById("passwordForm")
+    .addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        clearMessage();
+
+        const currentPassword =
+            document.getElementById("currentPassword").value;
+
+        const newPassword =
+            document.getElementById("newPassword").value;
+
+        const confirmPassword =
+            document.getElementById("confirmPassword").value;
+
+        if (newPassword.length < 8) {
+
+            showMessage(
+                "New password must contain at least 8 characters.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (newPassword !== confirmPassword) {
+
+            showMessage(
+                "New password and confirm password do not match.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        if (currentPassword === newPassword) {
+
+            showMessage(
+                "New password must be different from current password.",
+                "error"
+            );
+
+            return;
+
+        }
+
+        const changePasswordBtn =
+            document.getElementById("changePasswordBtn");
+
+        changePasswordBtn.disabled = true;
+
+        changePasswordBtn.textContent = "Updating...";
+
+        try {
+
+            const response = await fetch(
+                PROFILE_API + "/change-password",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify({
+                        currentPassword: currentPassword,
+                        newPassword: newPassword,
+                        confirmPassword: confirmPassword
+                    })
+                }
+            );
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+
+                throw new Error(
+                    data.message || "Unable to change password."
+                );
+
+            }
+
+            document.getElementById("passwordForm").reset();
+
+            document.getElementById("passwordSection")
+                .classList.remove("show");
+
+            showMessage(
+                data.message || "Password changed successfully.",
+                "success"
+            );
+
+        }
+        catch (error) {
+
+            showMessage(error.message, "error");
+
+            console.error("Password change error:", error);
+
+        }
+        finally {
+
+            changePasswordBtn.disabled = false;
+
+            changePasswordBtn.textContent = "Update Password";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

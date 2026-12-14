@@ -9,53 +9,167 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+:root {
+    --bg: #171717;
+    --sidebar: #202020;
+    --card: #252525;
+    --card-light: #2c2c2c;
+    --gold: #d6ad60;
+    --gold-light: #f0cc83;
+    --white: #ffffff;
+    --muted: #a5a5a5;
+    --border: #3b3b3b;
+    --green: #35c58b;
+    --red: #ef7777;
+}
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Inter, sans-serif;
+    font-family: 'Inter', sans-serif;
 }
 
 body {
-    background: #f4f7fc;
-    color: #24334b;
+    background: var(--bg);
+    color: var(--white);
+    min-height: 100vh;
 }
 
-header {
-    height: 72px;
-    background: #142b4a;
-    color: white;
+/* SIDEBAR */
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    left: 0;
+    top: 0;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 25px 17px;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+}
+
+.logo {
+    padding: 5px 13px 30px;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo h2 {
+    color: var(--gold);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.logo p {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.nav-menu {
+    margin-top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-link {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0 35px;
-}
-
-header h2 {
-    font-size: 19px;
-}
-
-header a {
-    color: white;
+    gap: 12px;
+    padding: 13px 14px;
+    color: #bdbdbd;
     text-decoration: none;
+    border-radius: 8px;
     font-size: 12px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.nav-link:hover {
+    background: #33302a;
+    color: var(--gold-light);
+}
+
+.nav-link.active {
+    background: #3b3325;
+    color: var(--gold);
+    border-left: 3px solid var(--gold);
+}
+
+.nav-icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+}
+
+.logout {
+    color: #ef8888;
+}
+
+.logout:hover {
+    background: #3b2929;
+    color: #ffaaaa;
+}
+
+/* MAIN CONTENT */
+
+.main-content {
+    margin-left: 250px;
+    min-height: 100vh;
+    padding: 30px 38px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 30px;
+}
+
+.topbar h2 {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.topbar span {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
 }
 
 .container {
     max-width: 1050px;
-    margin: 35px auto;
-    padding: 0 20px;
+    margin: 0 auto;
 }
 
 .breadcrumb {
     font-size: 11px;
-    color: #8491a5;
+    color: var(--muted);
     margin-bottom: 22px;
 }
 
 .breadcrumb a {
-    color: #3978f6;
+    color: var(--gold);
     text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    color: var(--gold-light);
 }
 
 .page-title {
@@ -69,51 +183,60 @@ header a {
 
 .page-title h1 {
     font-size: 25px;
+    font-weight: 700;
 }
 
 .page-title p {
     font-size: 12px;
-    color: #8491a5;
+    color: var(--muted);
     margin-top: 7px;
 }
 
 .back-btn {
-    background: white;
-    border: 1px solid #e1e7ef;
+    background: #302b22;
+    border: 1px solid #655333;
     padding: 11px 16px;
-    border-radius: 8px;
-    color: #3978f6;
+    border-radius: 7px;
+    color: var(--gold);
     text-decoration: none;
     font-size: 11px;
     font-weight: 700;
+    transition: .2s;
 }
 
+.back-btn:hover {
+    background: #423822;
+    color: var(--gold-light);
+}
+
+/* PROFILE CARD */
+
 .profile-card {
-    background: white;
-    border: 1px solid #e8edf5;
-    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 5px 20px rgba(20,43,74,.04);
+    box-shadow: 0 8px 25px rgba(0,0,0,.15);
 }
 
 .profile-banner {
     height: 125px;
-    background: linear-gradient(120deg, #142b4a, #326bd2);
+    background: linear-gradient(120deg, #30291d, #806334, #b28b4d);
 }
 
 .profile-main {
-    padding: 0 30px 28px;
+    padding: 0 30px 30px;
 }
 
 .avatar {
     width: 85px;
     height: 85px;
-    border-radius: 18px;
-    background: #e7efff;
-    border: 5px solid white;
+    border-radius: 17px;
+    background: #4a3c27;
+    border: 5px solid var(--card);
     display: grid;
     place-items: center;
-    color: #2865df;
+    color: var(--gold-light);
     font-size: 27px;
     font-weight: 800;
     margin-top: -43px;
@@ -131,17 +254,18 @@ header a {
 
 .employee-heading h2 {
     font-size: 21px;
+    color: var(--white);
 }
 
 .employee-heading p {
-    color: #8491a5;
+    color: var(--muted);
     font-size: 11px;
     margin-top: 6px;
 }
 
 .status {
-    background: #eaf8f0;
-    color: #15935e;
+    background: #183d30;
+    color: var(--green);
     padding: 8px 14px;
     border-radius: 20px;
     font-size: 10px;
@@ -150,47 +274,57 @@ header a {
 
 .divider {
     border: 0;
-    border-top: 1px solid #edf0f5;
+    border-top: 1px solid var(--border);
     margin: 27px 0;
 }
 
 .section-title {
     font-size: 14px;
+    color: var(--gold);
     margin-bottom: 20px;
+    font-weight: 700;
 }
 
 .details-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 22px;
+    gap: 18px;
 }
 
 .detail {
-    padding: 16px;
-    background: #f8faff;
-    border: 1px solid #edf1f7;
-    border-radius: 9px;
+    padding: 17px;
+    background: var(--card-light);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: .2s;
+}
+
+.detail:hover {
+    border-color: #806334;
 }
 
 .detail label {
     display: block;
     font-size: 10px;
-    color: #8491a5;
+    color: var(--muted);
     font-weight: 600;
     margin-bottom: 9px;
+    letter-spacing: .5px;
 }
 
 .detail p {
     font-size: 13px;
     font-weight: 700;
+    color: var(--white);
     overflow-wrap: anywhere;
 }
 
 .message {
     margin-top: 18px;
     padding: 13px;
-    background: #fff0f0;
-    color: #c13e48;
+    background: #422727;
+    color: #ff9999;
+    border: 1px solid #704040;
     border-radius: 8px;
     font-size: 12px;
     display: none;
@@ -199,115 +333,232 @@ header a {
 .loading {
     padding: 35px;
     text-align: center;
-    color: #8491a5;
+    color: var(--muted);
     font-size: 12px;
 }
 
-@media(max-width:600px) {
-    header { padding: 0 16px; }
-    .container { margin: 22px auto; }
-    .details-grid { grid-template-columns: 1fr; }
-    .profile-main { padding: 0 18px 22px; }
+/* RESPONSIVE */
+
+@media(max-width:900px) {
+    .sidebar {
+        width: 215px;
+    }
+
+    .main-content {
+        margin-left: 215px;
+        padding: 25px;
+    }
+}
+
+@media(max-width:650px) {
+    .sidebar {
+        width: 65px;
+        padding: 20px 8px;
+    }
+
+    .logo {
+        padding: 5px 0 25px;
+        text-align: center;
+    }
+
+    .logo h2 {
+        font-size: 12px;
+    }
+
+    .logo p,
+    .nav-text {
+        display: none;
+    }
+
+    .nav-link {
+        justify-content: center;
+        padding: 13px 5px;
+    }
+
+    .nav-icon {
+        font-size: 18px;
+    }
+
+    .main-content {
+        margin-left: 65px;
+        padding: 20px 13px;
+    }
+
+    .topbar {
+        margin-bottom: 22px;
+    }
+
+    .topbar h2 {
+        font-size: 14px;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-main {
+        padding: 0 18px 22px;
+    }
+
+    .page-title h1 {
+        font-size: 21px;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<header>
-    <h2>WorkTrack</h2>
-    <a href="employees.html">← Back to Employees</a>
-</header>
+<!-- SIDEBAR -->
+<aside class="sidebar">
 
-<div class="container">
-
-    <div class="breadcrumb">
-        <a href="index.html">Dashboard</a>
-        &nbsp; / &nbsp;
-        <a href="employees.html">Employees</a>
-        &nbsp; / &nbsp; Employee Profile
+    <div class="logo">
+        <h2>WorkTrack</h2>
+        <p>Admin Panel</p>
     </div>
 
-    <div class="page-title">
-        <div>
-            <h1>Employee Profile</h1>
-            <p>View individual employee information and account details.</p>
+    <nav class="nav-menu">
+
+        <a href="index.html" class="nav-link">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Dashboard</span>
+        </a>
+
+        <a href="employees.html" class="nav-link active">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Manage Employees</span>
+        </a>
+
+        <a href="managers.html" class="nav-link">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Manage Managers</span>
+        </a>
+
+        <a href="announcements.html" class="nav-link">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Company Announcements</span>
+        </a>
+        <a href="visualisation.html" class="nav-link">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Analytics</span>
+        </a>
+         <a href="settings.html" class="nav-link">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Data visualisation</span>
+        </a>
+        
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="#" class="nav-link logout" onclick="logout()">
+            <span class="nav-icon">⇥</span>
+            <span class="nav-text">Logout</span>
+        </a>
+    </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <div class="topbar">
+        <h2>Employee Profile</h2>
+        <span>ADMINISTRATOR</span>
+    </div>
+
+    <div class="container">
+
+        <div class="breadcrumb">
+            <a href="index.html">Dashboard</a>
+            &nbsp; / &nbsp;
+            <a href="employees.html">Employees</a>
+            &nbsp; / &nbsp; Employee Profile
         </div>
 
-        <a href="employees.html" class="back-btn">← Back to List</a>
-    </div>
+        <div class="page-title">
+            <div>
+                <h1>Employee Profile</h1>
+                <p>View individual employee information and account details.</p>
+            </div>
 
-    <div class="profile-card" id="profileCard">
+            <a href="employees.html" class="back-btn">← Back to List</a>
+        </div>
 
-        <div class="loading" id="loading">Loading employee details...</div>
+        <div class="profile-card" id="profileCard">
 
-        <div id="profileContent" style="display:none">
+            <div class="loading" id="loading">
+                Loading employee details...
+            </div>
 
-            <div class="profile-banner"></div>
+            <div id="profileContent" style="display:none">
 
-            <div class="profile-main">
+                <div class="profile-banner"></div>
 
-                <div class="avatar" id="avatar">E</div>
+                <div class="profile-main">
 
-                <div class="employee-heading">
-                    <div>
-                        <h2 id="fullName">Employee Name</h2>
-                        <p id="employeeNumber">Employee ID</p>
+                    <div class="avatar" id="avatar">E</div>
+
+                    <div class="employee-heading">
+                        <div>
+                            <h2 id="fullName">Employee Name</h2>
+                            <p id="employeeNumber">Employee ID</p>
+                        </div>
+
+                        <span class="status" id="status">Active</span>
                     </div>
 
-                    <span class="status" id="status">Active</span>
+                    <hr class="divider">
+
+                    <h3 class="section-title">Personal Information</h3>
+
+                    <div class="details-grid">
+
+                        <div class="detail">
+                            <label>EMPLOYEE ID</label>
+                            <p id="userId">-</p>
+                        </div>
+
+                        <div class="detail">
+                            <label>FULL NAME</label>
+                            <p id="nameDetail">-</p>
+                        </div>
+
+                        <div class="detail">
+                            <label>EMAIL ADDRESS</label>
+                            <p id="email">-</p>
+                        </div>
+
+                        <div class="detail">
+                            <label>DEPARTMENT</label>
+                            <p id="department">-</p>
+                        </div>
+
+                        <div class="detail">
+                            <label>MANAGER ID</label>
+                            <p id="managerId">-</p>
+                        </div>
+
+                        <div class="detail">
+                            <label>ACCOUNT STATUS</label>
+                            <p id="accountStatus">-</p>
+                        </div>
+
+                        <div class="detail">
+                            <label>DATE CREATED</label>
+                            <p id="createdAt">-</p>
+                        </div>
+
+                    </div>
+
                 </div>
-
-                <hr class="divider">
-
-                <h3 class="section-title">Personal Information</h3>
-
-                <div class="details-grid">
-
-                    <div class="detail">
-                        <label>EMPLOYEE ID</label>
-                        <p id="userId">-</p>
-                    </div>
-
-                    <div class="detail">
-                        <label>FULL NAME</label>
-                        <p id="nameDetail">-</p>
-                    </div>
-
-                    <div class="detail">
-                        <label>EMAIL ADDRESS</label>
-                        <p id="email">-</p>
-                    </div>
-
-                    <div class="detail">
-                        <label>DEPARTMENT</label>
-                        <p id="department">-</p>
-                    </div>
-
-                    <div class="detail">
-                        <label>MANAGER ID</label>
-                        <p id="managerId">-</p>
-                    </div>
-
-                    <div class="detail">
-                        <label>ACCOUNT STATUS</label>
-                        <p id="accountStatus">-</p>
-                    </div>
-
-                    <div class="detail">
-                        <label>DATE CREATED</label>
-                        <p id="createdAt">-</p>
-                    </div>
-
-                </div>
-
             </div>
         </div>
+
+        <div class="message" id="errorMessage"></div>
+
     </div>
-
-    <div class="message" id="errorMessage"></div>
-
-</div>
+</main>
 
 <script>
 const API = "/api/AdminEmployees";
@@ -332,12 +583,15 @@ async function loadEmployee() {
     }
 
     try {
-        const response = await fetch(`${API}/${encodeURIComponent(employeeId)}`, {
-            method: "GET",
-            headers: {
-                "Authorization": "Bearer " + token
+        const response = await fetch(
+            `${API}/${encodeURIComponent(employeeId)}`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
             }
-        });
+        );
 
         if (response.status === 401 || response.status === 403) {
             throw new Error("Access denied. Please login again as Admin.");
@@ -348,7 +602,9 @@ async function loadEmployee() {
         }
 
         if (!response.ok) {
-            throw new Error("Unable to load employee details. HTTP " + response.status);
+            throw new Error(
+                "Unable to load employee details. HTTP " + response.status
+            );
         }
 
         const employee = await response.json();
@@ -369,13 +625,22 @@ function displayEmployee(e) {
         .join("");
 
     document.getElementById("avatar").textContent = initials;
-    document.getElementById("fullName").textContent = e.fullName || "-";
+
+    document.getElementById("fullName").textContent =
+        e.fullName || "-";
+
     document.getElementById("employeeNumber").textContent =
         "Employee ID: EMP-" + e.userId;
 
-    document.getElementById("userId").textContent = "EMP-" + e.userId;
-    document.getElementById("nameDetail").textContent = e.fullName || "-";
-    document.getElementById("email").textContent = e.email || "-";
+    document.getElementById("userId").textContent =
+        "EMP-" + e.userId;
+
+    document.getElementById("nameDetail").textContent =
+        e.fullName || "-";
+
+    document.getElementById("email").textContent =
+        e.email || "-";
+
     document.getElementById("department").textContent =
         e.departmentName || "Not assigned";
 
@@ -391,24 +656,43 @@ function displayEmployee(e) {
         active ? "Active" : "Inactive";
 
     document.getElementById("status").style.background =
-        active ? "#eaf8f0" : "#fff0f0";
+        active ? "#183d30" : "#422727";
 
     document.getElementById("status").style.color =
-        active ? "#15935e" : "#c13e48";
+        active ? "#35c58b" : "#ef7777";
 
     document.getElementById("createdAt").textContent =
-        e.createdAt ? new Date(e.createdAt).toLocaleDateString() : "Not available";
+        e.createdAt
+            ? new Date(e.createdAt).toLocaleDateString()
+            : "Not available";
 
     document.getElementById("loading").style.display = "none";
     document.getElementById("profileContent").style.display = "block";
 }
 
 function showError(message) {
+
     document.getElementById("loading").style.display = "none";
 
     const box = document.getElementById("errorMessage");
+
     box.textContent = message;
     box.style.display = "block";
+}
+
+function logout() {
+
+    sessionStorage.removeItem("authToken");
+    sessionStorage.removeItem("userRole");
+    sessionStorage.removeItem("userName");
+    sessionStorage.removeItem("userId");
+
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("userName");
+    localStorage.removeItem("userId");
+
+    window.location.href = "../login.html";
 }
 
 loadEmployee();

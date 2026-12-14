@@ -1,0 +1,2401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics | WorkTrack Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+:root {
+    --bg:#171717;
+    --sidebar:#202020;
+    --card:#252525;
+    --gold:#d6ad60;
+    --gold-light:#f0cc83;
+    --white:#ffffff;
+    --muted:#a5a5a5;
+    --border:#3b3b3b;
+    --green:#35c58b;
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body {
+    background:var(--bg);
+    color:var(--white);
+    min-height:100vh;
+}
+
+.sidebar {
+    width:250px;
+    background:var(--sidebar);
+    padding:28px 17px;
+    position:fixed;
+    top:0;
+    bottom:0;
+    left:0;
+    display:flex;
+    flex-direction:column;
+    z-index:10;
+    border-right:1px solid var(--border);
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    padding:0 8px;
+    margin-bottom:40px;
+}
+
+.brand-icon {
+    width:38px;
+    height:38px;
+    flex-shrink:0;
+    background:linear-gradient(135deg,#b28b4d,#e0bd78);
+    color:#202020;
+    border-radius:11px;
+    display:grid;
+    place-items:center;
+    font-size:20px;
+    font-weight:800;
+}
+
+.brand-name {
+    color:var(--gold);
+    font-size:17px;
+    font-weight:800;
+}
+
+.brand-subtitle {
+    color:#a5a5a5;
+    font-size:9px;
+    letter-spacing:1.4px;
+    margin-top:4px;
+}
+
+.menu-label {
+    color:#888;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:1.5px;
+    padding:0 12px;
+    margin-bottom:13px;
+}
+
+.nav-links {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+}
+
+.nav-link {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    color:#bdbdbd;
+    text-decoration:none;
+    padding:13px 14px;
+    border-radius:9px;
+    font-size:12px;
+    font-weight:600;
+    transition:.2s;
+}
+
+.nav-link:hover {
+    background:#33302a;
+    color:var(--gold-light);
+}
+
+.nav-link.active {
+    background:#3b3325;
+    color:var(--gold);
+    border-left:3px solid var(--gold);
+}
+
+.nav-icon {
+    width:20px;
+    text-align:center;
+    font-size:17px;
+}
+
+.sidebar-bottom {
+    margin-top:auto;
+    border-top:1px solid var(--border);
+    padding-top:18px;
+}
+
+.logout {
+    color:#ef8888;
+}
+
+.logout:hover {
+    background:#3b2929;
+    color:#ffaaaa;
+}
+
+.main {
+    margin-left:250px;
+    width:calc(100% - 250px);
+    min-height:100vh;
+    padding:35px;
+}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:32px;
+    gap:15px;
+}
+
+.page-title {
+    font-size:27px;
+    color:var(--gold-light);
+}
+
+.page-subtitle {
+    color:var(--muted);
+    margin-top:8px;
+    font-size:14px;
+    line-height:1.5;
+}
+
+.admin-label {
+    border:1px solid var(--gold);
+    color:var(--gold);
+    padding:9px 15px;
+    border-radius:20px;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+.card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:25px;
+    min-width:0;
+}
+
+.card h2 {
+    color:var(--gold-light);
+    font-size:19px;
+    margin-bottom:8px;
+}
+
+.card-description {
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:22px;
+    line-height:1.5;
+}
+
+.filter-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:15px;
+}
+
+.form-group {
+    min-width:0;
+}
+
+label {
+    display:block;
+    color:#ddd;
+    font-size:13px;
+    margin-bottom:9px;
+}
+
+input,select {
+    width:100%;
+    background:#171a1d;
+    color:white;
+    border:1px solid #42474c;
+    padding:13px;
+    border-radius:7px;
+    outline:none;
+    font-size:13px;
+}
+
+input:focus,select:focus {
+    border-color:var(--gold);
+}
+
+input::-webkit-calendar-picker-indicator {
+    filter:invert(1);
+    cursor:pointer;
+}
+
+select option {
+    background:#202428;
+}
+
+.filter-actions {
+    display:flex;
+    gap:12px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+.primary-btn,.secondary-btn {
+    padding:13px 18px;
+    border-radius:7px;
+    border:0;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.primary-btn {
+    background:var(--gold);
+    color:#171717;
+}
+
+.primary-btn:hover {
+    background:var(--gold-light);
+}
+
+.secondary-btn {
+    background:#393e43;
+    color:white;
+    border:1px solid #50545a;
+}
+
+.secondary-btn:hover {
+    background:#484d53;
+}
+
+button:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.status-message {
+    display:none;
+    padding:12px 14px;
+    border-radius:7px;
+    font-size:13px;
+    margin-bottom:18px;
+    line-height:1.5;
+    overflow-wrap:anywhere;
+}
+
+.status-message.success {
+    display:block;
+    background:rgba(57,184,121,.12);
+    color:#73d6a3;
+    border:1px solid rgba(57,184,121,.3);
+}
+
+.status-message.info {
+    display:block;
+    background:rgba(214,173,96,.12);
+    color:var(--gold-light);
+    border:1px solid rgba(214,173,96,.3);
+}
+
+.status-message.error {
+    display:block;
+    background:rgba(224,82,82,.12);
+    color:#ff8585;
+    border:1px solid rgba(224,82,82,.3);
+}
+
+.stats-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:20px;
+    margin:25px 0;
+}
+
+.stat-card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:22px;
+    min-width:0;
+}
+
+.stat-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:17px;
+}
+
+.stat-label {
+    color:var(--muted);
+    font-size:13px;
+}
+
+.stat-icon {
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    background:#3b3325;
+    color:var(--gold);
+    border-radius:9px;
+    font-size:18px;
+}
+
+.stat-value {
+    color:var(--gold-light);
+    font-size:28px;
+    font-weight:bold;
+}
+
+.stat-description {
+    color:#888;
+    font-size:11px;
+    margin-top:7px;
+}
+
+.charts-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:22px;
+    align-items:stretch;
+}
+
+.chart-card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:23px;
+    min-width:0;
+}
+
+.chart-card h2 {
+    color:var(--gold-light);
+    font-size:17px;
+    margin-bottom:7px;
+}
+
+.chart-description {
+    color:var(--muted);
+    font-size:12px;
+    margin-bottom:20px;
+    line-height:1.5;
+}
+
+.chart-container {
+    position:relative;
+    height:270px;
+    width:100%;
+}
+
+.chart-empty {
+    display:none;
+    min-height:270px;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    font-size:13px;
+    text-align:center;
+    border:1px dashed #45494d;
+    border-radius:8px;
+    padding:20px;
+}
+
+.footer {
+    text-align:center;
+    color:#777;
+    font-size:11px;
+    margin-top:35px;
+    padding:20px 0;
+    border-top:1px solid var(--border);
+}
+
+@media(max-width:1000px) {
+    .main {
+        padding:28px 23px;
+    }
+
+    .charts-grid {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:950px) {
+    .sidebar {
+        width:210px;
+    }
+
+    .main {
+        margin-left:210px;
+        width:calc(100% - 210px);
+    }
+}
+
+@media(max-width:700px) {
+    .sidebar {
+        width:65px;
+        padding:22px 8px;
+    }
+
+    .brand {
+        justify-content:center;
+        padding:0;
+        margin-bottom:35px;
+    }
+
+    .brand-text,.menu-label,.nav-text {
+        display:none;
+    }
+
+    .nav-link {
+        justify-content:center;
+        padding:13px 5px;
+    }
+
+    .main {
+        margin-left:65px;
+        width:calc(100% - 65px);
+        padding:22px 13px;
+    }
+
+    .topbar {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .page-title {
+        font-size:22px;
+    }
+
+    .filter-grid,.stats-grid {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:480px) {
+    .filter-actions {
+        flex-direction:column;
+    }
+
+    .filter-actions button {
+        width:100%;
+    }
+
+    .card,.chart-card {
+        padding:17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">W</div>
+        <div class="brand-text">
+            <div class="brand-name">WorkTrack</div>
+            <div class="brand-subtitle">MANAGEMENT SYSTEM</div>
+        </div>
+    </div>
+
+    <div class="menu-label">MAIN MENU</div>
+
+    <nav class="nav-links">
+
+        <a href="index.html" class="nav-link">
+            <span class="nav-icon">▦</span>
+            <span class="nav-text">Dashboard</span>
+        </a>
+
+        <a href="employees.html" class="nav-link">
+            <span class="nav-icon">♙</span>
+            <span class="nav-text">Manage Employees</span>
+        </a>
+
+        <a href="managers.html" class="nav-link">
+            <span class="nav-icon">♧</span>
+            <span class="nav-text">Manage Managers</span>
+        </a>
+
+        <a href="announcements.html" class="nav-link">
+            <span class="nav-icon">▤</span>
+            <span class="nav-text">Company Announcements</span>
+        </a>
+
+        <a href="visualisation.html" class="nav-link active">
+            <span class="nav-icon">▥</span>
+            <span class="nav-text">Analytics</span>
+        </a>
+
+        <a href="Settings.html" class="nav-link">
+            <span class="nav-icon">⚙</span>
+            <span class="nav-text">Settings</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="#" class="nav-link logout" onclick="logout(); return false;">
+            <span class="nav-icon">⇥</span>
+            <span class="nav-text">Logout</span>
+        </a>
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1 class="page-title">Analytics Overview</h1>
+            <p class="page-subtitle">
+                Monitor working hours, employee contributions and task performance.
+            </p>
+        </div>
+        <div class="admin-label">ADMIN PANEL</div>
+    </header>
+
+    <div id="statusMessage" class="status-message"></div>
+
+    <section class="card">
+
+        <h2>Filter Analytics</h2>
+
+        <p class="card-description">
+            Choose an employee, month or task to view the corresponding work-hour analytics.
+        </p>
+
+        <div class="filter-grid">
+
+            <div class="form-group">
+                <label for="employeeFilter">Select Employee</label>
+                <select id="employeeFilter">
+                    <option value="">All Employees</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="monthFilter">Select Month</label>
+                <input type="month" id="monthFilter">
+            </div>
+
+            <div class="form-group">
+                <label for="taskFilter">Select Task</label>
+                <select id="taskFilter">
+                    <option value="">All Tasks</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="filter-actions">
+
+            <button class="primary-btn" id="applyBtn" type="button" onclick="applyFilters()">
+                Apply Filters
+            </button>
+
+            <button class="secondary-btn" id="resetBtn" type="button" onclick="resetFilters()">
+                Reset Filters
+            </button>
+
+            <button class="primary-btn" id="exportPdfBtn" type="button"
+                    onclick="exportAnalyticsPDF()" disabled>
+                Export PDF
+            </button>
+
+        </div>
+
+    </section>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Total Working Hours</span>
+                <span class="stat-icon">◷</span>
+            </div>
+            <div class="stat-value" id="totalHours">0.0</div>
+            <div class="stat-description">Hours recorded in selected filters</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Employees</span>
+                <span class="stat-icon">♙</span>
+            </div>
+            <div class="stat-value" id="totalEmployees">0</div>
+            <div class="stat-description">Employees with recorded work hours</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Tasks</span>
+                <span class="stat-icon">▤</span>
+            </div>
+            <div class="stat-value" id="totalTasks">0</div>
+            <div class="stat-description">Unique tasks with recorded work hours</div>
+        </div>
+
+    </section>
+
+    <section class="charts-grid">
+
+        <div class="chart-card">
+            <h2>Daily Working Hours</h2>
+            <p class="chart-description">Working hours recorded day by day.</p>
+            <div class="chart-container" id="dailyContainer">
+                <canvas id="dailyChart"></canvas>
+            </div>
+            <div class="chart-empty" id="dailyEmpty">No daily working-hour data found.</div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Monthly Working Hours</h2>
+            <p class="chart-description">Monthly working-hour comparison.</p>
+            <div class="chart-container" id="monthlyContainer">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+            <div class="chart-empty" id="monthlyEmpty">No monthly working-hour data found.</div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Employee Performance</h2>
+            <p class="chart-description">Working hours contributed by employees.</p>
+            <div class="chart-container" id="employeeContainer">
+                <canvas id="employeeChart"></canvas>
+            </div>
+            <div class="chart-empty" id="employeeEmpty">No employee working-hour data found.</div>
+        </div>
+
+        <div class="chart-card">
+            <h2>Task-wise Working Hours</h2>
+            <p class="chart-description">Time spent on different tasks.</p>
+            <div class="chart-container" id="taskContainer">
+                <canvas id="taskChart"></canvas>
+            </div>
+            <div class="chart-empty" id="taskEmpty">No task working-hour data found.</div>
+        </div>
+
+    </section>
+
+    <footer class="footer">
+        © 2026 WorkTrack. Time Management System.
+    </footer>
+
+</main>
+
+<script>
+
+/* =====================================================
+   CONFIGURATION
+===================================================== */
+
+const API = "/api/Report/visualisation";
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+let dailyChart = null;
+let monthlyChart = null;
+let employeeChart = null;
+let taskChart = null;
+
+let currentAnalyticsData = null;
+let appliedFilters = null;
+
+if (typeof Chart !== "undefined") {
+    Chart.defaults.devicePixelRatio = 2;
+}
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+function showMessage(message,type) {
+    const box = document.getElementById("statusMessage");
+    box.textContent = message;
+    box.className = "status-message " + type;
+}
+
+function clearMessage() {
+    const box = document.getElementById("statusMessage");
+    box.textContent = "";
+    box.className = "status-message";
+}
+
+/* =====================================================
+   API
+===================================================== */
+
+async function apiRequest(url) {
+
+    if (!token) {
+        throw new Error("Please log in as an administrator.");
+    }
+
+    const response = await fetch(url,{
+        method:"GET",
+        headers:{
+            "Authorization":"Bearer " + token
+        }
+    });
+
+    const responseText = await response.text();
+
+    let data = {};
+
+    try {
+        data = responseText ? JSON.parse(responseText) : {};
+    }
+    catch {
+        data = {message:responseText};
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            "HTTP " + response.status + ": " +
+            (data.message || data.error || data.title || responseText || "Server error")
+        );
+    }
+
+    return data;
+}
+
+/* =====================================================
+   NORMALIZE TASK NAMES
+   GROUP TASKS IGNORING CASE AND EXTRA SPACES
+===================================================== */
+
+function normalizeTaskKey(taskName) {
+    return String(taskName || "")
+        .trim()
+        .replace(/\s+/g," ")
+        .toLowerCase();
+}
+
+/* =====================================================
+   COMBINE DUPLICATE TASK HOURS
+   THIS IS ALSO USED BY THE CHART AND PDF
+===================================================== */
+
+function normalizeTaskHours(taskData) {
+
+    const taskMap = new Map();
+
+    (taskData || []).forEach(item => {
+
+        const taskName = String(item.taskName || "")
+            .trim()
+            .replace(/\s+/g," ");
+
+        if (!taskName) return;
+
+        const key = normalizeTaskKey(taskName);
+
+        if (!taskMap.has(key)) {
+            taskMap.set(key,{
+                taskName:taskName,
+                hours:0
+            });
+        }
+
+        taskMap.get(key).hours += Number(item.hours || 0);
+    });
+
+    return Array.from(taskMap.values())
+        .sort((a,b)=>b.hours-a.hours);
+}
+
+/* =====================================================
+   FILTER OPTIONS
+===================================================== */
+
+async function loadFilterOptions() {
+
+    const employeeSelect = document.getElementById("employeeFilter");
+    const taskSelect = document.getElementById("taskFilter");
+
+    employeeSelect.innerHTML = '<option value="">All Employees</option>';
+    taskSelect.innerHTML = '<option value="">All Tasks</option>';
+
+    const data = await apiRequest(API);
+
+    (data.employeeList || []).forEach(employee => {
+
+        const option = document.createElement("option");
+
+        option.value = employee.employeeId;
+        option.textContent = employee.employeeName;
+
+        employeeSelect.appendChild(option);
+    });
+
+    // Additional frontend duplicate protection.
+    const displayedTaskNames = new Set();
+
+    (data.taskList || []).forEach(task => {
+
+        const taskName = String(task.taskName || "").trim();
+        const taskKey = normalizeTaskKey(taskName);
+
+        if (!taskName || displayedTaskNames.has(taskKey)) {
+            return;
+        }
+
+        displayedTaskNames.add(taskKey);
+
+        const option = document.createElement("option");
+
+        option.value = task.taskId;
+        option.textContent = taskName;
+
+        taskSelect.appendChild(option);
+    });
+}
+
+/* =====================================================
+   FILTER URL
+===================================================== */
+
+function buildApiUrl() {
+
+    const params = new URLSearchParams();
+
+    const employeeId = document.getElementById("employeeFilter").value;
+    const month = document.getElementById("monthFilter").value;
+    const taskId = document.getElementById("taskFilter").value;
+
+    if (employeeId) params.append("employeeId",employeeId);
+    if (month) params.append("month",month);
+    if (taskId) params.append("taskId",taskId);
+
+    return params.toString() ? API + "?" + params.toString() : API;
+}
+
+/* =====================================================
+   APPLY FILTERS
+===================================================== */
+
+async function applyFilters() {
+
+    const button = document.getElementById("applyBtn");
+    const exportButton = document.getElementById("exportPdfBtn");
+
+    try {
+
+        clearMessage();
+
+        button.disabled = true;
+        button.textContent = "Loading...";
+        exportButton.disabled = true;
+
+        const data = await apiRequest(buildApiUrl());
+
+        updateStatistics(data);
+        createCharts(data);
+
+        currentAnalyticsData = data;
+
+        appliedFilters = {
+            employee:document.getElementById("employeeFilter").selectedOptions[0].text,
+            employeeId:document.getElementById("employeeFilter").value,
+            month:document.getElementById("monthFilter").value,
+            task:document.getElementById("taskFilter").selectedOptions[0].text,
+            taskId:document.getElementById("taskFilter").value
+        };
+
+        exportButton.disabled = false;
+
+        showMessage(
+            "Analytics updated successfully. You can now export the PDF.",
+            "success"
+        );
+
+    }
+    catch(error) {
+
+        console.error("Analytics error:",error);
+
+        showMessage(
+            error.message || "Unable to load analytics.",
+            "error"
+        );
+
+    }
+    finally {
+
+        button.disabled = false;
+        button.textContent = "Apply Filters";
+    }
+}
+
+/* =====================================================
+   RESET FILTERS
+===================================================== */
+
+async function resetFilters() {
+
+    document.getElementById("employeeFilter").value = "";
+    document.getElementById("monthFilter").value = "";
+    document.getElementById("taskFilter").value = "";
+
+    await applyFilters();
+}
+
+/* =====================================================
+   STATISTICS
+===================================================== */
+
+function updateStatistics(data) {
+
+    const uniqueTasks = normalizeTaskHours(data.taskHours);
+    const employees = data.employeeHours || [];
+
+    document.getElementById("totalHours").textContent =
+        Number(data.totalHours || 0).toFixed(1);
+
+    document.getElementById("totalEmployees").textContent =
+        employees.length;
+
+    document.getElementById("totalTasks").textContent =
+        uniqueTasks.length;
+}
+
+/* =====================================================
+   DESTROY CHARTS
+===================================================== */
+
+function destroyCharts() {
+
+    [dailyChart,monthlyChart,employeeChart,taskChart].forEach(chart => {
+
+        if (chart) {
+            chart.destroy();
+        }
+    });
+
+    dailyChart = null;
+    monthlyChart = null;
+    employeeChart = null;
+    taskChart = null;
+}
+
+/* =====================================================
+   CHART VISIBILITY
+===================================================== */
+
+function setChartVisibility(name,hasData) {
+
+    document.getElementById(name+"Container").style.display =
+        hasData ? "block" : "none";
+
+    document.getElementById(name+"Empty").style.display =
+        hasData ? "none" : "flex";
+}
+
+/* =====================================================
+   CHART OPTIONS
+===================================================== */
+
+function commonOptions() {
+
+    return {
+        responsive:true,
+        maintainAspectRatio:false,
+
+        plugins:{
+            legend:{
+                labels:{
+                    color:"#d0d0d0",
+                    font:{
+                        family:"Arial",
+                        size:11
+                    }
+                }
+            },
+
+            tooltip:{
+                backgroundColor:"#171717",
+                titleColor:"#f0cc83",
+                bodyColor:"#fff",
+                borderColor:"#555",
+                borderWidth:1
+            }
+        },
+
+        scales:{
+            x:{
+                ticks:{
+                    color:"#bdbdbd",
+                    font:{
+                        family:"Arial",
+                        size:10
+                    }
+                },
+                grid:{
+                    color:"rgba(255,255,255,0.05)"
+                }
+            },
+
+            y:{
+                beginAtZero:true,
+
+                ticks:{
+                    color:"#bdbdbd",
+                    font:{
+                        family:"Arial",
+                        size:10
+                    }
+                },
+
+                grid:{
+                    color:"rgba(255,255,255,0.07)"
+                },
+
+                title:{
+                    display:true,
+                    text:"Hours",
+                    color:"#bdbdbd"
+                }
+            }
+        }
+    };
+}
+
+/* =====================================================
+   CREATE CHARTS
+===================================================== */
+
+function createCharts(data) {
+
+    if (typeof Chart === "undefined") {
+        throw new Error("Chart.js could not be loaded. Refresh the page.");
+    }
+
+    destroyCharts();
+
+    // DAILY CHART
+
+    const daily = data.dailyHours || [];
+
+    setChartVisibility("daily",daily.length > 0);
+
+    if (daily.length) {
+
+        dailyChart = new Chart(
+            document.getElementById("dailyChart"),
+            {
+                type:"line",
+
+                data:{
+                    labels:daily.map(x=>x.date),
+
+                    datasets:[{
+                        label:"Working Hours",
+                        data:daily.map(x=>Number(x.hours)),
+                        borderColor:"#d6ad60",
+                        backgroundColor:"rgba(214,173,96,.15)",
+                        borderWidth:2,
+                        fill:true,
+                        tension:.35,
+                        pointRadius:4,
+                        pointBackgroundColor:"#f0cc83"
+                    }]
+                },
+
+                options:commonOptions()
+            }
+        );
+    }
+
+    // MONTHLY CHART
+
+    const monthly = data.monthlyHours || [];
+
+    setChartVisibility("monthly",monthly.length > 0);
+
+    if (monthly.length) {
+
+        monthlyChart = new Chart(
+            document.getElementById("monthlyChart"),
+            {
+                type:"bar",
+
+                data:{
+                    labels:monthly.map(x=>x.month),
+
+                    datasets:[{
+                        label:"Working Hours",
+                        data:monthly.map(x=>Number(x.hours)),
+                        backgroundColor:"rgba(214,173,96,.78)",
+                        borderColor:"#d6ad60",
+                        borderWidth:1,
+                        borderRadius:5
+                    }]
+                },
+
+                options:commonOptions()
+            }
+        );
+    }
+
+    // EMPLOYEE CHART
+
+    const employees = data.employeeHours || [];
+
+    setChartVisibility("employee",employees.length > 0);
+
+    if (employees.length) {
+
+        employeeChart = new Chart(
+            document.getElementById("employeeChart"),
+            {
+                type:"bar",
+
+                data:{
+                    labels:employees.map(x=>x.employeeName),
+
+                    datasets:[{
+                        label:"Working Hours",
+                        data:employees.map(x=>Number(x.hours)),
+                        backgroundColor:"rgba(53,197,139,.72)",
+                        borderColor:"#35c58b",
+                        borderWidth:1,
+                        borderRadius:5
+                    }]
+                },
+
+                options:{
+                    ...commonOptions(),
+                    indexAxis:"y"
+                }
+            }
+        );
+    }
+
+    // TASK CHART
+    // USE NORMALIZED TASK DATA TO REMOVE DUPLICATES.
+
+    const tasks = normalizeTaskHours(data.taskHours);
+
+    setChartVisibility("task",tasks.length > 0);
+
+    if (tasks.length) {
+
+        taskChart = new Chart(
+            document.getElementById("taskChart"),
+            {
+                type:"doughnut",
+
+                data:{
+                    labels:tasks.map(x=>x.taskName),
+
+                    datasets:[{
+                        label:"Working Hours",
+
+                        data:tasks.map(x=>Number(x.hours)),
+
+                        backgroundColor:[
+                            "#d6ad60",
+                            "#35c58b",
+                            "#6489d8",
+                            "#bd79cf",
+                            "#e58b65",
+                            "#62b6c9",
+                            "#a7a7a7",
+                            "#d17c9b",
+                            "#8d9b64",
+                            "#b28b4d",
+                            "#7c83c9",
+                            "#5b9d9b"
+                        ],
+
+                        borderColor:"#252525",
+                        borderWidth:3,
+                        hoverOffset:8
+                    }]
+                },
+
+                options:{
+                    responsive:true,
+                    maintainAspectRatio:false,
+
+                    plugins:{
+                        legend:{
+                            position:"bottom",
+
+                            labels:{
+                                color:"#d0d0d0",
+                                padding:15,
+                                font:{
+                                    family:"Arial",
+                                    size:10
+                                }
+                            }
+                        },
+
+                        tooltip:{
+                            backgroundColor:"#171717",
+                            titleColor:"#f0cc83",
+                            bodyColor:"#fff"
+                        }
+                    }
+                }
+            }
+        );
+    }
+}
+
+/* =====================================================
+   FORMAT HELPERS
+===================================================== */
+
+function formatMonth(value) {
+
+    if (!value) return "All Months";
+
+    const parts = value.split("-");
+
+    if (parts.length !== 2) return value;
+
+    const date = new Date(
+        Number(parts[0]),
+        Number(parts[1])-1,
+        1
+    );
+
+    if (Number.isNaN(date.getTime())) return value;
+
+    return date.toLocaleDateString("en-IN",{
+        month:"long",
+        year:"numeric"
+    });
+}
+
+function formatNumber(value) {
+
+    return Number(value || 0).toLocaleString("en-IN",{
+        minimumFractionDigits:2,
+        maximumFractionDigits:2
+    });
+}
+
+function safeText(value) {
+
+    return value === null || value === undefined || value === ""
+        ? "-"
+        : String(value);
+}
+
+/* =====================================================
+   PDF CHART GENERATION
+===================================================== */
+
+function createPdfChartImage(chart) {
+
+    if (!chart) return null;
+
+    let pdfChart = null;
+
+    try {
+
+        const canvas = document.createElement("canvas");
+
+        canvas.width = 1800;
+        canvas.height = 1050;
+
+        const chartData = JSON.parse(
+            JSON.stringify(chart.config.data)
+        );
+
+        const chartOptions = JSON.parse(
+            JSON.stringify(chart.config.options || {})
+        );
+
+        chartOptions.responsive = false;
+        chartOptions.maintainAspectRatio = false;
+        chartOptions.animation = false;
+        chartOptions.devicePixelRatio = 1;
+
+        chartOptions.layout = {
+            padding:{
+                top:40,
+                bottom:35,
+                left:35,
+                right:35
+            }
+        };
+
+        chartOptions.plugins = chartOptions.plugins || {};
+        chartOptions.plugins.legend = chartOptions.plugins.legend || {};
+
+        chartOptions.plugins.legend.display = true;
+
+        chartOptions.plugins.legend.labels =
+            chartOptions.plugins.legend.labels || {};
+
+        chartOptions.plugins.legend.labels.color = "#303030";
+        chartOptions.plugins.legend.labels.padding = 25;
+
+        chartOptions.plugins.legend.labels.font = {
+            family:"Arial",
+            size:25,
+            weight:"bold"
+        };
+
+        if (chartOptions.scales) {
+
+            Object.keys(chartOptions.scales).forEach(axisName => {
+
+                const axis = chartOptions.scales[axisName];
+
+                axis.display = true;
+                axis.ticks = axis.ticks || {};
+                axis.ticks.display = true;
+                axis.ticks.color = "#333333";
+
+                axis.ticks.font = {
+                    family:"Arial",
+                    size:25,
+                    weight:"bold"
+                };
+
+                axis.ticks.padding = 12;
+
+                axis.grid = axis.grid || {};
+                axis.grid.display = true;
+                axis.grid.color = "rgba(0,0,0,0.12)";
+
+                axis.title = axis.title || {};
+                axis.title.display = true;
+                axis.title.color = "#333333";
+
+                axis.title.font = {
+                    family:"Arial",
+                    size:27,
+                    weight:"bold"
+                };
+            });
+        }
+
+        chartData.datasets.forEach(dataset => {
+
+            if (dataset.borderWidth !== undefined) {
+                dataset.borderWidth = 5;
+            }
+
+            if (dataset.pointRadius !== undefined) {
+                dataset.pointRadius = 8;
+            }
+        });
+
+        const whiteBackgroundPlugin = {
+
+            id:"workTrackPdfBackground",
+
+            beforeDraw(chartInstance) {
+
+                const ctx = chartInstance.ctx;
+
+                ctx.save();
+
+                ctx.globalCompositeOperation = "destination-over";
+                ctx.fillStyle = "#ffffff";
+
+                ctx.fillRect(
+                    0,
+                    0,
+                    chartInstance.width,
+                    chartInstance.height
+                );
+
+                ctx.restore();
+            }
+        };
+
+        pdfChart = new Chart(canvas,{
+            type:chart.config.type,
+            data:chartData,
+            options:chartOptions,
+            plugins:[whiteBackgroundPlugin]
+        });
+
+        return canvas.toDataURL("image/png");
+
+    }
+    catch(error) {
+
+        console.error("PDF chart image error:",error);
+
+        return null;
+    }
+    finally {
+
+        if (pdfChart) {
+            pdfChart.destroy();
+        }
+    }
+}
+
+/* =====================================================
+   PDF DESIGN CONSTANTS
+===================================================== */
+
+const PDF_COLORS = {
+
+    charcoal:[35,35,35],
+    dark:[48,48,48],
+    gold:[190,148,75],
+    lightGold:[248,244,235],
+    white:[255,255,255],
+    text:[55,55,55],
+    muted:[115,115,115],
+    border:[220,220,220],
+    green:[48,145,105]
+};
+
+/* =====================================================
+   COMMON PDF PAGE HEADER
+===================================================== */
+
+function addPdfPageHeader(doc,title) {
+
+    const width = doc.internal.pageSize.getWidth();
+
+    doc.setFillColor(...PDF_COLORS.charcoal);
+    doc.rect(0,0,width,23,"F");
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(12);
+    doc.setTextColor(...PDF_COLORS.lightGold);
+
+    doc.text("WORKTRACK",15,10);
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8);
+    doc.setTextColor(255,255,255);
+
+    doc.text(title,width-15,15,{
+        align:"right"
+    });
+
+    doc.setDrawColor(...PDF_COLORS.gold);
+    doc.setLineWidth(0.6);
+
+    doc.line(15,24,width-15,24);
+}
+
+/* =====================================================
+   PDF FOOTER
+===================================================== */
+
+function addPdfFooter(doc) {
+
+    const width = doc.internal.pageSize.getWidth();
+    const height = doc.internal.pageSize.getHeight();
+    const totalPages = doc.internal.getNumberOfPages();
+
+    for (let page=1;page<=totalPages;page++) {
+
+        doc.setPage(page);
+
+        doc.setDrawColor(...PDF_COLORS.gold);
+        doc.setLineWidth(0.35);
+
+        doc.line(
+            15,
+            height-15,
+            width-15,
+            height-15
+        );
+
+        doc.setFont("helvetica","normal");
+        doc.setFontSize(8);
+        doc.setTextColor(...PDF_COLORS.muted);
+
+        doc.text(
+            "WorkTrack | Admin Analytics",
+            15,
+            height-9
+        );
+
+        doc.text(
+            "Page "+page+" of "+totalPages,
+            width-15,
+            height-9,
+            {align:"right"}
+        );
+    }
+}
+
+/* =====================================================
+   PDF COVER PAGE
+===================================================== */
+
+function addCoverPage(doc,filters,today) {
+
+    const width = doc.internal.pageSize.getWidth();
+    const height = doc.internal.pageSize.getHeight();
+
+    doc.setFillColor(24,24,24);
+    doc.rect(0,0,width,height,"F");
+
+    doc.setFillColor(214,173,96);
+    doc.rect(0,0,7,height,"F");
+
+    doc.setFillColor(35,35,35);
+    doc.roundedRect(20,22,width-40,43,4,4,"F");
+
+    doc.setFillColor(214,173,96);
+    doc.roundedRect(29,31,24,24,4,4,"F");
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(17);
+    doc.setTextColor(35,35,35);
+
+    doc.text("W",41,47,{
+        align:"center"
+    });
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(18);
+    doc.setTextColor(240,204,131);
+
+    doc.text("WORKTRACK",62,42);
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8);
+    doc.setTextColor(190,190,190);
+
+    doc.text("TIME MANAGEMENT SYSTEM",62,51);
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(10);
+    doc.setTextColor(214,173,96);
+
+    doc.text("ADMINISTRATIVE REPORT",27,101);
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(30);
+    doc.setTextColor(255,255,255);
+
+    doc.text("ANALYTICS",25,121);
+
+    doc.setFontSize(25);
+    doc.setTextColor(240,204,131);
+
+    doc.text("REPORT",25,137);
+
+    doc.setFillColor(214,173,96);
+    doc.roundedRect(25,148,38,2,1,1,"F");
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(10);
+    doc.setTextColor(205,205,205);
+
+    doc.text(
+        "A consolidated overview of working hours,",
+        25,
+        164
+    );
+
+    doc.text(
+        "employee contributions and task performance.",
+        25,
+        171
+    );
+
+    const boxX = 25;
+    const boxY = 194;
+    const boxW = width-50;
+    const boxH = 72;
+
+    doc.setFillColor(42,42,42);
+    doc.setDrawColor(110,88,52);
+    doc.setLineWidth(0.6);
+
+    doc.roundedRect(
+        boxX,
+        boxY,
+        boxW,
+        boxH,
+        4,
+        4,
+        "FD"
+    );
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10);
+    doc.setTextColor(240,204,131);
+
+    doc.text(
+        "REPORT INFORMATION",
+        boxX+10,
+        boxY+13
+    );
+
+    doc.setDrawColor(100,83,56);
+
+    doc.line(
+        boxX+10,
+        boxY+19,
+        boxX+boxW-10,
+        boxY+19
+    );
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8);
+    doc.setTextColor(175,175,175);
+
+    doc.text("EMPLOYEE",boxX+10,boxY+31);
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10);
+    doc.setTextColor(255,255,255);
+
+    const employeeLines = doc.splitTextToSize(
+        safeText(filters.employee),
+        boxW-20
+    );
+
+    doc.text(employeeLines,boxX+10,boxY+40);
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8);
+    doc.setTextColor(175,175,175);
+
+    doc.text("TASK",boxX+10,boxY+53);
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(10);
+    doc.setTextColor(255,255,255);
+
+    const taskLines = doc.splitTextToSize(
+        safeText(filters.task),
+        boxW-20
+    );
+
+    doc.text(taskLines,boxX+10,boxY+62);
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8);
+    doc.setTextColor(175,175,175);
+
+    doc.text("REPORTING PERIOD",25,286);
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(11);
+    doc.setTextColor(240,204,131);
+
+    doc.text(formatMonth(filters.month),25,295);
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8);
+    doc.setTextColor(175,175,175);
+
+    doc.text(
+        "GENERATED ON",
+        width-25,
+        286,
+        {align:"right"}
+    );
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(11);
+    doc.setTextColor(255,255,255);
+
+    doc.text(
+        today,
+        width-25,
+        295,
+        {align:"right"}
+    );
+
+    doc.setDrawColor(214,173,96);
+    doc.setLineWidth(0.5);
+
+    doc.line(
+        25,
+        height-17,
+        width-25,
+        height-17
+    );
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(7);
+    doc.setTextColor(160,160,160);
+
+    doc.text(
+        "WORKTRACK  |  CONFIDENTIAL ADMINISTRATIVE REPORT",
+        25,
+        height-9
+    );
+}
+
+/* =====================================================
+   EXECUTIVE SUMMARY
+===================================================== */
+
+function addExecutiveSummary(doc,data) {
+
+    doc.addPage();
+
+    addPdfPageHeader(doc,"Executive Summary");
+
+    const width = doc.internal.pageSize.getWidth();
+
+    const uniqueTasks = normalizeTaskHours(data.taskHours);
+    const employeeRecords = data.employeeHours || [];
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(19);
+    doc.setTextColor(...PDF_COLORS.dark);
+
+    doc.text("Executive Summary",15,43);
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(9);
+    doc.setTextColor(...PDF_COLORS.muted);
+
+    doc.text(
+        "Key metrics from the selected analytics filters",
+        15,
+        51
+    );
+
+    const cards = [
+        {
+            label:"TOTAL WORKING HOURS",
+            value:formatNumber(data.totalHours),
+            unit:"Hours"
+        },
+        {
+            label:"EMPLOYEES",
+            value:String(employeeRecords.length),
+            unit:"Employees"
+        },
+        {
+            label:"TASKS",
+            value:String(uniqueTasks.length),
+            unit:"Unique Tasks"
+        }
+    ];
+
+    const gap = 5;
+    const cardWidth = (width-30-gap*2)/3;
+    const y = 65;
+
+    cards.forEach((item,index) => {
+
+        const x = 15+index*(cardWidth+gap);
+
+        doc.setFillColor(...PDF_COLORS.lightGold);
+        doc.setDrawColor(...PDF_COLORS.gold);
+        doc.setLineWidth(0.6);
+
+        doc.roundedRect(
+            x,
+            y,
+            cardWidth,
+            38,
+            3,
+            3,
+            "FD"
+        );
+
+        doc.setFont("helvetica","bold");
+        doc.setFontSize(7);
+        doc.setTextColor(...PDF_COLORS.muted);
+
+        doc.text(
+            item.label,
+            x+4,
+            y+10
+        );
+
+        doc.setFontSize(17);
+        doc.setTextColor(125,91,40);
+
+        doc.text(
+            item.value,
+            x+4,
+            y+24
+        );
+
+        doc.setFont("helvetica","normal");
+        doc.setFontSize(7);
+        doc.setTextColor(...PDF_COLORS.muted);
+
+        doc.text(
+            item.unit,
+            x+4,
+            y+32
+        );
+    });
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(12);
+    doc.setTextColor(...PDF_COLORS.dark);
+
+    doc.text("Report Coverage",15,122);
+
+    const coverage = [
+        [
+            "Daily working-hour records",
+            String((data.dailyHours||[]).length)
+        ],
+        [
+            "Monthly working-hour records",
+            String((data.monthlyHours||[]).length)
+        ],
+        [
+            "Employee performance records",
+            String(employeeRecords.length)
+        ],
+        [
+            "Unique task performance records",
+            String(uniqueTasks.length)
+        ]
+    ];
+
+    doc.autoTable({
+
+        startY:130,
+
+        head:[[
+            "Analysis Category",
+            "Records Available"
+        ]],
+
+        body:coverage,
+
+        theme:"grid",
+
+        margin:{
+            left:15,
+            right:15,
+            bottom:20
+        },
+
+        headStyles:{
+            fillColor:PDF_COLORS.charcoal,
+            textColor:PDF_COLORS.lightGold,
+            fontStyle:"bold",
+            fontSize:9,
+            cellPadding:6
+        },
+
+        bodyStyles:{
+            fontSize:9,
+            textColor:PDF_COLORS.text,
+            cellPadding:6
+        },
+
+        alternateRowStyles:{
+            fillColor:[248,246,241]
+        },
+
+        styles:{
+            font:"helvetica",
+            lineColor:PDF_COLORS.border,
+            lineWidth:0.3,
+            valign:"middle"
+        }
+    });
+
+    const totalHours = Number(data.totalHours||0);
+    const employeeCount = employeeRecords.length;
+    const taskCount = uniqueTasks.length;
+
+    let observation =
+        "No working-hour records are available for the selected filters.";
+
+    if (totalHours > 0) {
+
+        observation =
+            "The selected report contains "+
+            formatNumber(totalHours)+
+            " total recorded working hours, across "+
+            employeeCount+
+            " employee performance records and "+
+            taskCount+
+            " unique task performance records.";
+    }
+
+    const observationY = Math.max(
+        doc.lastAutoTable.finalY+17,
+        195
+    );
+
+    doc.setFillColor(247,247,247);
+    doc.setDrawColor(...PDF_COLORS.border);
+
+    doc.roundedRect(
+        15,
+        observationY,
+        width-30,
+        32,
+        3,
+        3,
+        "FD"
+    );
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(9);
+    doc.setTextColor(125,91,40);
+
+    doc.text(
+        "KEY OBSERVATION",
+        21,
+        observationY+10
+    );
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(8);
+    doc.setTextColor(...PDF_COLORS.text);
+
+    const lines = doc.splitTextToSize(
+        observation,
+        width-44
+    );
+
+    doc.text(
+        lines,
+        21,
+        observationY+19
+    );
+}
+
+/* =====================================================
+   CHART ANALYSIS PAGE
+===================================================== */
+
+function addAnalysisPage(doc,config) {
+
+    doc.addPage();
+
+    addPdfPageHeader(doc,config.title);
+
+    const width = doc.internal.pageSize.getWidth();
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(19);
+    doc.setTextColor(...PDF_COLORS.dark);
+
+    doc.text(config.title,15,43);
+
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(9);
+    doc.setTextColor(...PDF_COLORS.muted);
+
+    doc.text(config.description,15,51);
+
+    const image = createPdfChartImage(config.chart);
+
+    if (image) {
+
+        const imageWidth = width-34;
+        const imageHeight = 108;
+        const x = 17;
+        const y = 61;
+
+        doc.setFillColor(255,255,255);
+        doc.setDrawColor(...PDF_COLORS.border);
+
+        doc.roundedRect(
+            x-2,
+            y-2,
+            imageWidth+4,
+            imageHeight+4,
+            2,
+            2,
+            "FD"
+        );
+
+        doc.addImage(
+            image,
+            "PNG",
+            x,
+            y,
+            imageWidth,
+            imageHeight,
+            undefined,
+            "FAST"
+        );
+
+    }
+    else {
+
+        doc.setFillColor(248,246,241);
+        doc.setDrawColor(...PDF_COLORS.border);
+
+        doc.roundedRect(
+            15,
+            65,
+            width-30,
+            45,
+            3,
+            3,
+            "FD"
+        );
+
+        doc.setFont("helvetica","normal");
+        doc.setFontSize(10);
+        doc.setTextColor(...PDF_COLORS.muted);
+
+        doc.text(
+            "No chart data is available for this selection.",
+            width/2,
+            90,
+            {align:"center"}
+        );
+    }
+
+    doc.setFont("helvetica","bold");
+    doc.setFontSize(12);
+    doc.setTextColor(...PDF_COLORS.dark);
+
+    doc.text("Detailed Records",15,185);
+
+    doc.autoTable({
+
+        startY:192,
+
+        head:[config.headers],
+
+        body:config.rows.length
+            ? config.rows
+            : [["No records available","-"]],
+
+        theme:"grid",
+
+        margin:{
+            top:30,
+            left:15,
+            right:15,
+            bottom:22
+        },
+
+        showHead:"everyPage",
+        rowPageBreak:"avoid",
+
+        headStyles:{
+            fillColor:PDF_COLORS.charcoal,
+            textColor:PDF_COLORS.lightGold,
+            fontStyle:"bold",
+            fontSize:9,
+            cellPadding:6
+        },
+
+        bodyStyles:{
+            textColor:PDF_COLORS.text,
+            fontSize:9,
+            cellPadding:6,
+            minCellHeight:10
+        },
+
+        alternateRowStyles:{
+            fillColor:[248,246,241]
+        },
+
+        styles:{
+            font:"helvetica",
+            overflow:"linebreak",
+            lineColor:PDF_COLORS.border,
+            lineWidth:0.3,
+            valign:"middle"
+        },
+
+        columnStyles:{
+            0:{
+                cellWidth:"auto"
+            },
+            1:{
+                cellWidth:48,
+                halign:"right"
+            }
+        },
+
+        willDrawPage:function() {
+            addPdfPageHeader(doc,config.title);
+        }
+    });
+}
+
+/* =====================================================
+   BUILD ANALYSIS DATA
+===================================================== */
+
+function buildAnalysisConfigs(data) {
+
+    const dailyRows = (data.dailyHours||[]).map(item=>[
+        safeText(item.date),
+        formatNumber(item.hours)+" hrs"
+    ]);
+
+    const monthlyRows = (data.monthlyHours||[]).map(item=>[
+        formatMonth(item.month||""),
+        formatNumber(item.hours)+" hrs"
+    ]);
+
+    const employeeRows = (data.employeeHours||[]).map(item=>[
+        safeText(item.employeeName),
+        formatNumber(item.hours)+" hrs"
+    ]);
+
+    // IMPORTANT:
+    // Combine duplicate task names before generating PDF rows.
+    const uniqueTasks = normalizeTaskHours(data.taskHours);
+
+    const taskRows = uniqueTasks.map(item=>[
+        safeText(item.taskName),
+        formatNumber(item.hours)+" hrs"
+    ]);
+
+    return [
+
+        {
+            title:"Daily Working Hours",
+            description:"Daily recorded working-hour distribution.",
+            chart:dailyChart,
+            headers:["Date","Working Hours"],
+            rows:dailyRows
+        },
+
+        {
+            title:"Monthly Working Hours",
+            description:"Monthly comparison of recorded working hours.",
+            chart:monthlyChart,
+            headers:["Month","Working Hours"],
+            rows:monthlyRows
+        },
+
+        {
+            title:"Employee Performance",
+            description:"Working-hour contribution by employee.",
+            chart:employeeChart,
+            headers:["Employee Name","Working Hours"],
+            rows:employeeRows
+        },
+
+        {
+            title:"Task-wise Working Hours",
+            description:"Working-hour distribution across unique tasks.",
+            chart:taskChart,
+            headers:["Task Name","Working Hours"],
+            rows:taskRows
+        }
+    ];
+}
+
+/* =====================================================
+   EXPORT ANALYTICS PDF
+===================================================== */
+
+async function exportAnalyticsPDF() {
+
+    if (!currentAnalyticsData || !appliedFilters) {
+
+        showMessage(
+            "Please apply analytics filters before exporting.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+
+        showMessage(
+            "PDF library could not be loaded. Refresh the page.",
+            "error"
+        );
+
+        return;
+    }
+
+    const button = document.getElementById("exportPdfBtn");
+    const originalText = button.textContent;
+
+    try {
+
+        button.disabled = true;
+        button.textContent = "Generating PDF...";
+
+        clearMessage();
+
+        const {jsPDF} = window.jspdf;
+
+        const doc = new jsPDF({
+            orientation:"portrait",
+            unit:"mm",
+            format:"a4",
+            compress:true
+        });
+
+        if (typeof doc.autoTable !== "function") {
+
+            throw new Error(
+                "PDF table library is unavailable. Refresh the page."
+            );
+        }
+
+        const data = currentAnalyticsData;
+        const filters = appliedFilters;
+
+        const today = new Date().toLocaleDateString("en-IN");
+
+        // COVER PAGE
+
+        addCoverPage(doc,{
+
+            employee:filters.employeeId
+                ? filters.employee
+                : "All Employees",
+
+            task:filters.taskId
+                ? filters.task
+                : "All Tasks",
+
+            month:filters.month || ""
+
+        },today);
+
+        // EXECUTIVE SUMMARY
+
+        addExecutiveSummary(doc,data);
+
+        // ANALYSIS PAGES
+
+        const configs = buildAnalysisConfigs(data);
+
+        configs.forEach(config=>{
+            addAnalysisPage(doc,config);
+        });
+
+        // FOOTERS
+
+        addPdfFooter(doc);
+
+        // SAVE PDF
+
+        const fileName =
+            "WorkTrack_Analytics_" +
+            new Date().toISOString().slice(0,10) +
+            ".pdf";
+
+        doc.save(fileName);
+
+        showMessage(
+            "Professional WorkTrack Analytics PDF generated successfully.",
+            "success"
+        );
+
+    }
+    catch(error) {
+
+        console.error("PDF export error:",error);
+
+        showMessage(
+            "Unable to generate PDF: "+error.message,
+            "error"
+        );
+
+    }
+    finally {
+
+        button.disabled = false;
+        button.textContent = originalText || "Export PDF";
+    }
+}
+
+/* =====================================================
+   INITIAL PAGE LOAD
+===================================================== */
+
+async function loadVisualisation() {
+
+    const exportButton = document.getElementById("exportPdfBtn");
+
+    try {
+
+        exportButton.disabled = true;
+
+        if (!token) {
+
+            showMessage(
+                "Your login session has expired. Please log in again.",
+                "error"
+            );
+
+            return;
+        }
+
+        showMessage(
+            "Loading analytics data...",
+            "info"
+        );
+
+        await loadFilterOptions();
+
+        await applyFilters();
+
+    }
+    catch(error) {
+
+        console.error("Analytics loading error:",error);
+
+        showMessage(
+            error.message || "Unable to load analytics data.",
+            "error"
+        );
+    }
+}
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+
+function logout() {
+
+    [
+        "authToken",
+        "userRole",
+        "userName",
+        "userId"
+    ].forEach(key=>{
+
+        sessionStorage.removeItem(key);
+        localStorage.removeItem(key);
+
+    });
+
+    window.location.href="/login.html";
+}
+
+/* =====================================================
+   START
+===================================================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    loadVisualisation
+);
+
+</script>
+
+</body>
+</html>

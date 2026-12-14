@@ -1,9 +1,7 @@
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
 using System.ComponentModel.DataAnnotations;
-using System.Net.Mail;
 
 namespace TimeManagementSystem.Controllers
 {
@@ -19,22 +17,24 @@ namespace TimeManagementSystem.Controllers
             _configuration = configuration;
         }
 
-        private string ConnectionString =>
-            _configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException(
-                "Database connection string is missing.");
+        // DATABASE CONNECTION
+        private MySqlConnection GetConnection()
+        {
+            return new MySqlConnection(
+                _configuration.GetConnectionString("DefaultConnection")
+            );
+        }
 
-        // GET: api/AdminEmployees
-        // Returns both active and inactive employees.
+        // GET ALL EMPLOYEES
         [HttpGet]
         public async Task<IActionResult> GetEmployees()
         {
             var employees = new List<object>();
 
-            await using var connection = new MySqlConnection(ConnectionString);
+            using var connection = GetConnection();
             await connection.OpenAsync();
 
-            const string sql = @"
+            string query = @"
                 SELECT
                     u.user_id,
                     u.full_name,
@@ -42,16 +42,20 @@ namespace TimeManagementSystem.Controllers
                     u.department_id,
                     d.department_name,
                     u.manager_id,
+                    m.full_name AS manager_name,
                     u.is_active,
                     u.created_at
-                FROM Users u
-                LEFT JOIN Departments d
+                FROM users u
+                LEFT JOIN departments d
                     ON u.department_id = d.department_id
+                LEFT JOIN users m
+                    ON u.manager_id = m.user_id
+                    AND m.role IN ('Manager1', 'Manager2')
                 WHERE u.role = 'Employee'
-                ORDER BY u.user_id DESC";
+                ORDER BY u.user_id DESC;";
 
-            await using var command = new MySqlCommand(sql, connection);
-            await using var reader = await command.ExecuteReaderAsync();
+            using var command = new MySqlCommand(query, connection);
+            using var reader = await command.ExecuteReaderAsync();
 
             while (await reader.ReadAsync())
             {
@@ -60,46 +64,40 @@ namespace TimeManagementSystem.Controllers
                     userId = reader.GetInt32("user_id"),
                     fullName = reader.GetString("full_name"),
                     email = reader.GetString("email"),
-                    departmentId = reader.IsDBNull(
-                        reader.GetOrdinal("department_id"))
-                        ? (int?)null
-                        : reader.GetInt32("department_id"),
-                    departmentName = reader.IsDBNull(
-                        reader.GetOrdinal("department_name"))
-                        ? "Not Assigned"
-                        : reader.GetString("department_name"),
-                    managerId = reader.IsDBNull(
-                        reader.GetOrdinal("manager_id"))
-                        ? (int?)null
-                        : reader.GetInt32("manager_id"),
-                    isActive = Convert.ToBoolean(reader["is_active"]),
-                    createdAt = reader.IsDBNull(
-                        reader.GetOrdinal("created_at"))
-                        ? (DateTime?)null
-                        : reader.GetDateTime("created_at")
+                    departmentId = reader.IsDBNull(reader.GetOrdinal("department_id"))
+                        ? (int?)null : reader.GetInt32("department_id"),
+                    departmentName = reader.IsDBNull(reader.GetOrdinal("department_name"))
+                        ? "Not Assigned" : reader.GetString("department_name"),
+                    managerId = reader.IsDBNull(reader.GetOrdinal("manager_id"))
+                        ? (int?)null : reader.GetInt32("manager_id"),
+                    managerName = reader.IsDBNull(reader.GetOrdinal("manager_name"))
+                        ? "Not Assigned" : reader.GetString("manager_name"),
+                    isActive = reader.GetBoolean("is_active"),
+                    createdAt = reader.IsDBNull(reader.GetOrdinal("created_at"))
+                        ? (DateTime?)null : reader.GetDateTime("created_at")
                 });
             }
 
             return Ok(employees);
         }
 
-        // GET: api/AdminEmployees/departments
+        // GET ALL DEPARTMENTS
         [HttpGet("departments")]
         public async Task<IActionResult> GetDepartments()
         {
             var departments = new List<object>();
 
-            await using var connection = new MySqlConnection(ConnectionString);
+            using var connection = GetConnection();
             await connection.OpenAsync();
 
-            const string sql = @"
+            string query = @"
                 SELECT department_id, department_name
-                FROM Departments
-                WHERE is_active = TRUE
-                ORDER BY department_name";
+                FROM departments
+                WHERE is_active = 1
+                ORDER BY department_name;";
 
-            await using var command = new MySqlCommand(sql, connection);
-            await using var reader = await command.ExecuteReaderAsync();
+            using var command = new MySqlCommand(query, connection);
+            using var reader = await command.ExecuteReaderAsync();
 
             while (await reader.ReadAsync())
             {
@@ -113,14 +111,61 @@ namespace TimeManagementSystem.Controllers
             return Ok(departments);
         }
 
-        // GET: api/AdminEmployees/5
+        // GET MANAGERS FOR EMPLOYEE DROPDOWN
+        [HttpGet("managers")]
+        public async Task<IActionResult> GetManagers()
+        {
+            var managers = new List<object>();
+
+            try
+            {
+                using var connection = GetConnection();
+                await connection.OpenAsync();
+
+                string query = @"
+                    SELECT
+                        user_id AS managerId,
+                        full_name AS managerName,
+                        email,
+                        role
+                    FROM users
+                    WHERE role IN ('Manager1', 'Manager2')
+                    ORDER BY full_name;";
+
+                using var command = new MySqlCommand(query, connection);
+                using var reader = await command.ExecuteReaderAsync();
+
+                while (await reader.ReadAsync())
+                {
+                    managers.Add(new
+                    {
+                        managerId = reader.GetInt32("managerId"),
+                        managerName = reader.GetString("managerName"),
+                        email = reader.GetString("email"),
+                        role = reader.GetString("role")
+                    });
+                }
+
+                return Ok(managers);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "Unable to load managers.",
+                    error = ex.Message
+                });
+            }
+        }
+
+        // GET SINGLE EMPLOYEE
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetEmployee(int id)
         {
-            await using var connection = new MySqlConnection(ConnectionString);
+            using var connection = GetConnection();
             await connection.OpenAsync();
 
-            const string sql = @"
+            string query = @"
                 SELECT
                     u.user_id,
                     u.full_name,
@@ -128,48 +173,48 @@ namespace TimeManagementSystem.Controllers
                     u.department_id,
                     d.department_name,
                     u.manager_id,
+                    m.full_name AS manager_name,
                     u.is_active,
                     u.created_at
-                FROM Users u
-                LEFT JOIN Departments d
+                FROM users u
+                LEFT JOIN departments d
                     ON u.department_id = d.department_id
+                LEFT JOIN users m
+                    ON u.manager_id = m.user_id
+                    AND m.role IN ('Manager1', 'Manager2')
                 WHERE u.user_id = @Id
-                  AND u.role = 'Employee'";
+                  AND u.role = 'Employee';";
 
-            await using var command = new MySqlCommand(sql, connection);
+            using var command = new MySqlCommand(query, connection);
             command.Parameters.AddWithValue("@Id", id);
 
-            await using var reader = await command.ExecuteReaderAsync();
+            using var reader = await command.ExecuteReaderAsync();
 
             if (!await reader.ReadAsync())
                 return NotFound(new { message = "Employee not found." });
 
-            return Ok(new
+            var employee = new
             {
                 userId = reader.GetInt32("user_id"),
                 fullName = reader.GetString("full_name"),
                 email = reader.GetString("email"),
-                departmentId = reader.IsDBNull(
-                    reader.GetOrdinal("department_id"))
-                    ? (int?)null
-                    : reader.GetInt32("department_id"),
-                departmentName = reader.IsDBNull(
-                    reader.GetOrdinal("department_name"))
-                    ? "Not Assigned"
-                    : reader.GetString("department_name"),
-                managerId = reader.IsDBNull(
-                    reader.GetOrdinal("manager_id"))
-                    ? (int?)null
-                    : reader.GetInt32("manager_id"),
-                isActive = Convert.ToBoolean(reader["is_active"]),
-                createdAt = reader.IsDBNull(
-                    reader.GetOrdinal("created_at"))
-                    ? (DateTime?)null
-                    : reader.GetDateTime("created_at")
-            });
+                departmentId = reader.IsDBNull(reader.GetOrdinal("department_id"))
+                    ? (int?)null : reader.GetInt32("department_id"),
+                departmentName = reader.IsDBNull(reader.GetOrdinal("department_name"))
+                    ? "Not Assigned" : reader.GetString("department_name"),
+                managerId = reader.IsDBNull(reader.GetOrdinal("manager_id"))
+                    ? (int?)null : reader.GetInt32("manager_id"),
+                managerName = reader.IsDBNull(reader.GetOrdinal("manager_name"))
+                    ? "Not Assigned" : reader.GetString("manager_name"),
+                isActive = reader.GetBoolean("is_active"),
+                createdAt = reader.IsDBNull(reader.GetOrdinal("created_at"))
+                    ? (DateTime?)null : reader.GetDateTime("created_at")
+            };
+
+            return Ok(employee);
         }
 
-        // POST: api/AdminEmployees
+        // ADD NEW EMPLOYEE
         [HttpPost]
         public async Task<IActionResult> AddEmployee(
             [FromBody] AdminAddEmployeeModel model)
@@ -177,55 +222,76 @@ namespace TimeManagementSystem.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            string fullName = model.FullName.Trim();
-            string email = model.Email.Trim();
-
-            if (!IsValidEmail(email))
-                return BadRequest(new { message = "Enter a valid email address." });
-
-            await using var connection = new MySqlConnection(ConnectionString);
+            using var connection = GetConnection();
             await connection.OpenAsync();
 
-            if (!await DepartmentExists(connection, model.DepartmentId))
+            // CHECK DEPARTMENT
+            if (!await DepartmentExists(connection, model.DepartmentId!.Value))
                 return BadRequest(new { message = "Selected department does not exist or is inactive." });
 
-            const string sql = @"
-                INSERT INTO Users
-                    (full_name, email, password_hash, role, department_id, is_active)
+            // CHECK MANAGER
+            if (!await ManagerExists(connection, model.ManagerId!.Value))
+                return BadRequest(new { message = "Selected manager does not exist." });
+
+            // CHECK DUPLICATE EMAIL
+            string emailQuery = "SELECT COUNT(*) FROM users WHERE email = @Email";
+
+            using (var emailCommand = new MySqlCommand(emailQuery, connection))
+            {
+                emailCommand.Parameters.AddWithValue("@Email", model.Email.Trim());
+
+                int count = Convert.ToInt32(await emailCommand.ExecuteScalarAsync());
+
+                if (count > 0)
+                    return BadRequest(new { message = "Email already exists." });
+            }
+
+            string passwordHash = BCrypt.Net.BCrypt.HashPassword(model.Password);
+
+            string query = @"
+                INSERT INTO users
+                (
+                    full_name,
+                    email,
+                    password_hash,
+                    role,
+                    department_id,
+                    manager_id,
+                    is_active,
+                    created_at
+                )
                 VALUES
-                    (@Name, @Email, @Password, 'Employee', @DepartmentId, TRUE)";
+                (
+                    @FullName,
+                    @Email,
+                    @PasswordHash,
+                    'Employee',
+                    @DepartmentId,
+                    @ManagerId,
+                    1,
+                    NOW()
+                );";
 
-            string passwordHash =
-                BCrypt.Net.BCrypt.HashPassword(model.Password);
+            using var command = new MySqlCommand(query, connection);
 
-            await using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@FullName", model.FullName.Trim());
+            command.Parameters.AddWithValue("@Email", model.Email.Trim());
+            command.Parameters.AddWithValue("@PasswordHash", passwordHash);
+            command.Parameters.AddWithValue("@DepartmentId", model.DepartmentId.Value);
+            command.Parameters.AddWithValue("@ManagerId", model.ManagerId.Value);
 
-            command.Parameters.AddWithValue("@Name", fullName);
-            command.Parameters.AddWithValue("@Email", email);
-            command.Parameters.AddWithValue("@Password", passwordHash);
-            command.Parameters.AddWithValue(
-                "@DepartmentId",
-                (object?)model.DepartmentId ?? DBNull.Value);
+            await command.ExecuteNonQueryAsync();
 
-            try
+            int newEmployeeId = (int)command.LastInsertedId;
+
+            return Ok(new
             {
-                await command.ExecuteNonQueryAsync();
-
-                return Ok(new
-                {
-                    message = "Employee added successfully.",
-                    userId = command.LastInsertedId
-                });
-            }
-            catch (MySqlException ex) when (ex.Number == 1062)
-            {
-                return Conflict(new { message = "Email address already exists." });
-            }
+                message = "Employee added successfully.",
+                userId = newEmployeeId
+            });
         }
 
-        // PUT: api/AdminEmployees/5
-        // IsActive is optional, so the existing admin edit form
-        // can continue sending only name, email and department.
+        // UPDATE EMPLOYEE
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateEmployee(
             int id,
@@ -234,163 +300,179 @@ namespace TimeManagementSystem.Controllers
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            string fullName = model.FullName.Trim();
-            string email = model.Email.Trim();
-
-            if (!IsValidEmail(email))
-                return BadRequest(new { message = "Enter a valid email address." });
-
-            await using var connection = new MySqlConnection(ConnectionString);
+            using var connection = GetConnection();
             await connection.OpenAsync();
 
-            if (!await DepartmentExists(connection, model.DepartmentId))
-                return BadRequest(new { message = "Selected department does not exist or is inactive." });
+            // CHECK EMPLOYEE
+            string checkQuery = @"
+                SELECT COUNT(*) FROM users
+                WHERE user_id = @Id AND role = 'Employee';";
 
-            const string sql = @"
-                UPDATE Users
+            using (var checkCommand = new MySqlCommand(checkQuery, connection))
+            {
+                checkCommand.Parameters.AddWithValue("@Id", id);
+
+                if (Convert.ToInt32(await checkCommand.ExecuteScalarAsync()) == 0)
+                    return NotFound(new { message = "Employee not found." });
+            }
+
+            // CHECK DEPARTMENT IF PROVIDED
+            if (model.DepartmentId.HasValue &&
+                !await DepartmentExists(connection, model.DepartmentId.Value))
+            {
+                return BadRequest(new { message = "Selected department does not exist or is inactive." });
+            }
+
+            // CHECK MANAGER IF PROVIDED
+            if (model.ManagerId.HasValue &&
+                !await ManagerExists(connection, model.ManagerId.Value))
+            {
+                return BadRequest(new { message = "Selected manager does not exist." });
+            }
+
+            // CHECK DUPLICATE EMAIL
+            string emailQuery = @"
+                SELECT COUNT(*) FROM users
+                WHERE email = @Email AND user_id <> @Id;";
+
+            using (var emailCommand = new MySqlCommand(emailQuery, connection))
+            {
+                emailCommand.Parameters.AddWithValue("@Email", model.Email.Trim());
+                emailCommand.Parameters.AddWithValue("@Id", id);
+
+                if (Convert.ToInt32(await emailCommand.ExecuteScalarAsync()) > 0)
+                    return BadRequest(new { message = "Email already exists." });
+            }
+
+            string query = @"
+                UPDATE users
                 SET
-                    full_name = @Name,
+                    full_name = @FullName,
                     email = @Email,
-                    department_id = @DepartmentId,
+                    department_id = COALESCE(@DepartmentId, department_id),
+                    manager_id = COALESCE(@ManagerId, manager_id),
                     is_active = COALESCE(@IsActive, is_active)
                 WHERE user_id = @Id
-                  AND role = 'Employee'";
+                  AND role = 'Employee';";
 
-            await using var command = new MySqlCommand(sql, connection);
+            using var command = new MySqlCommand(query, connection);
 
-            command.Parameters.AddWithValue("@Name", fullName);
-            command.Parameters.AddWithValue("@Email", email);
+            command.Parameters.AddWithValue("@FullName", model.FullName.Trim());
+            command.Parameters.AddWithValue("@Email", model.Email.Trim());
+
             command.Parameters.AddWithValue(
                 "@DepartmentId",
-                (object?)model.DepartmentId ?? DBNull.Value);
+                model.DepartmentId.HasValue ? model.DepartmentId.Value : DBNull.Value
+            );
+
+            command.Parameters.AddWithValue(
+                "@ManagerId",
+                model.ManagerId.HasValue ? model.ManagerId.Value : DBNull.Value
+            );
+
             command.Parameters.AddWithValue(
                 "@IsActive",
-                (object?)model.IsActive ?? DBNull.Value);
+                model.IsActive.HasValue ? model.IsActive.Value : DBNull.Value
+            );
+
             command.Parameters.AddWithValue("@Id", id);
 
-            try
-            {
-                int rows = await command.ExecuteNonQueryAsync();
+            await command.ExecuteNonQueryAsync();
 
-                if (rows == 0)
-                {
-                    // Distinguish a missing employee from an unchanged update.
-                    if (!await EmployeeExists(connection, id))
-                        return NotFound(new { message = "Employee not found." });
-                }
-
-                return Ok(new { message = "Employee updated successfully." });
-            }
-            catch (MySqlException ex) when (ex.Number == 1062)
-            {
-                return Conflict(new { message = "Email address already exists." });
-            }
+            return Ok(new { message = "Employee updated successfully." });
         }
 
-        // DELETE: api/AdminEmployees/5
-        // Soft delete: employee records and historical logs are retained.
+        // DELETE EMPLOYEE (SOFT DELETE)
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteEmployee(int id)
         {
-            await using var connection = new MySqlConnection(ConnectionString);
+            using var connection = GetConnection();
             await connection.OpenAsync();
 
-            const string sql = @"
-                UPDATE Users
-                SET is_active = FALSE
+            string query = @"
+                UPDATE users
+                SET is_active = 0
                 WHERE user_id = @Id
-                  AND role = 'Employee'
-                  AND is_active = TRUE";
+                  AND role = 'Employee';";
 
-            await using var command = new MySqlCommand(sql, connection);
+            using var command = new MySqlCommand(query, connection);
             command.Parameters.AddWithValue("@Id", id);
 
             int rows = await command.ExecuteNonQueryAsync();
 
             if (rows == 0)
-                return NotFound(new { message = "Active employee not found." });
+                return NotFound(new { message = "Employee not found." });
 
             return Ok(new { message = "Employee deactivated successfully." });
         }
 
-        private static bool IsValidEmail(string email)
+        // CHECK DEPARTMENT EXISTS
+        private async Task<bool> DepartmentExists(
+            MySqlConnection connection,
+            int departmentId)
         {
-            try
-            {
-                _ = new MailAddress(email);
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
-        }
+            string query = @"
+                SELECT COUNT(*) FROM departments
+                WHERE department_id = @DepartmentId
+                  AND is_active = 1;";
 
-        private static async Task<bool> DepartmentExists(
-            MySqlConnection connection, int? departmentId)
-        {
-            if (!departmentId.HasValue)
-                return true;
-
-            const string sql = @"
-                SELECT COUNT(*)
-                FROM Departments
-                WHERE department_id = @Id
-                  AND is_active = TRUE";
-
-            await using var command = new MySqlCommand(sql, connection);
-            command.Parameters.AddWithValue("@Id", departmentId.Value);
+            using var command = new MySqlCommand(query, connection);
+            command.Parameters.AddWithValue("@DepartmentId", departmentId);
 
             return Convert.ToInt32(await command.ExecuteScalarAsync()) > 0;
         }
 
-        private static async Task<bool> EmployeeExists(
-            MySqlConnection connection, int id)
+        // CHECK MANAGER EXISTS
+        private async Task<bool> ManagerExists(
+            MySqlConnection connection,
+            int managerId)
         {
-            const string sql = @"
-                SELECT COUNT(*)
-                FROM Users
-                WHERE user_id = @Id AND role = 'Employee'";
+            string query = @"
+                SELECT COUNT(*) FROM users
+                WHERE user_id = @ManagerId
+                  AND role IN ('Manager1', 'Manager2');";
 
-            await using var command = new MySqlCommand(sql, connection);
-            command.Parameters.AddWithValue("@Id", id);
+            using var command = new MySqlCommand(query, connection);
+            command.Parameters.AddWithValue("@ManagerId", managerId);
 
             return Convert.ToInt32(await command.ExecuteScalarAsync()) > 0;
         }
     }
 
+    // ADD EMPLOYEE MODEL
     public class AdminAddEmployeeModel
     {
         [Required]
-        [StringLength(100)]
         public string FullName { get; set; } = "";
 
         [Required]
         [EmailAddress]
-        [StringLength(100)]
         public string Email { get; set; } = "";
 
         [Required]
-        [MinLength(8)]
         public string Password { get; set; } = "";
 
+        [Required]
         public int? DepartmentId { get; set; }
+
+        [Required]
+        public int? ManagerId { get; set; }
     }
 
+    // UPDATE EMPLOYEE MODEL
     public class AdminUpdateEmployeeModel
     {
         [Required]
-        [StringLength(100)]
         public string FullName { get; set; } = "";
 
         [Required]
         [EmailAddress]
-        [StringLength(100)]
         public string Email { get; set; } = "";
 
         public int? DepartmentId { get; set; }
 
-        // Nullable preserves the existing admin edit form.
+        public int? ManagerId { get; set; }
+
         public bool? IsActive { get; set; }
     }
 }

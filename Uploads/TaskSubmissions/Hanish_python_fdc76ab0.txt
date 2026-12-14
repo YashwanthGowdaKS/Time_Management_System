@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkTrack | Task Approvals</title>
+
+<style>
+:root {
+    --navy:#142b4a;
+    --blue:#2563eb;
+    --bg:#f1f6fc;
+    --text:#25344a;
+    --muted:#718096;
+    --border:#e2eaf3;
+    --green:#15803d;
+    --red:#dc2626;
+}
+* { margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif; }
+body { background:var(--bg); color:var(--text); }
+
+/* SIDEBAR */
+.sidebar {
+    position:fixed; width:245px; height:100vh; background:var(--navy);
+    color:white; padding:25px 16px;
+}
+.brand { font-size:24px; font-weight:bold; padding:5px 12px 30px; }
+.brand span { color:#38bdf8; }
+.manager-info { background:rgba(255,255,255,.08); padding:16px; border-radius:12px; margin-bottom:25px; }
+.manager-info h3 { font-size:15px; margin-bottom:6px; }
+.manager-info p { color:#b9cbe0; font-size:12px; }
+.nav-title { color:#91a8c4; font-size:11px; margin:20px 12px 10px; text-transform:uppercase; }
+.nav-link {
+    display:block; color:#d7e4f3; text-decoration:none; padding:13px 14px;
+    margin:5px 0; border-radius:8px; font-size:14px;
+}
+.nav-link:hover,.nav-link.active { background:var(--blue); color:white; }
+.logout {
+    position:absolute; bottom:25px; left:16px; right:16px; background:#dc3545;
+    color:white; border:0; padding:13px; border-radius:8px; cursor:pointer;
+}
+
+/* MAIN */
+.main { margin-left:245px; padding:30px; }
+.topbar {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:15px; margin-bottom:25px;
+}
+h1,h2 { color:var(--navy); }
+.topbar p { color:var(--muted); margin-top:7px; font-size:14px; }
+.badge { background:#dbeafe; color:#1d4ed8; padding:10px 16px; border-radius:20px; font-size:13px; font-weight:bold; }
+
+/* STATISTICS */
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:25px; }
+.stat-card { background:white; padding:22px; border-radius:13px; border:1px solid var(--border); }
+.stat-card p { color:var(--muted); font-size:13px; margin-bottom:12px; }
+.stat-card h2 { font-size:28px; }
+
+/* CONTENT */
+.content-card { background:white; padding:24px; border-radius:13px; border:1px solid var(--border); }
+.content-header {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px; margin-bottom:22px;
+}
+.content-header h2 { font-size:20px; }
+.content-header p { color:var(--muted); font-size:13px; margin-top:6px; }
+.refresh-btn { background:#eaf2ff; color:var(--blue); border:0; padding:11px 17px; border-radius:7px; cursor:pointer; font-weight:bold; }
+
+/* MESSAGE */
+.message { display:none; padding:13px; border-radius:8px; margin-bottom:16px; font-size:13px; }
+.message.show { display:block; }
+.success { background:#dcfce7; color:#166534; }
+.error { background:#fee2e2; color:#991b1b; }
+
+/* TASK CARDS */
+.task-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:20px; }
+.task-card {
+    background:#fff; border:1px solid var(--border); border-radius:13px;
+    padding:21px; box-shadow:0 3px 10px rgba(20,43,74,.04);
+}
+.task-card:hover { border-color:#b7d1f7; box-shadow:0 5px 16px rgba(20,43,74,.08); }
+.card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px; }
+.employee-name { color:var(--navy); font-size:17px; font-weight:bold; overflow-wrap:anywhere; }
+.employee-label { color:var(--muted); font-size:11px; margin-top:5px; }
+.task-title { font-size:16px; font-weight:bold; color:#243b53; margin-bottom:7px; }
+.task-description { font-size:13px; color:var(--muted); line-height:1.5; overflow-wrap:anywhere; }
+.details {
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:18px 0;
+    padding:15px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+}
+.detail-label { color:var(--muted); font-size:11px; margin-bottom:5px; }
+.detail-value { color:#263b53; font-size:13px; font-weight:bold; }
+.status-row { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.status { display:inline-block; padding:7px 11px; border-radius:20px; font-size:11px; font-weight:bold; }
+.status-pending { background:#fef3c7; color:#92400e; }
+.status-progress { background:#ede9fe; color:#6d28d9; }
+.status-completed { background:#dbeafe; color:#1d4ed8; }
+.status-approved { background:#dcfce7; color:#15803d; }
+.status-rejected { background:#fee2e2; color:#b91c1c; }
+.remarks-box {
+    background:#fff7ed; border-left:3px solid #f59e0b; padding:11px;
+    border-radius:5px; margin-bottom:15px; font-size:12px; color:#854d0e; overflow-wrap:anywhere;
+}
+.remarks-box strong { display:block; margin-bottom:5px; }
+
+/* ATTACHMENTS */
+.attachments-box {
+    background:#f8fbff; border:1px solid #dce8f5; border-radius:10px;
+    padding:14px; margin:0 0 17px;
+}
+.attachments-heading {
+    display:flex; justify-content:space-between; align-items:center;
+    gap:10px; margin-bottom:11px; color:#243b53; font-size:13px; font-weight:bold;
+}
+.attachment-count {
+    background:#e5efff; color:#1d4ed8; border-radius:20px;
+    padding:4px 8px; font-size:11px; white-space:nowrap;
+}
+.attachment-item {
+    display:flex; align-items:center; gap:10px; padding:10px;
+    background:white; border:1px solid var(--border); border-radius:8px;
+    margin-top:8px; min-width:0;
+}
+.attachment-icon {
+    width:36px; height:36px; display:flex; align-items:center; justify-content:center;
+    flex:0 0 36px; background:#fee2e2; color:#b91c1c; border-radius:8px;
+    font-size:11px; font-weight:bold;
+}
+.attachment-info { flex:1; min-width:0; }
+.attachment-name {
+    color:#243b53; font-size:12px; font-weight:bold;
+    overflow-wrap:anywhere; line-height:1.4;
+}
+.attachment-meta { color:var(--muted); font-size:11px; margin-top:4px; }
+.attachment-actions { display:flex; gap:7px; flex-wrap:wrap; }
+.file-btn {
+    border:0; border-radius:6px; padding:8px 10px; cursor:pointer;
+    font-size:11px; font-weight:bold; white-space:nowrap;
+}
+.view-file-btn { background:#eaf2ff; color:#1d4ed8; }
+.download-file-btn { background:#dcfce7; color:#166534; }
+.file-btn:disabled { opacity:.55; cursor:not-allowed; }
+.attachment-empty,.attachment-loading,.attachment-error {
+    color:var(--muted); font-size:12px; padding:10px;
+    background:white; border-radius:7px; text-align:center;
+}
+.attachment-error { color:#991b1b; background:#fee2e2; }
+
+/* ACTION BUTTONS */
+.action-heading { font-size:12px; font-weight:bold; color:#52647c; margin-bottom:10px; }
+.action-buttons { display:flex; gap:12px; width:100%; }
+.approve-btn,.reject-btn {
+    flex:1; border:0; padding:14px 10px; border-radius:8px; cursor:pointer;
+    font-size:14px; font-weight:bold; transition:.2s;
+}
+.approve-btn { background:#15803d; color:white; }
+.reject-btn { background:#dc2626; color:white; }
+.approve-btn:hover { background:#166534; }
+.reject-btn:hover { background:#b91c1c; }
+.approve-btn:disabled,.reject-btn:disabled { opacity:.5; cursor:not-allowed; }
+.no-action { color:var(--muted); font-size:12px; padding:10px; background:#f3f6fa; border-radius:7px; text-align:center; }
+.empty { text-align:center; padding:35px; color:var(--muted); background:white; border:1px dashed var(--border); border-radius:10px; }
+
+@media(max-width:1050px) { .stats { grid-template-columns:repeat(2,1fr); } }
+@media(max-width:850px) { .sidebar { width:200px; } .main { margin-left:200px; padding:20px; } }
+@media(max-width:600px) {
+    .sidebar { position:relative; width:100%; height:auto; }
+    .logout { position:static; width:100%; margin-top:15px; }
+    .main { margin-left:0; padding:16px; }
+    .stats { grid-template-columns:1fr 1fr; }
+    .task-list { grid-template-columns:1fr; }
+    .action-buttons { flex-direction:column; }
+    .content-card { padding:15px; }
+    .attachment-item { align-items:flex-start; flex-wrap:wrap; }
+    .attachment-actions { width:100%; padding-left:46px; }
+}
+</style>
+</head>
+
+<body>
+<aside class="sidebar">
+    <div class="brand">Work<span>Track</span></div>
+    <div class="manager-info">
+        <h3 id="managerName">Manager</h3>
+        <p>Team Management Portal</p>
+    </div>
+    <div class="nav-title">Main Menu</div>
+    <a href="/manager1/index.html" class="nav-link">Dashboard</a>
+    <a href="/manager1/team.html" class="nav-link">My Team</a>
+    <a href="/manager1/approvals.html" class="nav-link active">Approvals</a>
+    <a href="/manager1/team-reports.html" class="nav-link">Team Reports</a>
+    <a href="/manager1/notifications.html" class="nav-link">Notifications</a>
+    <button class="logout" onclick="logout()">Logout</button>
+</aside>
+
+<main class="main">
+    <header class="topbar">
+        <div>
+            <h1>Task Approvals</h1>
+            <p>Review completed work submitted by your employees.</p>
+        </div>
+        <div class="badge">MANAGER PORTAL</div>
+    </header>
+
+    <section class="stats">
+        <div class="stat-card"><p>Pending Approvals</p><h2 id="pendingCount">0</h2></div>
+        <div class="stat-card"><p>Approved</p><h2 id="approvedCount">0</h2></div>
+        <div class="stat-card"><p>Rejected</p><h2 id="rejectedCount">0</h2></div>
+        <div class="stat-card"><p>Submissions</p><h2 id="totalCount">0</h2></div>
+    </section>
+
+    <section class="content-card">
+        <div class="content-header">
+            <div>
+                <h2>Employee Submissions</h2>
+                <p>Review each task and choose Approve or Reject.</p>
+            </div>
+            <button class="refresh-btn" onclick="loadApprovals()">↻ Refresh</button>
+        </div>
+        <div id="message" class="message"></div>
+        <div id="taskList" class="task-list">
+            <div class="empty">Loading submissions...</div>
+        </div>
+    </section>
+</main>
+
+<script>
+const API_URL = "/api/TaskAssignment";
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
+
+const managerName =
+    sessionStorage.getItem("userName") ||
+    localStorage.getItem("userName") ||
+    "Manager";
+
+document.getElementById("managerName").textContent = managerName;
+
+let assignments = [];
+// Stores attachment lists using assignment ID as the key.
+let attachmentsByAssignment = {};
+
+function showMessage(message,type) {
+    const box = document.getElementById("message");
+    box.textContent = message;
+    box.className = "message show " + type;
+}
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g,c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+    })[c]);
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return escapeHtml(String(value).split("T")[0]);
+    return date.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+}
+
+function formatFileSize(bytes) {
+    const size = Number(bytes || 0);
+    if (size < 1024) return `${size} B`;
+    if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+    return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function fileTypeLabel(file) {
+    const name = String(file.originalFileName || file.storedFileName || "");
+    const extension = name.includes(".") ? name.split(".").pop().toUpperCase() : "FILE";
+    return extension.length > 5 ? "FILE" : extension;
+}
+
+function taskStatusClass(status) {
+    const value = String(status || "Pending").toLowerCase();
+    if (value === "completed") return "status-completed";
+    if (value === "in progress") return "status-progress";
+    return "status-pending";
+}
+
+function approvalStatusClass(status) {
+    const value = String(status || "Pending").toLowerCase();
+    if (value === "approved") return "status-approved";
+    if (value === "rejected") return "status-rejected";
+    return "status-pending";
+}
+
+/*
+ * Fetch the attachment list for each assignment.
+ * Endpoint returns: attachmentId, assignmentId, originalFileName,
+ * storedFileName, contentType, fileSize, uploadedAt.
+ */
+async function loadAttachmentsForAssignments() {
+    attachmentsByAssignment = {};
+
+    const ids = [...new Set(assignments.map(item =>
+        Number(item.assignmentId ?? item.AssignmentId)
+    ).filter(id => Number.isInteger(id) && id > 0))];
+
+    await Promise.all(ids.map(async assignmentId => {
+        try {
+            const response = await fetch(
+                `${API_URL}/manager/approvals/${assignmentId}/attachments`,
+                {
+                    method:"GET",
+                    headers:{
+                        "Authorization":"Bearer " + token,
+                        "Accept":"application/json"
+                    }
+                }
+            );
+
+            const responseText = await response.text();
+            let result = [];
+
+            try {
+                result = responseText ? JSON.parse(responseText) : [];
+            } catch {
+                throw new Error("Invalid attachment response.");
+            }
+
+            if (!response.ok) {
+                throw new Error(result.message || result.title || `HTTP ${response.status}`);
+            }
+
+            if (!Array.isArray(result)) {
+                throw new Error("Attachment API did not return a list.");
+            }
+
+            attachmentsByAssignment[assignmentId] = result;
+        } catch (error) {
+            console.error(`Could not load attachments for assignment ${assignmentId}:`, error);
+            attachmentsByAssignment[assignmentId] = { error: error.message };
+        }
+    }));
+}
+
+// LOAD APPROVALS
+async function loadApprovals() {
+    const taskList = document.getElementById("taskList");
+    taskList.innerHTML = `<div class="empty">Loading submissions...</div>`;
+
+    if (!token) {
+        window.location.href = "/login.html";
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/manager/approvals`, {
+            method:"GET",
+            headers:{
+                "Authorization":"Bearer " + token,
+                "Accept":"application/json"
+            }
+        });
+
+        const responseText = await response.text();
+        let result;
+
+        try {
+            result = responseText ? JSON.parse(responseText) : [];
+        } catch {
+            throw new Error("Invalid response from approvals API.");
+        }
+
+        if (!response.ok) {
+            throw new Error(result.message || result.title || `HTTP ${response.status}`);
+        }
+
+        if (!Array.isArray(result)) {
+            throw new Error("Approvals API did not return a list.");
+        }
+
+        console.log("Approval records:",result);
+        assignments = result;
+
+        // Load files before rendering the submission cards.
+        await loadAttachmentsForAssignments();
+
+        updateStats();
+        displayAssignments();
+        document.getElementById("message").className = "message";
+    } catch(error) {
+        console.error(error);
+        showMessage(error.message,"error");
+        taskList.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+    }
+}
+
+// UPDATE STATISTICS
+function updateStats() {
+    document.getElementById("pendingCount").textContent =
+        assignments.filter(a => String(a.approvalStatus ?? a.ApprovalStatus ?? "Pending").toLowerCase() === "pending").length;
+    document.getElementById("approvedCount").textContent =
+        assignments.filter(a => String(a.approvalStatus ?? a.ApprovalStatus ?? "").toLowerCase() === "approved").length;
+    document.getElementById("rejectedCount").textContent =
+        assignments.filter(a => String(a.approvalStatus ?? a.ApprovalStatus ?? "").toLowerCase() === "rejected").length;
+    document.getElementById("totalCount").textContent = assignments.length;
+}
+
+// BUILD ATTACHMENT SECTION FOR A SUBMISSION
+function buildAttachmentsHTML(assignmentId) {
+    const files = attachmentsByAssignment[assignmentId];
+
+    if (files && !Array.isArray(files) && files.error) {
+        return `
+            <section class="attachments-box">
+                <div class="attachments-heading">Submitted Attachments</div>
+                <div class="attachment-error">
+                    Could not load attachments: ${escapeHtml(files.error)}
+                </div>
+            </section>`;
+    }
+
+    if (!Array.isArray(files) || files.length === 0) {
+        return `
+            <section class="attachments-box">
+                <div class="attachments-heading">
+                    <span>Submitted Attachments</span>
+                    <span class="attachment-count">0 files</span>
+                </div>
+                <div class="attachment-empty">No attachments were submitted with this task.</div>
+            </section>`;
+    }
+
+    return `
+        <section class="attachments-box">
+            <div class="attachments-heading">
+                <span>Submitted Attachments</span>
+                <span class="attachment-count">${files.length} file(s)</span>
+            </div>
+            ${files.map(file => {
+                const attachmentId = Number(file.attachmentId ?? file.AttachmentId);
+                const originalName = file.originalFileName ?? file.OriginalFileName ?? "Uploaded file";
+                const fileSize = file.fileSize ?? file.FileSize ?? 0;
+                const uploadedAt = file.uploadedAt ?? file.UploadedAt;
+
+                if (!Number.isInteger(attachmentId) || attachmentId <= 0) {
+                    return `<div class="attachment-error">An attachment record has an invalid ID.</div>`;
+                }
+
+                return `
+                    <div class="attachment-item">
+                        <div class="attachment-icon">${escapeHtml(fileTypeLabel({originalFileName:originalName}))}</div>
+                        <div class="attachment-info">
+                            <div class="attachment-name">${escapeHtml(originalName)}</div>
+                            <div class="attachment-meta">
+                                ${escapeHtml(formatFileSize(fileSize))}
+                                ${uploadedAt ? ` · Uploaded ${formatDate(uploadedAt)}` : ""}
+                            </div>
+                        </div>
+                        <div class="attachment-actions">
+                            <button class="file-btn view-file-btn"
+                                onclick="openAttachment(${attachmentId})">View</button>
+                            <button class="file-btn download-file-btn"
+                                onclick="downloadAttachment(${attachmentId})">Download</button>
+                        </div>
+                    </div>`;
+            }).join("")}
+        </section>`;
+}
+
+// DISPLAY SUBMISSIONS AS CARDS
+function displayAssignments() {
+    const taskList = document.getElementById("taskList");
+
+    if (!assignments.length) {
+        taskList.innerHTML = `
+            <div class="empty">
+                <h3>No Pending Submissions</h3>
+                <p style="margin-top:8px;">Completed employee tasks will appear here for your review.</p>
+            </div>`;
+        return;
+    }
+
+    taskList.innerHTML = assignments.map((item,index) => {
+        const assignmentId = Number(item.assignmentId ?? item.AssignmentId);
+        const taskStatus = String(item.taskStatus ?? item.TaskStatus ?? "Pending").trim();
+        const approvalStatus = String(item.approvalStatus ?? item.ApprovalStatus ?? "Pending").trim();
+        const employeeName = item.employeeName ?? item.EmployeeName ?? "Unknown Employee";
+        const taskName = item.taskName ?? item.TaskName ?? "N/A";
+        const taskDescription = item.taskDescription ?? item.TaskDescription ?? "";
+        const assignedDate = item.assignedDate ?? item.AssignedDate;
+        const dueDate = item.dueDate ?? item.DueDate;
+        const completionDate = item.completionDate ?? item.CompletionDate;
+        const managerRemarks = item.managerRemarks ?? item.ManagerRemarks ?? "";
+
+        const canReview =
+            Number.isInteger(assignmentId) &&
+            assignmentId > 0 &&
+            approvalStatus.toLowerCase() === "pending";
+
+        let actionHTML = "";
+
+        if (canReview) {
+            actionHTML = `
+                <div class="action-heading">TAKE ACTION ON THIS SUBMISSION</div>
+                <div class="action-buttons">
+                    <button class="approve-btn" onclick="updateApproval(${assignmentId},'Approved',this)">✓ APPROVE TASK</button>
+                    <button class="reject-btn" onclick="updateApproval(${assignmentId},'Rejected',this)">✕ REJECT TASK</button>
+                </div>`;
+        } else {
+            actionHTML = `<div class="no-action">No action available for this submission.</div>`;
+        }
+
+        return `
+            <article class="task-card">
+                <div class="card-top">
+                    <div>
+                        <div class="employee-name">${escapeHtml(employeeName)}</div>
+                        <div class="employee-label">EMPLOYEE SUBMISSION #${index + 1}</div>
+                    </div>
+                </div>
+
+                <div class="task-title">${escapeHtml(taskName)}</div>
+                <div class="task-description">${escapeHtml(taskDescription || "No task description available.")}</div>
+
+                <div class="details">
+                    <div>
+                        <div class="detail-label">Assigned Date</div>
+                        <div class="detail-value">${formatDate(assignedDate)}</div>
+                    </div>
+                    <div>
+                        <div class="detail-label">Due Date</div>
+                        <div class="detail-value">${formatDate(dueDate)}</div>
+                    </div>
+                    <div>
+                        <div class="detail-label">Completed Date</div>
+                        <div class="detail-value">${formatDate(completionDate)}</div>
+                    </div>
+                    <div>
+                        <div class="detail-label">Assignment ID</div>
+                        <div class="detail-value">${escapeHtml(assignmentId)}</div>
+                    </div>
+                </div>
+
+                <div class="status-row">
+                    <span class="status ${taskStatusClass(taskStatus)}">Task: ${escapeHtml(taskStatus)}</span>
+                    <span class="status ${approvalStatusClass(approvalStatus)}">Approval: ${escapeHtml(approvalStatus)}</span>
+                </div>
+
+                ${managerRemarks ? `
+                    <div class="remarks-box">
+                        <strong>Previous Manager Remarks</strong>
+                        ${escapeHtml(managerRemarks)}
+                    </div>` : ""}
+
+                ${buildAttachmentsHTML(assignmentId)}
+                ${actionHTML}
+            </article>`;
+    }).join("");
+}
+
+// GET AN ATTACHMENT USING THE AUTHENTICATED DOWNLOAD ENDPOINT
+async function getAttachmentBlob(attachmentId) {
+    const response = await fetch(
+        `${API_URL}/manager/attachments/${attachmentId}/download`,
+        {
+            method:"GET",
+            headers:{
+                "Authorization":"Bearer " + token
+            }
+        }
+    );
+
+    if (!response.ok) {
+        let message = `Unable to retrieve attachment (HTTP ${response.status}).`;
+        try {
+            const result = await response.json();
+            message = result.message || result.title || message;
+        } catch { /* Response may not be JSON. */ }
+        throw new Error(message);
+    }
+
+    return await response.blob();
+}
+
+// VIEW FILE IN A NEW TAB
+async function openAttachment(attachmentId) {
+    if (!Number.isInteger(Number(attachmentId)) || Number(attachmentId) <= 0) {
+        showMessage("Invalid attachment ID.","error");
+        return;
+    }
+
+    // Open the tab immediately so the browser does not block it as a popup.
+    const previewWindow = window.open("about:blank","_blank");
+
+    if (!previewWindow) {
+        showMessage("Your browser blocked the preview tab. Allow pop-ups and try again.","error");
+        return;
+    }
+
+    previewWindow.document.write("<p style='font-family:Arial;padding:20px'>Loading attachment...</p>");
+
+    try {
+        const blob = await getAttachmentBlob(Number(attachmentId));
+        const fileUrl = URL.createObjectURL(blob);
+        previewWindow.location.href = fileUrl;
+
+        // Keep the object URL alive while the preview tab is using it.
+        setTimeout(() => URL.revokeObjectURL(fileUrl), 60000);
+    } catch(error) {
+        previewWindow.close();
+        console.error(error);
+        showMessage(error.message,"error");
+    }
+}
+
+// DOWNLOAD FILE
+async function downloadAttachment(attachmentId) {
+    if (!Number.isInteger(Number(attachmentId)) || Number(attachmentId) <= 0) {
+        showMessage("Invalid attachment ID.","error");
+        return;
+    }
+
+    // Find the original filename from the attachment data already loaded for this page.
+    let originalFileName = "WorkTrack_Attachment";
+    for (const fileList of Object.values(attachmentsByAssignment)) {
+        if (!Array.isArray(fileList)) continue;
+        const matchingFile = fileList.find(file =>
+            Number(file.attachmentId ?? file.AttachmentId) === Number(attachmentId)
+        );
+        if (matchingFile) {
+            originalFileName = matchingFile.originalFileName ??
+                matchingFile.OriginalFileName ?? originalFileName;
+            break;
+        }
+    }
+
+    try {
+        const blob = await getAttachmentBlob(Number(attachmentId));
+        const fileUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = fileUrl;
+        link.download = originalFileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+    } catch(error) {
+        console.error(error);
+        showMessage(error.message,"error");
+    }
+}
+
+// APPROVE OR REJECT
+async function updateApproval(assignmentId,action,button) {
+    if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+        showMessage("Invalid assignment ID.","error");
+        return;
+    }
+
+    let managerRemarks = "";
+
+    if (action === "Rejected") {
+        managerRemarks = prompt("Enter the reason for rejecting this task:");
+        if (managerRemarks === null) return;
+        managerRemarks = managerRemarks.trim();
+
+        if (!managerRemarks) {
+            alert("Please enter rejection remarks.");
+            return;
+        }
+    }
+
+    const confirmation = action === "Approved"
+        ? "Are you sure you want to approve this task?"
+        : "Are you sure you want to reject this task?";
+
+    if (!confirm(confirmation)) return;
+
+    const card = button.closest(".task-card");
+    const buttons = card.querySelectorAll("button");
+    buttons.forEach(b => b.disabled = true);
+
+    try {
+        const response = await fetch(`${API_URL}/manager/approvals/${assignmentId}`, {
+            method:"PUT",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer " + token,
+                "Accept":"application/json"
+            },
+            body:JSON.stringify({
+                approvalStatus:action,
+                managerRemarks:managerRemarks
+            })
+        });
+
+        const responseText = await response.text();
+        let result = {};
+
+        try {
+            result = responseText ? JSON.parse(responseText) : {};
+        } catch {
+            result = {message:responseText};
+        }
+
+        if (!response.ok) {
+            throw new Error(result.message || result.title || `HTTP ${response.status}`);
+        }
+
+        showMessage(result.message || `Task ${action.toLowerCase()} successfully.`,"success");
+        await loadApprovals();
+    } catch(error) {
+        console.error(error);
+        showMessage(error.message,"error");
+        buttons.forEach(b => b.disabled = false);
+    }
+}
+
+// LOGOUT
+function logout() {
+    ["authToken","userRole","userName","userId"].forEach(key => {
+        sessionStorage.removeItem(key);
+        localStorage.removeItem(key);
+    });
+    window.location.href = "/login.html";
+}
+
+// INITIALIZE
+if (!token) {
+    window.location.href = "/login.html";
+} else if (!["Manager1","Manager2"].includes(role)) {
+    alert("You are not authorized to access this page.");
+    window.location.href = "/login.html";
+} else {
+    loadApprovals();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manager 2 | Assign Tasks - WorkTrack</title>
+
+<style>
+:root {
+    --navy:#142b4a;
+    --green:#16a34a;
+    --green-dark:#15803d;
+    --bg:#f1f6fc;
+    --border:#e2e8f0;
+    --muted:#64748b;
+    --red:#dc2626;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:'Segoe UI',Arial,sans-serif;
+}
+
+body {
+    background:var(--bg);
+    color:#1e293b;
+}
+
+.layout {
+    display:flex;
+    min-height:100vh;
+}
+
+.sidebar {
+    width:250px;
+    background:var(--navy);
+    color:white;
+    padding:25px 16px;
+    position:fixed;
+    top:0;
+    bottom:0;
+    left:0;
+}
+
+.brand {
+    font-size:25px;
+    font-weight:700;
+    padding:0 12px 8px;
+}
+
+.subtitle {
+    color:#cbd5e1;
+    font-size:12px;
+    padding:0 12px 30px;
+}
+
+.nav-title {
+    color:#94a3b8;
+    font-size:11px;
+    font-weight:700;
+    padding:10px 12px;
+    text-transform:uppercase;
+}
+
+.nav a {
+    display:block;
+    text-decoration:none;
+    color:#e2e8f0;
+    padding:12px;
+    margin:5px 0;
+    border-radius:8px;
+    font-size:14px;
+}
+
+.nav a:hover,
+.nav a.active {
+    background:var(--green);
+    color:white;
+}
+
+.main {
+    margin-left:250px;
+    width:calc(100% - 250px);
+    padding:28px;
+}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:25px;
+}
+
+.topbar h1 {
+    font-size:25px;
+}
+
+.manager-info {
+    color:var(--muted);
+    font-size:14px;
+    margin-top:5px;
+}
+
+.logout {
+    background:var(--red);
+    color:white;
+    border:0;
+    padding:10px 18px;
+    border-radius:7px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.panel {
+    background:white;
+    border-radius:12px;
+    padding:25px;
+    box-shadow:0 3px 12px #0f172a0b;
+    margin-bottom:22px;
+    max-width:850px;
+}
+
+.panel h2 {
+    font-size:20px;
+    margin-bottom:8px;
+}
+
+.description {
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:22px;
+}
+
+.form-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+}
+
+.form-group {
+    margin-bottom:18px;
+}
+
+.form-group.full {
+    grid-column:1 / -1;
+}
+
+label {
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:7px;
+}
+
+input, select, textarea {
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--border);
+    border-radius:7px;
+    font-size:14px;
+    outline:none;
+    background:white;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color:var(--green);
+}
+
+textarea {
+    resize:vertical;
+    min-height:100px;
+}
+
+.primary-btn {
+    background:var(--green);
+    color:white;
+    border:0;
+    padding:12px 20px;
+    border-radius:7px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.primary-btn:hover {
+    background:var(--green-dark);
+}
+
+.primary-btn:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.secondary-btn {
+    background:#e2e8f0;
+    color:#334155;
+    border:0;
+    padding:12px 18px;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+.actions {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:5px;
+}
+
+.message {
+    display:none;
+    padding:12px;
+    margin-bottom:18px;
+    border-radius:7px;
+    font-size:13px;
+}
+
+.message.success {
+    display:block;
+    background:#dcfce7;
+    color:#166534;
+}
+
+.message.error {
+    display:block;
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.info {
+    background:#eff6ff;
+    color:#1e40af;
+    border-radius:8px;
+    padding:13px;
+    font-size:13px;
+    margin-bottom:20px;
+    line-height:1.6;
+}
+
+@media(max-width:850px) {
+    .sidebar {
+        width:200px;
+    }
+    .main {
+        margin-left:200px;
+        width:calc(100% - 200px);
+        padding:18px;
+    }
+}
+
+@media(max-width:600px) {
+    .layout {
+        display:block;
+    }
+    .sidebar {
+        position:relative;
+        width:100%;
+        height:auto;
+    }
+    .main {
+        margin-left:0;
+        width:100%;
+    }
+    .form-grid {
+        grid-template-columns:1fr;
+    }
+    .form-group.full {
+        grid-column:auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="brand">WorkTrack</div>
+    <div class="subtitle">Manager 2 Workspace</div>
+
+    <div class="nav-title">Main Menu</div>
+
+    <nav class="nav">
+        <a href="/manager2/index.html">Dashboard</a>
+        <a href="/manager2/team.html">My Team</a>
+        <a href="/manager2/assign-task.html" class="active">Assign Tasks</a>
+        <a href="/manager2/approvals.html">Approvals</a>
+        <a href="/manager2/team-reports.html">Team Reports</a>
+        <a href="/manager2/notifications.html">Notifications</a>
+    </nav>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <h1>Assign Tasks</h1>
+            <div class="manager-info">
+                Welcome, <span id="managerName">Manager 2</span>
+            </div>
+        </div>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <section class="panel">
+        <h2>Assign a New Task</h2>
+        <p class="description">
+            Assign work to employees who belong to your team.
+        </p>
+
+        <div id="message" class="message"></div>
+
+        <div class="info">
+            <strong>Note:</strong> Select an employee from your team, enter
+            the task details and choose the assigned and due dates.
+            The employee will receive a notification after successful assignment.
+        </div>
+
+        <form id="assignForm">
+
+            <div class="form-grid">
+
+                <div class="form-group full">
+                    <label for="employeeId">Select Employee *</label>
+                    <select id="employeeId" required>
+                        <option value="">Loading employees...</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label for="taskName">Task Name *</label>
+                    <input
+                        type="text"
+                        id="taskName"
+                        placeholder="Example: Website Development"
+                        required>
+                </div>
+
+                <div class="form-group full">
+                    <label for="taskDescription">Task Description</label>
+                    <textarea
+                        id="taskDescription"
+                        placeholder="Enter task details and requirements..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="assignedDate">Assigned Date *</label>
+                    <input type="date" id="assignedDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="dueDate">Due Date *</label>
+                    <input type="date" id="dueDate" required>
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="primary-btn" id="assignButton">
+                    Assign Task
+                </button>
+
+                <button type="reset" class="secondary-btn" onclick="clearMessage()">
+                    Clear Form
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+</main>
+</div>
+
+<script>
+const API_BASE = "http://localhost:5024/api";
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
+
+const managerName =
+    sessionStorage.getItem("userName") ||
+    localStorage.getItem("userName") ||
+    "Manager 2";
+
+document.getElementById("managerName").textContent = managerName;
+
+if (!token || role !== "Manager2") {
+    alert("Please login using your Manager 2 account.");
+    window.location.href = "/login.html";
+}
+
+function headers() {
+    return {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+    };
+}
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(API_BASE + url, {
+        ...options,
+        headers: {
+            ...headers(),
+            ...(options.headers || {})
+        }
+    });
+
+    const responseText = await response.text();
+
+    let data = null;
+
+    if (responseText) {
+        try {
+            data = JSON.parse(responseText);
+        } catch {
+            data = responseText;
+        }
+    }
+
+    if (!response.ok) {
+        const message =
+            typeof data === "string"
+                ? data
+                : data?.message || data?.title || "Request failed.";
+
+        throw new Error(message + " (HTTP " + response.status + ")");
+    }
+
+    return data;
+}
+
+function showMessage(message, type) {
+    const box = document.getElementById("message");
+    box.textContent = message;
+    box.className = "message " + type;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function clearMessage() {
+    const box = document.getElementById("message");
+    box.textContent = "";
+    box.className = "message";
+}
+
+function getEmployeeId(employee) {
+    return employee.userId ?? employee.employeeId ?? employee.user_id;
+}
+
+function isActive(employee) {
+    return employee.isActive === true ||
+           employee.isActive === 1 ||
+           employee.is_active === true ||
+           employee.is_active === 1;
+}
+
+async function loadEmployees() {
+    const dropdown = document.getElementById("employeeId");
+
+    dropdown.innerHTML = '<option value="">Loading employees...</option>';
+
+    try {
+        const data = await apiRequest("/Manager/employees");
+
+        const employees = Array.isArray(data) ? data : [];
+
+        const activeEmployees = employees.filter(isActive);
+
+        dropdown.innerHTML = '<option value="">Select Employee</option>';
+
+        activeEmployees.forEach(employee => {
+            const id = getEmployeeId(employee);
+            const name = employee.fullName ?? employee.full_name ?? "Employee";
+
+            if (id == null) return;
+
+            const option = document.createElement("option");
+            option.value = id;
+            option.textContent = name;
+            dropdown.appendChild(option);
+        });
+
+        if (activeEmployees.length === 0) {
+            dropdown.innerHTML =
+                '<option value="">No active employees found</option>';
+        }
+
+    } catch (error) {
+        dropdown.innerHTML =
+            '<option value="">Unable to load employees</option>';
+
+        showMessage(
+            "Could not load your employees: " + error.message,
+            "error"
+        );
+    }
+}
+
+function setTodayDate() {
+    const today = new Date();
+    const localDate = new Date(
+        today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split("T")[0];
+
+    document.getElementById("assignedDate").value = localDate;
+    document.getElementById("assignedDate").min = localDate;
+    document.getElementById("dueDate").min = localDate;
+}
+
+document.getElementById("assignedDate").addEventListener("change", function() {
+    document.getElementById("dueDate").min = this.value;
+
+    if (document.getElementById("dueDate").value &&
+        document.getElementById("dueDate").value < this.value) {
+        document.getElementById("dueDate").value = this.value;
+    }
+});
+
+document.getElementById("assignForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    clearMessage();
+
+    const employeeId = Number(document.getElementById("employeeId").value);
+    const taskName = document.getElementById("taskName").value.trim();
+    const taskDescription = document.getElementById("taskDescription").value.trim();
+    const assignedDate = document.getElementById("assignedDate").value;
+    const dueDate = document.getElementById("dueDate").value;
+
+    if (!employeeId || !taskName || !assignedDate || !dueDate) {
+        showMessage("Please fill in all required fields.", "error");
+        return;
+    }
+
+    if (dueDate < assignedDate) {
+        showMessage("Due date cannot be earlier than assigned date.", "error");
+        return;
+    }
+
+    const button = document.getElementById("assignButton");
+    button.disabled = true;
+    button.textContent = "Assigning...";
+
+    try {
+        const body = {
+            employeeId: employeeId,
+            taskName: taskName,
+            taskDescription: taskDescription,
+            assignedDate: assignedDate,
+            dueDate: dueDate
+        };
+
+        await apiRequest("/TaskAssignment/assign", {
+            method: "POST",
+            body: JSON.stringify(body)
+        });
+
+        showMessage(
+            "Task assigned successfully!.",
+            "success"
+        );
+
+        document.getElementById("assignForm").reset();
+        setTodayDate();
+
+    } catch (error) {
+        showMessage(
+            "Task assignment failed: " + error.message,
+            "error"
+        );
+    } finally {
+        button.disabled = false;
+        button.textContent = "Assign Task";
+    }
+});
+
+function logout() {
+    if (!confirm("Are you sure you want to logout?")) return;
+
+    ["authToken", "userRole", "userName", "userId"].forEach(key => {
+        sessionStorage.removeItem(key);
+        localStorage.removeItem(key);
+    });
+
+    window.location.href = "/login.html";
+}
+
+async function initializePage() {
+    if (!token || role !== "Manager2") return;
+
+    setTodayDate();
+    await loadEmployees();
+}
+
+initializePage();
+</script>
+
+</body>
+</html>

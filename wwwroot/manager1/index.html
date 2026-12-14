@@ -2,225 +2,579 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manager 1 Dashboard | WorkTrack</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manager 1 Dashboard | WorkTrack</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-        }
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
 
-        body {
-            min-height: 100vh;
-            background: #ecfdf5;
-            padding: 40px 20px;
-            color: #123c35;
-        }
+body {
+    min-height: 100vh;
+    background: #ecfdf5;
+    padding: 40px 20px;
+    color: #123c35;
+}
 
-        .dashboard {
-            max-width: 1100px;
-            margin: auto;
-        }
+.dashboard {
+    max-width: 1100px;
+    margin: auto;
+}
 
-        .header {
-            background: linear-gradient(120deg, #064e3b, #0f766e, #14b8a6);
-            padding: 45px 40px;
-            border-radius: 24px;
-            color: white;
-            margin-bottom: 38px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 15px 35px rgba(6, 78, 59, 0.22);
-        }
+.header {
+    background: linear-gradient(120deg, #064e3b, #0f766e, #14b8a6);
+    padding: 65px 40px 45px;
+    border-radius: 24px;
+    color: white;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(6,78,59,.22);
+}
 
-        .header::after {
-            content: "";
-            position: absolute;
-            width: 220px;
-            height: 220px;
-            border: 35px solid rgba(255, 255, 255, 0.10);
-            border-radius: 50%;
-            right: -55px;
-            top: -85px;
-        }
+.header::after {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border: 35px solid rgba(255,255,255,.10);
+    border-radius: 50%;
+    right: -55px;
+    top: -85px;
+    pointer-events: none;
+}
 
-        .header h1 {
-            font-size: 34px;
-            margin-bottom: 12px;
-            position: relative;
-            z-index: 1;
-        }
+.header h1 {
+    font-size: 34px;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+}
 
-        .header p {
-            font-size: 16px;
-            color: #ccfbf1;
-            position: relative;
-            z-index: 1;
-        }
+.header p {
+    font-size: 16px;
+    color: #ccfbf1;
+    position: relative;
+    z-index: 1;
+}
 
-        .section-title {
-            font-size: 23px;
-            margin-bottom: 24px;
-            color: #115e59;
-        }
+/* MY ACCOUNT BUTTON */
 
-        nav {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 24px;
-        }
+.my-account-btn {
+    position: absolute;
+    top: 22px;
+    right: 30px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: white;
+    color: #08665a;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 5px 15px rgba(0,0,0,.12);
+    transition: all .3s ease;
+}
 
-        nav a {
-            background: white;
-            color: #115e59;
-            text-decoration: none;
-            padding: 32px 25px;
-            border-radius: 20px;
-            font-size: 17px;
-            font-weight: 650;
-            border: 1px solid #ccfbf1;
-            box-shadow: 0 7px 22px rgba(15, 118, 110, 0.07);
-            transition: all 0.35s ease;
-            position: relative;
-            overflow: hidden;
-            min-height: 110px;
-            display: flex;
-            align-items: center;
-        }
+.my-account-btn:hover {
+    background: #ccfbf1;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(0,0,0,.18);
+}
 
-        nav a::before {
-            content: "";
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 5px;
-            height: 100%;
-            background: #14b8a6;
-            transition: width 0.3s ease;
-        }
+.my-account-icon {
+    font-size: 18px;
+}
 
-        nav a:hover {
-            transform: translateY(-9px);
-            background: #f0fdfa;
-            border-color: #5eead4;
-            box-shadow: 0 15px 30px rgba(15, 118, 110, 0.16);
-        }
+.section-title {
+    font-size: 23px;
+    margin: 28px 0 20px;
+    color: #115e59;
+}
 
-        nav a:hover::before {
-            width: 9px;
-        }
+nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 24px;
+}
 
-        .logout-container {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 40px;
-        }
+nav a {
+    background: white;
+    color: #115e59;
+    text-decoration: none;
+    padding: 32px 25px;
+    border-radius: 20px;
+    font-size: 17px;
+    font-weight: 650;
+    border: 1px solid #ccfbf1;
+    box-shadow: 0 7px 22px rgba(15,118,110,.07);
+    transition: all .35s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
 
-        .logout-btn {
-            background: linear-gradient(135deg, #0f766e, #064e3b);
-            color: white;
-            padding: 14px 34px;
-            border: none;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 7px 18px rgba(6, 78, 59, 0.18);
-            transition: all 0.3s ease;
-        }
+nav a::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 5px;
+    height: 100%;
+    background: #14b8a6;
+}
 
-        .logout-btn:hover {
-            transform: translateY(-3px);
-            background: linear-gradient(135deg, #115e59, #022c22);
-            box-shadow: 0 12px 22px rgba(6, 78, 59, 0.25);
-        }
+nav a:hover {
+    transform: translateY(-7px);
+    background: #f0fdfa;
+    border-color: #5eead4;
+    box-shadow: 0 15px 30px rgba(15,118,110,.16);
+}
 
-        @media (max-width: 600px) {
-            body {
-                padding: 20px 15px;
-            }
+.nav-badge {
+    background: #dc2626;
+    color: white;
+    border-radius: 20px;
+    min-width: 25px;
+    height: 25px;
+    padding: 4px 8px;
+    font-size: 12px;
+    text-align: center;
+    font-weight: bold;
+    display: none;
+    position: relative;
+    z-index: 1;
+}
 
-            .header {
-                padding: 30px 23px;
-            }
+.nav-badge.show {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
 
-            .header h1 {
-                font-size: 26px;
-            }
+.logout-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 40px;
+}
 
-            nav {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+.logout-btn {
+    background: linear-gradient(135deg, #0f766e, #064e3b);
+    color: white;
+    padding: 14px 34px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: #022c22;
+}
+
+/* NOTIFICATION POPUP */
+
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: min(380px, calc(100% - 40px));
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.18);
+    border-left: 5px solid #16a34a;
+    z-index: 9999;
+    display: none;
+    animation: slideIn .3s ease;
+}
+
+.toast.show {
+    display: block;
+}
+
+.toast h3 {
+    font-size: 15px;
+    color: #166534;
+    margin-bottom: 7px;
+}
+
+.toast p {
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.toast a {
+    display: inline-block;
+    margin-top: 12px;
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.toast-close {
+    float: right;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 19px;
+    color: #64748b;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@media(max-width:700px) {
+    body {
+        padding: 20px 15px;
+    }
+
+    .header {
+        padding: 85px 23px 30px;
+    }
+
+    .header h1 {
+        font-size: 26px;
+    }
+
+    .my-account-btn {
+        top: 18px;
+        right: 18px;
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+
+    nav {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
 </head>
 
 <body>
 
-    <div class="dashboard">
+<div class="dashboard">
 
-        <div class="header">
-            <h1>Manager 1 Dashboard</h1>
-            <p>Lead your team, manage approvals and track team performance.</p>
-        </div>
+    <div class="header">
 
-        <h2 class="section-title">Team Management</h2>
+        <!-- MY ACCOUNT BUTTON -->
+        <a href="/manager1/my-account.html" class="my-account-btn">
+            <span class="my-account-icon">👤</span>
+            My Account
+        </a>
 
-        <nav>
-            <a href="/manager1/team.html">👥 &nbsp; Assigned Employees</a>
-            <a href="/manager1/approvals.html">📋 &nbsp; Approve / Reject Timesheets</a>
-            <a href="/manager1/team-reports.html">📊 &nbsp; Team Reports</a>
-            <a href="/manager1/notifications.html">🔔 &nbsp; Notifications</a>
-        </nav>
+        <h1>Manager 1 Dashboard</h1>
 
-        <div class="logout-container">
-            <button type="button" class="logout-btn" onclick="logout()">
-                Logout ↪
-            </button>
-        </div>
+        <p>Lead your team, manage approvals and track team performance.</p>
 
     </div>
 
-    <script>
-        // Check login and manager role
-        const token =
-            sessionStorage.getItem("authToken") ||
-            localStorage.getItem("authToken");
+    <h2 class="section-title">Team Management</h2>
 
-        const role =
-            sessionStorage.getItem("userRole") ||
-            localStorage.getItem("userRole");
+    <nav>
 
-        if (!token) {
-            window.location.replace("/login.html");
+        <a href="/manager1/team.html">
+            <span>👥 &nbsp; Assigned Employees</span>
+        </a>
+
+        <a href="/manager1/assign-task.html">
+            <span>📝 &nbsp; Assign Tasks</span>
+        </a>
+
+        <a href="/manager1/approvals.html">
+            <span>📋 &nbsp; Task Approvals</span>
+        </a>
+
+        <a href="/manager1/team-reports.html">
+            <span>📊 &nbsp; Team Reports</span>
+        </a>
+
+        <a href="/manager1/notifications.html">
+            <span>🔔 &nbsp; Notifications</span>
+
+            <span class="nav-badge" id="notificationBadge"></span>
+        </a>
+
+    </nav>
+
+    <div class="logout-container">
+        <button type="button" class="logout-btn" onclick="logout()">
+            Logout ↪
+        </button>
+    </div>
+
+</div>
+
+<!-- NOTIFICATION POPUP -->
+
+<div class="toast" id="notificationToast">
+
+    <button class="toast-close" onclick="closeToast()">×</button>
+
+    <h3>🔔 New Notification</h3>
+
+    <p id="toastMessage">
+        You have received a new employee task completion notification.
+    </p>
+
+    <a href="/manager1/notifications.html">
+        View Notifications →
+    </a>
+
+</div>
+
+<script>
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
+
+const API = "/api/TaskAssignment";
+
+const badge = document.getElementById("notificationBadge");
+
+let previousNotificationIds = null;
+
+let toastTimer = null;
+
+
+// AUTHENTICATION
+
+if (!token) {
+
+    window.location.replace("/login.html");
+
+}
+else if (role !== "Manager1") {
+
+    alert("You are not authorized to access Manager 1 Dashboard.");
+
+    window.location.replace("/login.html");
+
+}
+
+
+// CHECK READ STATUS
+
+function isRead(notification) {
+
+    return notification.isRead === true ||
+           notification.isRead === 1 ||
+           notification.isRead === "1";
+
+}
+
+
+// IDENTIFY NOTIFICATION
+
+function getNotificationKey(notification) {
+
+    if (notification.notificationId != null) {
+        return String(notification.notificationId);
+    }
+
+    return String(notification.notificationType || "") +
+           String(notification.message || "") +
+           String(notification.createdAt || "");
+
+}
+
+
+// SHOW POPUP
+
+function showToast(message) {
+
+    const toast = document.getElementById("notificationToast");
+
+    document.getElementById("toastMessage").textContent = message;
+
+    toast.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+
+        toast.classList.remove("show");
+
+    }, 8000);
+
+}
+
+
+// CLOSE POPUP
+
+function closeToast() {
+
+    document.getElementById("notificationToast")
+        .classList.remove("show");
+
+    clearTimeout(toastTimer);
+
+}
+
+
+// LOAD MANAGER NOTIFICATIONS
+
+async function loadNotifications() {
+
+    if (!token || role !== "Manager1") return;
+
+    try {
+
+        const response = await fetch(
+            API + "/notifications",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (response.status === 401 || response.status === 403) {
+
+            console.error("Manager authentication failed.");
+
+            return;
+
         }
-        else if (role !== "Manager1") {
-            alert("You are not authorized to access Manager 1 Dashboard.");
-            window.location.replace("/login.html");
+
+        if (!response.ok) {
+
+            throw new Error("Unable to load notifications.");
+
         }
 
-        // Logout
-        function logout() {
-            const keys = [
-                "authToken",
-                "userRole",
-                "userName",
-                "userId"
-            ];
+        const notifications = await response.json();
 
-            keys.forEach(function(key) {
-                sessionStorage.removeItem(key);
-                localStorage.removeItem(key);
+        if (!Array.isArray(notifications)) {
+
+            throw new Error("Invalid notification response.");
+
+        }
+
+        // COUNT ALL UNREAD NOTIFICATIONS
+
+        const unreadNotifications = notifications.filter(
+            n => !isRead(n)
+        );
+
+        const unreadCount = unreadNotifications.length;
+
+        // UPDATE DASHBOARD BADGE
+
+        badge.textContent = unreadCount > 0
+            ? unreadCount
+            : "";
+
+        badge.classList.toggle("show", unreadCount > 0);
+
+        // CHECK FOR NEW NOTIFICATIONS
+
+        const currentIds = new Set(
+            notifications.map(getNotificationKey)
+        );
+
+        // First load establishes existing notifications.
+        // It will not show old notifications as new.
+
+        if (previousNotificationIds !== null) {
+
+            const newNotifications = notifications.filter(n => {
+
+                return !previousNotificationIds.has(
+                    getNotificationKey(n)
+                );
+
             });
 
-            window.location.replace("/login.html");
-            
+            if (newNotifications.length > 0) {
+
+                const latest = newNotifications[0];
+
+                showToast(
+                    latest.message ||
+                    "An employee has submitted a task completion request."
+                );
+
+            }
+
         }
-    </script>
+
+        previousNotificationIds = currentIds;
+
+    }
+    catch (error) {
+
+        console.error("Dashboard notification error:", error);
+
+    }
+
+}
+
+
+// LOGOUT
+
+function logout() {
+
+    [
+        "authToken",
+        "userRole",
+        "userName",
+        "userId"
+    ].forEach(key => {
+
+        sessionStorage.removeItem(key);
+
+        localStorage.removeItem(key);
+
+    });
+
+    window.location.replace("/login.html");
+
+}
+
+
+// INITIAL LOAD AND AUTOMATIC REFRESH
+
+if (token && role === "Manager1") {
+
+    loadNotifications();
+
+    // Check for notifications every 10 seconds.
+
+    setInterval(loadNotifications, 10000);
+
+}
+
+</script>
 
 </body>
 </html>

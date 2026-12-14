@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkTrack | Employee Attendance</title>
+
+<style>
+:root {
+    --navy:#142b4a;
+    --blue:#2563eb;
+    --sky:#38bdf8;
+    --bg:#f1f5fb;
+    --white:#fff;
+    --text:#25344a;
+    --muted:#718096;
+    --border:#e2eaf3;
+    --green:#15803d;
+    --red:#dc2626;
+    --orange:#c2410c;
+}
+
+* {
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+}
+
+.header {
+    background:var(--navy);
+    color:white;
+    padding:20px 35px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.brand {
+    font-size:25px;
+    font-weight:bold;
+}
+
+.brand span {
+    color:var(--sky);
+}
+
+.header-subtitle {
+    color:#c5d5e8;
+    font-size:13px;
+    margin-top:5px;
+}
+
+.back-button {
+    background:white;
+    color:var(--navy);
+    border:none;
+    padding:11px 17px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    text-decoration:none;
+    font-size:14px;
+}
+
+.container {
+    max-width:1250px;
+    margin:30px auto;
+    padding:0 22px;
+}
+
+.page-heading {
+    margin-bottom:24px;
+}
+
+.page-heading h1 {
+    color:var(--navy);
+    margin:0 0 8px;
+    font-size:27px;
+}
+
+.page-heading p {
+    color:var(--muted);
+    font-size:14px;
+    margin:0;
+}
+
+.card {
+    background:white;
+    padding:25px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    margin-bottom:22px;
+    box-shadow:0 3px 12px rgba(20,43,74,.04);
+}
+
+.card-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+}
+
+.card h2 {
+    color:var(--navy);
+    font-size:19px;
+    margin:0;
+}
+
+.card-description {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+    margin:9px 0 18px;
+}
+
+.today-card {
+    border-top:4px solid var(--blue);
+}
+
+.today-date {
+    display:inline-block;
+    background:#eff6ff;
+    color:#1d4ed8;
+    padding:8px 13px;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.attendance-summary {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+    margin-top:22px;
+}
+
+.summary-item {
+    background:#f7faff;
+    border:1px solid var(--border);
+    border-radius:11px;
+    padding:18px;
+}
+
+.summary-item p {
+    color:var(--muted);
+    font-size:12px;
+    margin:0 0 10px;
+}
+
+.summary-item strong {
+    color:var(--navy);
+    font-size:19px;
+    overflow-wrap:anywhere;
+}
+
+.buttons {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:22px;
+}
+
+button {
+    border:none;
+    padding:11px 17px;
+    border-radius:8px;
+    color:white;
+    cursor:pointer;
+    font-size:13px;
+    font-weight:bold;
+    transition:.2s;
+}
+
+button:hover:not(:disabled) {
+    opacity:.9;
+    transform:translateY(-1px);
+}
+
+button:disabled {
+    opacity:.45;
+    cursor:not-allowed;
+}
+
+.checkin { background:var(--green); }
+.checkout { background:var(--blue); }
+.primary { background:var(--blue); }
+
+.danger {
+    background:var(--red);
+    padding:8px 12px;
+}
+
+.message {
+    padding:12px 15px;
+    border-radius:8px;
+    margin:15px 0;
+    display:none;
+    font-size:13px;
+    line-height:1.5;
+}
+
+.success {
+    background:#dcfce7;
+    color:#166534;
+}
+
+.error {
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.info {
+    background:#dbeafe;
+    color:#1e40af;
+}
+
+.warning {
+    background:#fff7ed;
+    color:#9a3412;
+}
+
+.form-group {
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:15px;
+}
+
+.form-group label {
+    font-size:13px;
+    color:#42536a;
+    font-weight:bold;
+}
+
+input, textarea {
+    width:100%;
+    padding:12px;
+    border:1px solid #d6e0ec;
+    border-radius:8px;
+    font-size:14px;
+    outline:none;
+    background:white;
+    color:var(--text);
+}
+
+textarea {
+    min-height:100px;
+    resize:vertical;
+}
+
+input:focus, textarea:focus {
+    border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(37,99,235,.1);
+}
+
+.small-text {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+}
+
+.hidden {
+    display:none !important;
+}
+
+.request-details {
+    background:#f7faff;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:16px;
+    margin-top:15px;
+    line-height:1.8;
+    font-size:13px;
+}
+
+.request-details strong {
+    color:var(--navy);
+}
+
+.request-form {
+    background:#f8fbff;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px;
+    margin-top:18px;
+}
+
+.holiday-form {
+    display:grid;
+    grid-template-columns:1fr 1fr auto;
+    gap:14px;
+    align-items:end;
+    margin:20px 0 25px;
+}
+
+.table-wrap {
+    overflow-x:auto;
+    border:1px solid var(--border);
+    border-radius:9px;
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:580px;
+}
+
+th {
+    background:#f2f6fc;
+    color:#52647c;
+    text-align:left;
+    padding:14px;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+td {
+    padding:14px;
+    border-top:1px solid #edf1f6;
+    font-size:13px;
+}
+
+tbody tr:hover {
+    background:#f8fbff;
+}
+
+.status {
+    display:inline-block;
+    padding:6px 11px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:bold;
+}
+
+.present {
+    background:#dcfce7;
+    color:#15803d;
+}
+
+.absent {
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+.half-day {
+    background:#dbeafe;
+    color:#1d4ed8;
+}
+
+.pending {
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.approved {
+    background:#dcfce7;
+    color:#166534;
+}
+
+.rejected {
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.not-marked {
+    background:#f1f5f9;
+    color:#64748b;
+}
+
+.empty {
+    text-align:center;
+    padding:25px;
+    color:var(--muted);
+}
+
+.section-divider {
+    border:none;
+    border-top:1px solid var(--border);
+    margin:25px 0;
+}
+
+.footer {
+    text-align:center;
+    padding:15px;
+    color:var(--muted);
+    font-size:12px;
+}
+
+/* CHECK-OUT WORK LOG POPUP */
+
+.modal-overlay {
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(15,23,42,.65);
+    z-index:1000;
+    align-items:center;
+    justify-content:center;
+    padding:15px;
+}
+
+.modal-overlay.show {
+    display:flex;
+}
+
+.modal {
+    background:white;
+    width:100%;
+    max-width:1150px;
+    max-height:90vh;
+    overflow-y:auto;
+    border-radius:14px;
+    padding:25px;
+    box-shadow:0 15px 45px rgba(0,0,0,.25);
+}
+
+.modal-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:10px;
+}
+
+.modal-header h2 {
+    color:var(--navy);
+    margin:0;
+    font-size:21px;
+}
+
+.close-modal {
+    background:#64748b;
+    padding:8px 12px;
+}
+
+.worklog-table {
+    min-width:950px;
+}
+
+.worklog-table input {
+    min-width:110px;
+    padding:9px;
+    font-size:12px;
+}
+
+.worklog-table .task-input {
+    min-width:150px;
+}
+
+.worklog-table .description-input {
+    min-width:180px;
+}
+
+.worklog-table .date-input {
+    min-width:135px;
+}
+
+.worklog-table .hours-input {
+    min-width:90px;
+}
+
+.delete-row {
+    background:var(--red);
+    padding:8px 10px;
+}
+
+.add-row-button {
+    background:var(--green);
+    margin-top:15px;
+}
+
+.save-checkout-button {
+    background:var(--blue);
+    padding:13px 22px;
+}
+
+.modal-footer {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    margin-top:20px;
+}
+
+@media(max-width:700px) {
+    .header { padding:18px; }
+
+    .container {
+        padding:0 12px;
+        margin:20px auto;
+    }
+
+    .card { padding:17px; }
+
+    .attendance-summary { grid-template-columns:1fr; }
+
+    .holiday-form { grid-template-columns:1fr; }
+
+    .page-heading h1 { font-size:23px; }
+
+    .back-button {
+        width:100%;
+        text-align:center;
+    }
+
+    .modal {
+        padding:16px;
+    }
+
+    .modal-header h2 {
+        font-size:18px;
+    }
+
+    .modal-footer button {
+        width:100%;
+    }
+}
+
+@media print {
+    .header, .buttons, form, .back-button {
+        display:none !important;
+    }
+
+    body { background:white; }
+
+    .container {
+        margin:0;
+        max-width:100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+    <div>
+        <div class="brand">Work<span>Track</span></div>
+        <div class="header-subtitle">Employee Attendance Portal</div>
+    </div>
+
+    <a href="/employee/index.html" class="back-button">
+        &#8592; Back to Dashboard
+    </a>
+</header>
+
+<main class="container">
+
+    <div class="page-heading">
+        <h1>Attendance Management</h1>
+        <p>Record your daily attendance, submit missed check-out requests and view company holidays.</p>
+    </div>
+
+    <!-- TODAY'S ATTENDANCE -->
+
+    <section class="card today-card">
+
+        <div class="card-header">
+            <h2>Today's Attendance</h2>
+            <span class="today-date" id="todayDate"></span>
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="attendance-summary">
+
+            <div class="summary-item">
+                <p>Check-in Time</p>
+                <strong id="checkIn">Not checked in</strong>
+            </div>
+
+            <div class="summary-item">
+                <p>Check-out Time</p>
+                <strong id="checkOut">Not checked out</strong>
+            </div>
+
+            <div class="summary-item">
+                <p>Attendance Status</p>
+                <strong id="todayStatus">Not Marked</strong>
+            </div>
+
+        </div>
+
+        <div class="buttons">
+            <button class="checkin" id="checkInButton" onclick="checkIn()">
+                Check In
+            </button>
+
+            <button class="checkout" id="checkOutButton" onclick="checkOut()">
+                Check Out
+            </button>
+        </div>
+
+        <p class="small-text">
+            Click Check In when you start work and Check Out when you finish work.
+            Your attendance status is calculated automatically after check-out.
+        </p>
+
+    </section>
+
+    <!-- MISSED CHECK-OUT REQUEST -->
+
+    <section class="card" id="missedCheckoutCard">
+
+        <div class="card-header">
+            <h2>Missed Check-Out Request</h2>
+            <span id="requestStatusBadge" class="status not-marked">No Request</span>
+        </div>
+
+        <p class="card-description">
+            If you forgot to check out on a previous working day, submit a request
+            to your assigned manager. You must receive the manager's decision
+            before checking in again.
+        </p>
+
+        <div id="missedCheckoutMessage" class="message"></div>
+
+        <div id="missedCheckoutInfo" class="request-details hidden"></div>
+
+        <form id="missedCheckoutForm" class="request-form hidden">
+
+            <h3 style="color:#142b4a;font-size:15px;margin:0 0 8px;">
+                Submit Missed Check-Out Request
+            </h3>
+
+            <p class="small-text" id="missedDateText"></p>
+
+            <div class="form-group">
+                <label for="missedReason">Reason for missing check-out *</label>
+                <textarea
+                    id="missedReason"
+                    maxlength="500"
+                    placeholder="Explain why you could not check out..."
+                    required></textarea>
+            </div>
+
+            <p class="small-text">
+                Your request will be sent to your assigned manager.
+                You cannot check in again until the request is reviewed.
+            </p>
+
+            <div class="buttons">
+                <button type="submit" class="primary" id="submitMissedRequest">
+                    Submit Request
+                </button>
+            </div>
+
+        </form>
+
+        <div id="noMissedCheckout" class="small-text">
+            No missed check-out action is currently required.
+        </div>
+
+    </section>
+
+    <!-- COMPANY HOLIDAYS -->
+
+    <section class="card">
+
+        <div class="card-header">
+            <h2>Company Holidays</h2>
+        </div>
+
+        <p class="card-description">
+            Add and view shared company holidays.
+        </p>
+
+        <div id="holidayMessage" class="message"></div>
+
+        <form id="holidayForm">
+
+            <div class="holiday-form">
+
+                <div class="form-group">
+                    <label for="holidayDate">Holiday Date</label>
+                    <input type="date" id="holidayDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="holidayName">Holiday Name</label>
+                    <input
+                        type="text"
+                        id="holidayName"
+                        maxlength="150"
+                        placeholder="Example: Diwali"
+                        required>
+                </div>
+
+                <button type="submit" class="primary">
+                    Add Holiday
+                </button>
+
+            </div>
+
+        </form>
+
+        <hr class="section-divider">
+
+        <h3 style="color:#142b4a;font-size:15px;margin-bottom:15px;">
+            Company Holiday List
+        </h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Holiday Date</th>
+                        <th>Holiday Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="holidayTableBody">
+                    <tr>
+                        <td colspan="3" class="empty">Loading holidays...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- ATTENDANCE HISTORY -->
+
+    <section class="card">
+
+        <div class="card-header">
+            <h2>Attendance History</h2>
+        </div>
+
+        <p class="card-description">
+            Review your previously recorded attendance details.
+            Manager-approved corrections are also displayed here.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Attendance Date</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Total Hours</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyBody">
+                    <tr>
+                        <td colspan="5" class="empty">Loading attendance...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- CHECK-OUT WORK LOG POPUP -->
+
+<div class="modal-overlay" id="workLogModal">
+
+    <div class="modal">
+
+        <div class="modal-header">
+            <h2>Today's Work Log</h2>
+
+            <button
+                type="button"
+                class="close-modal"
+                onclick="closeWorkLogModal()">
+                Close
+            </button>
+        </div>
+
+        <p class="card-description">
+            Enter the tasks you completed today. You can add up to 10 rows.
+            All fields are required.
+        </p>
+
+        <div id="workLogMessage" class="message"></div>
+
+        <div class="table-wrap">
+
+            <table class="worklog-table">
+
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Work Date</th>
+                        <th>Assigned Task</th>
+                        <th>Hours Worked</th>
+                        <th>Work Description</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="workLogTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <button
+            type="button"
+            class="add-row-button"
+            id="addWorkLogRowButton"
+            onclick="addWorkLogRow()">
+            + Add Row
+        </button>
+
+        <div class="modal-footer">
+
+            <span class="small-text" id="workLogCount">
+                1 of 10 rows
+            </span>
+
+            <button
+                type="button"
+                class="save-checkout-button"
+                id="saveCheckoutButton"
+                onclick="saveWorkLogsAndCheckOut()">
+                Save &amp; Check Out
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer class="footer">
+    WorkTrack Employee Portal
+</footer>
+
+<script>
+const token =
+    localStorage.getItem("authToken") ||
+    sessionStorage.getItem("authToken");
+
+const attendanceApi = "/api/EmployeeAttendance";
+
+let latestAttendanceData = null;
+let companyHolidays = new Map();
+
+if (!token) {
+    location.href = "/login.html";
+}
+
+function getLocalDate(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+document.getElementById("todayDate").textContent =
+    new Date().toLocaleDateString("en-IN", {
+        weekday:"long",
+        day:"2-digit",
+        month:"long",
+        year:"numeric"
+    });
+
+async function api(url, method = "GET", body = null) {
+
+    const options = {
+        method,
+        headers:{
+            "Authorization":"Bearer " + token,
+            "Accept":"application/json"
+        }
+    };
+
+    if (body !== null) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem("authToken");
+        sessionStorage.removeItem("authToken");
+        location.href = "/login.html";
+        throw new Error("Please log in again.");
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data.message ||
+            data.title ||
+            "Request failed."
+        );
+    }
+
+    return data;
+}
+
+function showMessage(elementId, message, type = "success") {
+    const box = document.getElementById(elementId);
+    box.textContent = message;
+    box.className = "message " + type;
+    box.style.display = "block";
+}
+
+function hideMessage(elementId) {
+    const box = document.getElementById(elementId);
+    box.style.display = "none";
+}
+
+function formatTime(value) {
+    if (!value) return "-";
+    return String(value).substring(0, 8);
+}
+
+function formatHours(value) {
+    if (value === null || value === undefined || value === "") {
+        return "-";
+    }
+
+    return Number(value).toFixed(2) + " hrs";
+}
+
+function statusClass(status) {
+    const value = String(status || "").toLowerCase();
+
+    if (value === "present") return "present";
+    if (value === "absent") return "absent";
+    if (value === "half day") return "half-day";
+
+    return "not-marked";
+}
+
+function createStatusBadge(status) {
+    const badge = document.createElement("span");
+    badge.className = "status " + statusClass(status);
+    badge.textContent = status || "Not Marked";
+    return badge;
+}
+
+function requestStatusClass(status) {
+    const value = String(status || "").toLowerCase();
+
+    if (value === "pending") return "pending";
+    if (value === "approved") return "approved";
+    if (value === "rejected") return "rejected";
+
+    return "not-marked";
+}
+
+
+// LOAD EMPLOYEE ATTENDANCE
+
+async function loadAttendance() {
+
+    try {
+        const data = await api(
+            attendanceApi + "/my-attendance"
+        );
+
+        latestAttendanceData = data;
+
+        const today = data.today;
+
+        document.getElementById("checkIn").textContent =
+            today ? formatTime(today.checkIn) : "Not checked in";
+
+        document.getElementById("checkOut").textContent =
+            today ? formatTime(today.checkOut) : "Not checked out";
+
+        document.getElementById("todayStatus").textContent =
+            today ? (today.status || "Not Marked") : "Not Marked";
+
+        document.getElementById("checkInButton").disabled =
+            !!(today && today.checkIn);
+
+        document.getElementById("checkOutButton").disabled =
+            !(today && today.checkIn && !today.checkOut);
+
+        displayAttendanceHistory(data.history || []);
+
+        displayMissedCheckout(data);
+
+    } catch (error) {
+        showMessage("message", error.message, "error");
+    }
+}
+
+
+// ATTENDANCE HISTORY
+
+function displayAttendanceHistory(history) {
+
+    const tbody = document.getElementById("historyBody");
+    tbody.innerHTML = "";
+
+    if (!history.length) {
+        tbody.innerHTML =
+            '<tr><td colspan="5" class="empty">No attendance records found.</td></tr>';
+        return;
+    }
+
+    history.forEach(item => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            item.attendanceDate || "-",
+            formatTime(item.checkIn),
+            formatTime(item.checkOut),
+            formatHours(item.totalHours)
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const statusCell = document.createElement("td");
+        statusCell.appendChild(createStatusBadge(item.status));
+        row.appendChild(statusCell);
+
+        tbody.appendChild(row);
+    });
+}
+
+
+// MISSED CHECK-OUT REQUEST DISPLAY
+
+function displayMissedCheckout(data) {
+
+    const info = document.getElementById("missedCheckoutInfo");
+    const form = document.getElementById("missedCheckoutForm");
+    const noAction = document.getElementById("noMissedCheckout");
+    const badge = document.getElementById("requestStatusBadge");
+
+    info.classList.add("hidden");
+    form.classList.add("hidden");
+    noAction.classList.remove("hidden");
+
+    const request = data.missedCheckoutRequest || null;
+    const history = data.history || [];
+
+    const openAttendance = history.find(item =>
+        item.checkIn && !item.checkOut
+    );
+
+    if (!openAttendance) {
+        if (request) {
+            showRequestInformation(request, info, badge);
+            noAction.classList.add("hidden");
+        } else {
+            badge.textContent = "No Request";
+            badge.className = "status not-marked";
+        }
+
+        return;
+    }
+
+    const requestStatus = String(
+        request?.requestStatus || ""
+    ).toLowerCase();
+
+    const matchingRequest =
+        request &&
+        Number(request.attendanceId) === Number(openAttendance.attendanceId);
+
+    if (matchingRequest &&
+        ["pending", "rejected", "approved"].includes(requestStatus)) {
+
+        showRequestInformation(request, info, badge);
+        noAction.classList.add("hidden");
+        return;
+    }
+
+    badge.textContent = "Action Required";
+    badge.className = "status pending";
+
+    noAction.classList.add("hidden");
+    form.classList.remove("hidden");
+
+    document.getElementById("missedDateText").textContent =
+        "Attendance date: " + openAttendance.attendanceDate +
+        " | Check-in: " + formatTime(openAttendance.checkIn);
+
+    form.dataset.attendanceId = openAttendance.attendanceId || "";
+}
+
+function showRequestInformation(request, info, badge) {
+
+    const status = request.requestStatus || "Unknown";
+
+    badge.textContent = status;
+    badge.className = "status " + requestStatusClass(status);
+
+    info.classList.remove("hidden");
+
+    const details = [
+        ["Attendance Date", request.attendanceDate || "-"],
+        ["Your Reason", request.reason || "-"],
+        ["Request Status", status],
+        ["Manager Remarks", request.managerRemarks || "No manager remarks provided."]
+    ];
+
+    if (String(status).toLowerCase() === "approved") {
+        details.push([
+            "Approved Check-out Time",
+            request.actualCheckOut ? formatTime(request.actualCheckOut) : "-"
+        ]);
+    }
+
+    info.replaceChildren();
+
+    details.forEach(([label, value]) => {
+        const line = document.createElement("div");
+        const strong = document.createElement("strong");
+
+        strong.textContent = label + ": ";
+
+        line.appendChild(strong);
+        line.appendChild(document.createTextNode(value));
+
+        info.appendChild(line);
+    });
+
+    if (String(status).toLowerCase() === "pending") {
+        const note = document.createElement("p");
+        note.className = "small-text";
+        note.textContent =
+            "Your request is waiting for your assigned manager's review.";
+        info.appendChild(note);
+    }
+
+    if (String(status).toLowerCase() === "rejected") {
+        const note = document.createElement("p");
+        note.className = "small-text";
+        note.textContent =
+            "Your manager has reviewed this request. You can check in again if the attendance has been finalized.";
+        info.appendChild(note);
+    }
+}
+
+
+// SUBMIT MISSED CHECK-OUT REQUEST
+
+document.getElementById("missedCheckoutForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    hideMessage("missedCheckoutMessage");
+
+    const reason =
+        document.getElementById("missedReason").value.trim();
+
+    if (!reason) {
+        showMessage(
+            "missedCheckoutMessage",
+            "Please enter a reason.",
+            "error"
+        );
+        return;
+    }
+
+    if (reason.length > 500) {
+        showMessage(
+            "missedCheckoutMessage",
+            "Reason cannot exceed 500 characters.",
+            "error"
+        );
+        return;
+    }
+
+    const submitButton =
+        document.getElementById("submitMissedRequest");
+
+    submitButton.disabled = true;
+
+    try {
+
+        const result = await api(
+            attendanceApi + "/missed-checkout-request",
+            "POST",
+            { reason: reason }
+        );
+
+        showMessage(
+            "missedCheckoutMessage",
+            result.message || "Missed check-out request submitted successfully.",
+            "success"
+        );
+
+        document.getElementById("missedReason").value = "";
+
+        await loadAttendance();
+
+    } catch (error) {
+
+        showMessage(
+            "missedCheckoutMessage",
+            error.message,
+            "error"
+        );
+
+    } finally {
+        submitButton.disabled = false;
+    }
+});
+
+
+// CHECK IN
+
+async function checkIn() {
+
+    const button = document.getElementById("checkInButton");
+    button.disabled = true;
+
+    try {
+
+        const result = await api(
+            attendanceApi + "/check-in",
+            "POST"
+        );
+
+        showMessage(
+            "message",
+            result.message || "Check-in successful.",
+            "success"
+        );
+
+        await loadAttendance();
+
+    } catch (error) {
+
+        showMessage("message", error.message, "error");
+
+    } finally {
+        await loadAttendance();
+    }
+}
+
+
+// OPEN CHECK-OUT WORK LOG POPUP
+
+function checkOut() {
+
+    hideMessage("message");
+    hideMessage("workLogMessage");
+
+    const today = latestAttendanceData?.today;
+
+    if (!today || !today.checkIn || today.checkOut) {
+        showMessage(
+            "message",
+            "No active Check In found for today.",
+            "error"
+        );
+        return;
+    }
+
+    const tbody = document.getElementById("workLogTableBody");
+
+    tbody.innerHTML = "";
+
+    addWorkLogRow();
+
+    document.getElementById("workLogModal").classList.add("show");
+}
+
+
+// ADD WORK LOG ROW
+
+function addWorkLogRow() {
+
+    const tbody = document.getElementById("workLogTableBody");
+
+    if (tbody.children.length >= 10) {
+        showMessage(
+            "workLogMessage",
+            "You can add a maximum of 10 tasks.",
+            "warning"
+        );
+        return;
+    }
+
+    const row = document.createElement("tr");
+
+    const serialCell = document.createElement("td");
+    serialCell.className = "serial-number";
+    row.appendChild(serialCell);
+
+    const dateCell = document.createElement("td");
+    const dateInput = document.createElement("input");
+
+    dateInput.type = "date";
+    dateInput.className = "date-input";
+    dateInput.value = getLocalDate();
+    dateInput.readOnly = true;
+
+    dateCell.appendChild(dateInput);
+    row.appendChild(dateCell);
+
+    const taskCell = document.createElement("td");
+    const taskInput = document.createElement("input");
+
+    taskInput.type = "text";
+    taskInput.className = "task-input";
+    taskInput.placeholder = "Enter task name";
+    taskInput.maxLength = 150;
+    taskInput.required = true;
+
+    taskCell.appendChild(taskInput);
+    row.appendChild(taskCell);
+
+    const hoursCell = document.createElement("td");
+    const hoursInput = document.createElement("input");
+
+    hoursInput.type = "number";
+    hoursInput.className = "hours-input";
+    hoursInput.placeholder = "Hours";
+    hoursInput.min = "0.01";
+    hoursInput.max = "24";
+    hoursInput.step = "0.01";
+    hoursInput.required = true;
+
+    hoursCell.appendChild(hoursInput);
+    row.appendChild(hoursCell);
+
+    const descriptionCell = document.createElement("td");
+    const descriptionInput = document.createElement("input");
+
+    descriptionInput.type = "text";
+    descriptionInput.className = "description-input";
+    descriptionInput.placeholder = "Describe your work";
+    descriptionInput.maxLength = 255;
+    descriptionInput.required = true;
+
+    descriptionCell.appendChild(descriptionInput);
+    row.appendChild(descriptionCell);
+
+    const statusCell = document.createElement("td");
+    const statusBadge = document.createElement("span");
+
+    statusBadge.className = "status pending";
+    statusBadge.textContent = "Ready";
+
+    statusCell.appendChild(statusBadge);
+    row.appendChild(statusCell);
+
+    const actionCell = document.createElement("td");
+    const deleteButton = document.createElement("button");
+
+    deleteButton.type = "button";
+    deleteButton.className = "delete-row";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.onclick = function() {
+
+        if (tbody.children.length <= 1) {
+            showMessage(
+                "workLogMessage",
+                "At least one task entry is required.",
+                "warning"
+            );
+            return;
+        }
+
+        row.remove();
+        updateWorkLogNumbers();
+    };
+
+    actionCell.appendChild(deleteButton);
+    row.appendChild(actionCell);
+
+    tbody.appendChild(row);
+
+    updateWorkLogNumbers();
+
+    hideMessage("workLogMessage");
+}
+
+
+// UPDATE ROW NUMBERS
+
+function updateWorkLogNumbers() {
+
+    const rows = document.querySelectorAll(
+        "#workLogTableBody tr"
+    );
+
+    rows.forEach((row, index) => {
+        row.querySelector(".serial-number").textContent = index + 1;
+    });
+
+    document.getElementById("workLogCount").textContent =
+        rows.length + " of 10 rows";
+
+    document.getElementById("addWorkLogRowButton").disabled =
+        rows.length >= 10;
+}
+
+
+// CLOSE POPUP
+
+function closeWorkLogModal() {
+
+    if (!confirm(
+        "Are you sure you want to close this popup? Your unsaved entries will be lost."
+    )) {
+        return;
+    }
+
+    document.getElementById("workLogModal").classList.remove("show");
+}
+
+
+// SAVE WORK LOGS AND CHECK OUT
+
+async function saveWorkLogsAndCheckOut() {
+
+    hideMessage("workLogMessage");
+
+    const rows = document.querySelectorAll(
+        "#workLogTableBody tr"
+    );
+
+    if (rows.length === 0 || rows.length > 10) {
+        showMessage(
+            "workLogMessage",
+            "Enter between 1 and 10 task entries.",
+            "error"
+        );
+        return;
+    }
+
+    const workLogs = [];
+
+    for (let i = 0; i < rows.length; i++) {
+
+        const row = rows[i];
+
+        const taskName =
+            row.querySelector(".task-input").value.trim();
+
+        const workDate =
+            row.querySelector(".date-input").value;
+
+        const hoursWorked =
+            Number(row.querySelector(".hours-input").value);
+
+        const workDescription =
+            row.querySelector(".description-input").value.trim();
+
+        if (!taskName || !workDate ||
+            !hoursWorked || !workDescription) {
+
+            showMessage(
+                "workLogMessage",
+                "Please complete every field in row " + (i + 1) + ".",
+                "error"
+            );
+
+            return;
+        }
+
+        if (taskName.length > 150) {
+            showMessage(
+                "workLogMessage",
+                "Task name in row " + (i + 1) + " cannot exceed 150 characters.",
+                "error"
+            );
+            return;
+        }
+
+        if (workDescription.length > 255) {
+            showMessage(
+                "workLogMessage",
+                "Work description in row " + (i + 1) + " cannot exceed 255 characters.",
+                "error"
+            );
+            return;
+        }
+
+        if (hoursWorked <= 0 || hoursWorked > 24) {
+            showMessage(
+                "workLogMessage",
+                "Enter valid hours between 0.01 and 24 in row " + (i + 1) + ".",
+                "error"
+            );
+            return;
+        }
+
+        workLogs.push({
+            taskName: taskName,
+            workDate: workDate,
+            hoursWorked: hoursWorked,
+            workDescription: workDescription
+        });
+    }
+
+    const button =
+        document.getElementById("saveCheckoutButton");
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        const result = await api(
+            attendanceApi + "/check-out",
+            "POST",
+            {
+                workLogs: workLogs
+            }
+        );
+
+        document.getElementById("workLogModal")
+            .classList.remove("show");
+
+        showMessage(
+            "message",
+            (result.message || "Check Out successful.") +
+            " " + (result.savedWorkLogs || workLogs.length) +
+            " work-log entries saved.",
+            "success"
+        );
+
+        await loadAttendance();
+
+    } catch (error) {
+
+        showMessage(
+            "workLogMessage",
+            error.message + " Your attendance has not been checked out.",
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save & Check Out";
+    }
+}
+
+
+// LOAD COMPANY HOLIDAYS
+
+async function loadHolidays() {
+
+    try {
+
+        const result = await api(
+            attendanceApi + "/holidays"
+        );
+
+        companyHolidays.clear();
+
+        const holidays = result.holidays || [];
+
+        holidays.forEach(holiday => {
+            companyHolidays.set(holiday.date, holiday.name);
+        });
+
+        displayHolidays(holidays);
+
+    } catch (error) {
+
+        showMessage(
+            "holidayMessage",
+            error.message,
+            "error"
+        );
+    }
+}
+
+
+// DISPLAY HOLIDAYS
+
+function displayHolidays(holidays) {
+
+    const tbody = document.getElementById("holidayTableBody");
+    tbody.innerHTML = "";
+
+    if (!holidays.length) {
+        tbody.innerHTML =
+            '<tr><td colspan="3" class="empty">No company holidays added yet.</td></tr>';
+        return;
+    }
+
+    holidays.forEach(holiday => {
+
+        const row = document.createElement("tr");
+
+        const dateCell = document.createElement("td");
+        dateCell.textContent = holiday.date;
+
+        const nameCell = document.createElement("td");
+        nameCell.textContent = holiday.name;
+
+        const actionCell = document.createElement("td");
+
+        if (holiday.addedByMe) {
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.textContent = "Delete";
+            deleteButton.className = "danger";
+
+            deleteButton.onclick = function() {
+                deleteHoliday(holiday.date);
+            };
+
+            actionCell.appendChild(deleteButton);
+
+        } else {
+
+            actionCell.textContent = "Added by another employee";
+
+        }
+
+        row.appendChild(dateCell);
+        row.appendChild(nameCell);
+        row.appendChild(actionCell);
+
+        tbody.appendChild(row);
+    });
+}
+
+
+// ADD HOLIDAY
+
+document.getElementById("holidayForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    hideMessage("holidayMessage");
+
+    const date =
+        document.getElementById("holidayDate").value;
+
+    const name =
+        document.getElementById("holidayName").value.trim();
+
+    if (!date || !name) {
+        showMessage(
+            "holidayMessage",
+            "Enter both holiday date and holiday name.",
+            "error"
+        );
+        return;
+    }
+
+    try {
+
+        const result = await api(
+            attendanceApi + "/holidays",
+            "POST",
+            {
+                holidayDate: date,
+                holidayName: name
+            }
+        );
+
+        showMessage(
+            "holidayMessage",
+            result.message || "Holiday added successfully.",
+            "success"
+        );
+
+        document.getElementById("holidayDate").value = "";
+        document.getElementById("holidayName").value = "";
+
+        await loadHolidays();
+
+    } catch (error) {
+
+        showMessage(
+            "holidayMessage",
+            error.message,
+            "error"
+        );
+    }
+});
+
+
+// DELETE HOLIDAY
+
+async function deleteHoliday(date) {
+
+    if (!confirm("Are you sure you want to delete this company holiday?")) {
+        return;
+    }
+
+    try {
+
+        const result = await api(
+            attendanceApi + "/holidays/" + encodeURIComponent(date),
+            "DELETE"
+        );
+
+        showMessage(
+            "holidayMessage",
+            result.message || "Holiday deleted successfully.",
+            "success"
+        );
+
+        await loadHolidays();
+
+    } catch (error) {
+
+        showMessage(
+            "holidayMessage",
+            error.message,
+            "error"
+        );
+    }
+}
+
+
+// INITIALIZE PAGE
+
+async function initializePage() {
+    await loadHolidays();
+    await loadAttendance();
+}
+
+if (token) {
+    initializePage();
+}
+</script>
+
+</body>
+</html>

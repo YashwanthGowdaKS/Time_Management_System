@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
 using System.Net.Mail;
 using System.Security.Claims;
+using System.Globalization;
 
 namespace TimeManagementSystem.Controllers
 {
@@ -24,6 +25,10 @@ namespace TimeManagementSystem.Controllers
             ?? throw new InvalidOperationException(
                 "Database connection string is missing.");
 
+        // ---------------------------------------------------------
+        // CURRENT MANAGER DETAILS
+        // ---------------------------------------------------------
+
         private int GetManagerId()
         {
             string? id = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -35,7 +40,116 @@ namespace TimeManagementSystem.Controllers
             return managerId;
         }
 
+        private string GetManagerName()
+        {
+            return User.FindFirstValue(ClaimTypes.Name)
+                   ?? "Unknown Manager";
+        }
+
+        private string GetManagerRole()
+        {
+            return User.FindFirstValue(ClaimTypes.Role)
+                   ?? "Manager";
+        }
+
+        // ---------------------------------------------------------
+        // ACTIVITY LOGGING
+        // ---------------------------------------------------------
+
+        private async Task LogActivityAsync(
+            MySqlConnection connection,
+            MySqlTransaction? transaction,
+            int? userId,
+            string userName,
+            string userRole,
+            string activityType,
+            string description)
+        {
+            const string sql = @"
+                INSERT INTO activity_logs
+                (
+                    user_id,
+                    user_name,
+                    user_role,
+                    activity_type,
+                    description,
+                    created_at
+                )
+                VALUES
+                (
+                    @UserId,
+                    @UserName,
+                    @UserRole,
+                    @ActivityType,
+                    @Description,
+                    NOW()
+                );";
+
+            await using var command =
+                new MySqlCommand(sql, connection);
+
+            if (transaction != null)
+                command.Transaction = transaction;
+
+            command.Parameters.AddWithValue(
+                "@UserId",
+                userId.HasValue
+                    ? (object)userId.Value
+                    : DBNull.Value);
+
+            command.Parameters.AddWithValue("@UserName", userName);
+            command.Parameters.AddWithValue("@UserRole", userRole);
+            command.Parameters.AddWithValue("@ActivityType", activityType);
+            command.Parameters.AddWithValue("@Description", description);
+
+            await command.ExecuteNonQueryAsync();
+        }
+
+        // ---------------------------------------------------------
+        // NOTIFICATION INSERTION
+        // ---------------------------------------------------------
+
+        private async Task InsertNotificationAsync(
+            MySqlConnection connection,
+            MySqlTransaction transaction,
+            int userId,
+            string message,
+            string notificationType)
+        {
+            const string sql = @"
+                INSERT INTO notifications
+                (
+                    user_id,
+                    message,
+                    notification_type,
+                    is_read,
+                    created_at
+                )
+                VALUES
+                (
+                    @UserId,
+                    @Message,
+                    @NotificationType,
+                    0,
+                    NOW()
+                );";
+
+            await using var command =
+                new MySqlCommand(sql, connection, transaction);
+
+            command.Parameters.AddWithValue("@UserId", userId);
+            command.Parameters.AddWithValue("@Message", message);
+            command.Parameters.AddWithValue(
+                "@NotificationType", notificationType);
+
+            await command.ExecuteNonQueryAsync();
+        }
+
+        // =========================================================
+        // 1. GET DEPARTMENTS
         // GET: api/Manager/departments
+        // =========================================================
+
         [HttpGet("departments")]
         public async Task<IActionResult> GetDepartments()
         {
@@ -70,8 +184,11 @@ namespace TimeManagementSystem.Controllers
             return Ok(departments);
         }
 
+        // =========================================================
+        // 2. GET MANAGER'S EMPLOYEES
         // GET: api/Manager/employees
-        // Includes active and inactive employees assigned to this manager.
+        // =========================================================
+
         [HttpGet("employees")]
         public async Task<IActionResult> GetEmployees()
         {
@@ -145,7 +262,11 @@ namespace TimeManagementSystem.Controllers
             return Ok(employees);
         }
 
+        // =========================================================
+        // 3. ADD EMPLOYEE
         // POST: api/Manager/employees
+        // =========================================================
+
         [HttpPost("employees")]
         public async Task<IActionResult> AddEmployee(
             [FromBody] ManagerAddEmployeeModel model)
@@ -200,59 +321,91 @@ namespace TimeManagementSystem.Controllers
             string passwordHash =
                 BCrypt.Net.BCrypt.HashPassword(model.Password);
 
-            const string sql = @"
-                INSERT INTO users
-                (
-                    full_name,
-                    email,
-                    password_hash,
-                    role,
-                    department_id,
-                    manager_id,
-                    is_active
-                )
-                VALUES
-                (
-                    @FullName,
-                    @Email,
-                    @PasswordHash,
-                    'Employee',
-                    @DepartmentId,
-                    @ManagerId,
-                    TRUE
-                )";
-
-            await using var command =
-                new MySqlCommand(sql, connection);
-
-            command.Parameters.AddWithValue("@FullName", fullName);
-            command.Parameters.AddWithValue("@Email", email);
-            command.Parameters.AddWithValue("@PasswordHash", passwordHash);
-            command.Parameters.AddWithValue(
-                "@DepartmentId",
-                (object?)model.DepartmentId ?? DBNull.Value);
-            command.Parameters.AddWithValue("@ManagerId", managerId);
+            await using var transaction =
+                await connection.BeginTransactionAsync();
 
             try
             {
-                await command.ExecuteNonQueryAsync();
+                const string sql = @"
+                    INSERT INTO users
+                    (
+                        full_name,
+                        email,
+                        password_hash,
+                        role,
+                        department_id,
+                        manager_id,
+                        is_active
+                    )
+                    VALUES
+                    (
+                        @FullName,
+                        @Email,
+                        @PasswordHash,
+                        'Employee',
+                        @DepartmentId,
+                        @ManagerId,
+                        TRUE
+                    )";
+
+                long employeeId;
+
+                await using (var command =
+                    new MySqlCommand(sql, connection, transaction))
+                {
+                    command.Parameters.AddWithValue("@FullName", fullName);
+                    command.Parameters.AddWithValue("@Email", email);
+                    command.Parameters.AddWithValue(
+                        "@PasswordHash", passwordHash);
+
+                    command.Parameters.AddWithValue(
+                        "@DepartmentId",
+                        (object?)model.DepartmentId ?? DBNull.Value);
+
+                    command.Parameters.AddWithValue("@ManagerId", managerId);
+
+                    await command.ExecuteNonQueryAsync();
+                    employeeId = command.LastInsertedId;
+                }
+
+                await LogActivityAsync(
+                    connection,
+                    transaction,
+                    managerId,
+                    GetManagerName(),
+                    GetManagerRole(),
+                    "Employee Created",
+                    $"Manager created employee account for '{fullName}' ({email}).");
+
+                await transaction.CommitAsync();
 
                 return Ok(new
                 {
                     message = "Employee added successfully.",
-                    employeeId = command.LastInsertedId
+                    employeeId = employeeId
                 });
             }
             catch (MySqlException ex) when (ex.Number == 1062)
             {
+                await transaction.RollbackAsync();
+
                 return Conflict(new
                 {
                     message = "This email address is already registered."
                 });
             }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
+        // =========================================================
+        // 4. GET SINGLE EMPLOYEE
         // GET: api/Manager/employees/5
+        // =========================================================
+
         [HttpGet("employees/{id:int}")]
         public async Task<IActionResult> GetEmployee(int id)
         {
@@ -330,8 +483,11 @@ namespace TimeManagementSystem.Controllers
             });
         }
 
+        // =========================================================
+        // 5. UPDATE EMPLOYEE
         // PUT: api/Manager/employees/5
-        // Allows editing active and inactive employees.
+        // =========================================================
+
         [HttpPut("employees/{id:int}")]
         public async Task<IActionResult> UpdateEmployee(
             int id,
@@ -381,44 +537,66 @@ namespace TimeManagementSystem.Controllers
                 });
             }
 
-            const string sql = @"
-                UPDATE users
-                SET
-                    full_name = @FullName,
-                    email = @Email,
-                    department_id = @DepartmentId,
-                    is_active = COALESCE(@IsActive, is_active)
-                WHERE user_id = @EmployeeId
-                  AND manager_id = @ManagerId
-                  AND role = 'Employee'";
-
-            await using var command =
-                new MySqlCommand(sql, connection);
-
-            command.Parameters.AddWithValue("@FullName", fullName);
-            command.Parameters.AddWithValue("@Email", email);
-            command.Parameters.AddWithValue(
-                "@DepartmentId",
-                (object?)model.DepartmentId ?? DBNull.Value);
-            command.Parameters.AddWithValue(
-                "@IsActive",
-                (object?)model.IsActive ?? DBNull.Value);
-            command.Parameters.AddWithValue("@EmployeeId", id);
-            command.Parameters.AddWithValue("@ManagerId", managerId);
+            await using var transaction =
+                await connection.BeginTransactionAsync();
 
             try
             {
-                int rows = await command.ExecuteNonQueryAsync();
+                const string sql = @"
+                    UPDATE users
+                    SET
+                        full_name = @FullName,
+                        email = @Email,
+                        department_id = @DepartmentId,
+                        is_active = COALESCE(@IsActive, is_active)
+                    WHERE user_id = @EmployeeId
+                      AND manager_id = @ManagerId
+                      AND role = 'Employee'";
+
+                int rows;
+
+                await using (var command =
+                    new MySqlCommand(sql, connection, transaction))
+                {
+                    command.Parameters.AddWithValue("@FullName", fullName);
+                    command.Parameters.AddWithValue("@Email", email);
+
+                    command.Parameters.AddWithValue(
+                        "@DepartmentId",
+                        (object?)model.DepartmentId ?? DBNull.Value);
+
+                    command.Parameters.AddWithValue(
+                        "@IsActive",
+                        (object?)model.IsActive ?? DBNull.Value);
+
+                    command.Parameters.AddWithValue("@EmployeeId", id);
+                    command.Parameters.AddWithValue("@ManagerId", managerId);
+
+                    rows = await command.ExecuteNonQueryAsync();
+                }
 
                 if (rows == 0 &&
                     !await EmployeeBelongsToManager(
-                        connection, id, managerId))
+                        connection, id, managerId, transaction))
                 {
+                    await transaction.RollbackAsync();
+
                     return NotFound(new
                     {
                         message = "Employee not found in your team."
                     });
                 }
+
+                await LogActivityAsync(
+                    connection,
+                    transaction,
+                    managerId,
+                    GetManagerName(),
+                    GetManagerRole(),
+                    "Employee Updated",
+                    $"Manager updated employee details for '{fullName}' (Employee ID: {id}).");
+
+                await transaction.CommitAsync();
 
                 return Ok(new
                 {
@@ -427,15 +605,25 @@ namespace TimeManagementSystem.Controllers
             }
             catch (MySqlException ex) when (ex.Number == 1062)
             {
+                await transaction.RollbackAsync();
+
                 return Conflict(new
                 {
                     message = "This email address is already registered."
                 });
             }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
+        // =========================================================
+        // 6. DEACTIVATE EMPLOYEE
         // DELETE: api/Manager/employees/5
-        // Soft delete.
+        // =========================================================
+
         [HttpDelete("employees/{id:int}")]
         public async Task<IActionResult> DeleteEmployee(int id)
         {
@@ -446,44 +634,308 @@ namespace TimeManagementSystem.Controllers
 
             await connection.OpenAsync();
 
-            const string sql = @"
-                UPDATE users
-                SET is_active = FALSE
-                WHERE user_id = @EmployeeId
-                  AND manager_id = @ManagerId
-                  AND role = 'Employee'
-                  AND is_active = TRUE";
+            await using var transaction =
+                await connection.BeginTransactionAsync();
 
-            await using var command =
-                new MySqlCommand(sql, connection);
-
-            command.Parameters.AddWithValue("@EmployeeId", id);
-            command.Parameters.AddWithValue("@ManagerId", managerId);
-
-            int rows = await command.ExecuteNonQueryAsync();
-
-            if (rows == 0)
+            try
             {
-                return NotFound(new
+                const string sql = @"
+                    UPDATE users
+                    SET is_active = FALSE
+                    WHERE user_id = @EmployeeId
+                      AND manager_id = @ManagerId
+                      AND role = 'Employee'
+                      AND is_active = TRUE";
+
+                int rows;
+
+                await using (var command =
+                    new MySqlCommand(sql, connection, transaction))
                 {
-                    message = "Active employee not found in your team."
+                    command.Parameters.AddWithValue("@EmployeeId", id);
+                    command.Parameters.AddWithValue("@ManagerId", managerId);
+
+                    rows = await command.ExecuteNonQueryAsync();
+                }
+
+                if (rows == 0)
+                {
+                    await transaction.RollbackAsync();
+
+                    return NotFound(new
+                    {
+                        message = "Active employee not found in your team."
+                    });
+                }
+
+                await LogActivityAsync(
+                    connection,
+                    transaction,
+                    managerId,
+                    GetManagerName(),
+                    GetManagerRole(),
+                    "Employee Deactivated",
+                    $"Manager deactivated employee account (Employee ID: {id}).");
+
+                await transaction.CommitAsync();
+
+                return Ok(new
+                {
+                    message = "Employee deactivated successfully."
+                });
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        // =========================================================
+        // 7. ASSIGN EXISTING TASK
+        // POST: api/Manager/assign-task
+        // =========================================================
+
+        [HttpPost("assign-task")]
+        public async Task<IActionResult> AssignTask(
+            [FromBody] ManagerAssignTaskModel model)
+        {
+            if (model == null ||
+                model.EmployeeId <= 0 ||
+                model.TaskId <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Please select an employee and a task."
                 });
             }
 
-            return Ok(new
+            if (!DateTime.TryParseExact(
+                model.AssignedDate,
+                "yyyy-MM-dd",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out DateTime assignedDate))
             {
-                message = "Employee deactivated successfully."
-            });
+                return BadRequest(new
+                {
+                    message = "Invalid assigned date."
+                });
+            }
+
+            DateTime? dueDate = null;
+
+            if (!string.IsNullOrWhiteSpace(model.DueDate))
+            {
+                if (!DateTime.TryParseExact(
+                    model.DueDate,
+                    "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out DateTime parsedDueDate))
+                {
+                    return BadRequest(new
+                    {
+                        message = "Invalid due date."
+                    });
+                }
+
+                if (parsedDueDate.Date < assignedDate.Date)
+                {
+                    return BadRequest(new
+                    {
+                        message = "Due date cannot be before assigned date."
+                    });
+                }
+
+                dueDate = parsedDueDate.Date;
+            }
+
+            int managerId = GetManagerId();
+
+            await using var connection =
+                new MySqlConnection(ConnectionString);
+
+            await connection.OpenAsync();
+
+            // Get employee name and verify manager ownership.
+
+            const string employeeSql = @"
+                SELECT full_name
+                FROM users
+                WHERE user_id = @EmployeeId
+                  AND manager_id = @ManagerId
+                  AND role = 'Employee'
+                  AND is_active = TRUE
+                LIMIT 1";
+
+            string? employeeName;
+
+            await using (var employeeCommand =
+                new MySqlCommand(employeeSql, connection))
+            {
+                employeeCommand.Parameters.AddWithValue(
+                    "@EmployeeId", model.EmployeeId);
+
+                employeeCommand.Parameters.AddWithValue(
+                    "@ManagerId", managerId);
+
+                object? result =
+                    await employeeCommand.ExecuteScalarAsync();
+
+                employeeName = result == null || result == DBNull.Value
+                    ? null
+                    : Convert.ToString(result);
+            }
+
+            if (employeeName == null)
+            {
+                return BadRequest(new
+                {
+                    message = "Employee is inactive or does not belong to your team."
+                });
+            }
+
+            // Get the existing task name.
+
+            const string taskSql = @"
+                SELECT task_name
+                FROM tasks
+                WHERE task_id = @TaskId
+                LIMIT 1";
+
+            string? taskName;
+
+            await using (var taskCommand =
+                new MySqlCommand(taskSql, connection))
+            {
+                taskCommand.Parameters.AddWithValue(
+                    "@TaskId", model.TaskId);
+
+                object? result =
+                    await taskCommand.ExecuteScalarAsync();
+
+                taskName = result == null || result == DBNull.Value
+                    ? null
+                    : Convert.ToString(result);
+            }
+
+            if (taskName == null)
+            {
+                return BadRequest(new
+                {
+                    message = "Selected task does not exist."
+                });
+            }
+
+            await using var transaction =
+                await connection.BeginTransactionAsync();
+
+            try
+            {
+                const string assignmentSql = @"
+                    INSERT INTO task_assignments
+                    (
+                        user_id,
+                        task_id,
+                        assigned_date,
+                        due_date
+                    )
+                    VALUES
+                    (
+                        @EmployeeId,
+                        @TaskId,
+                        @AssignedDate,
+                        @DueDate
+                    )";
+
+                long assignmentId;
+
+                await using (var assignmentCommand =
+                    new MySqlCommand(assignmentSql, connection, transaction))
+                {
+                    assignmentCommand.Parameters.AddWithValue(
+                        "@EmployeeId", model.EmployeeId);
+
+                    assignmentCommand.Parameters.AddWithValue(
+                        "@TaskId", model.TaskId);
+
+                    assignmentCommand.Parameters.AddWithValue(
+                        "@AssignedDate", assignedDate.Date);
+
+                    assignmentCommand.Parameters.AddWithValue(
+                        "@DueDate",
+                        dueDate.HasValue
+                            ? (object)dueDate.Value
+                            : DBNull.Value);
+
+                    await assignmentCommand.ExecuteNonQueryAsync();
+
+                    assignmentId = assignmentCommand.LastInsertedId;
+                }
+
+                // Notify employee.
+
+                await InsertNotificationAsync(
+                    connection,
+                    transaction,
+                    model.EmployeeId,
+                    $"A new task '{taskName}' has been assigned to you.",
+                    "TaskAssigned");
+
+                // Notify manager.
+
+                await InsertNotificationAsync(
+                    connection,
+                    transaction,
+                    managerId,
+                    $"Task '{taskName}' was assigned to {employeeName}.",
+                    "TaskAssigned");
+
+                // Record activity.
+
+                await LogActivityAsync(
+                    connection,
+                    transaction,
+                    managerId,
+                    GetManagerName(),
+                    GetManagerRole(),
+                    "Task Assigned",
+                    $"Assigned existing task '{taskName}' to employee '{employeeName}'.");
+
+                await transaction.CommitAsync();
+
+                return Ok(new
+                {
+                    message = "Existing task assigned successfully.",
+                    assignmentId = assignmentId,
+                    taskId = model.TaskId,
+                    employeeId = model.EmployeeId
+                });
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
+        // =========================================================
+        // 8. APPROVE TIMESHEET
         // POST: api/Manager/approve-timesheet/5
+        // =========================================================
+
         [HttpPost("approve-timesheet/{logId:int}")]
         public async Task<IActionResult> ApproveTimesheet(int logId)
         {
             return await UpdateTimesheetStatus(logId, "Approved");
         }
 
+        // =========================================================
+        // 9. REJECT TIMESHEET
         // POST: api/Manager/reject-timesheet/5
+        // =========================================================
+
         [HttpPost("reject-timesheet/{logId:int}")]
         public async Task<IActionResult> RejectTimesheet(int logId)
         {
@@ -491,7 +943,8 @@ namespace TimeManagementSystem.Controllers
         }
 
         private async Task<IActionResult> UpdateTimesheetStatus(
-            int logId, string status)
+            int logId,
+            string status)
         {
             int managerId = GetManagerId();
 
@@ -500,42 +953,73 @@ namespace TimeManagementSystem.Controllers
 
             await connection.OpenAsync();
 
-            const string sql = @"
-                UPDATE time_logs tl
-                INNER JOIN users u
-                    ON tl.user_id = u.user_id
-                SET
-                    tl.status = @Status,
-                    tl.approved_by = @ManagerId,
-                    tl.approved_at = UTC_TIMESTAMP()
-                WHERE tl.log_id = @LogId
-                  AND tl.status = 'Pending'
-                  AND u.manager_id = @ManagerId
-                  AND u.role = 'Employee'";
+            await using var transaction =
+                await connection.BeginTransactionAsync();
 
-            await using var command =
-                new MySqlCommand(sql, connection);
-
-            command.Parameters.AddWithValue("@Status", status);
-            command.Parameters.AddWithValue("@ManagerId", managerId);
-            command.Parameters.AddWithValue("@LogId", logId);
-
-            int rows = await command.ExecuteNonQueryAsync();
-
-            if (rows == 0)
+            try
             {
-                return NotFound(new
+                const string sql = @"
+                    UPDATE time_logs tl
+                    INNER JOIN users u
+                        ON tl.user_id = u.user_id
+                    SET
+                        tl.status = @Status,
+                        tl.approved_by = @ManagerId,
+                        tl.approved_at = UTC_TIMESTAMP()
+                    WHERE tl.log_id = @LogId
+                      AND tl.status = 'Pending'
+                      AND u.manager_id = @ManagerId
+                      AND u.role = 'Employee'";
+
+                int rows;
+
+                await using (var command =
+                    new MySqlCommand(sql, connection, transaction))
                 {
-                    message = "Pending timesheet not found or not assigned to you."
+                    command.Parameters.AddWithValue("@Status", status);
+                    command.Parameters.AddWithValue("@ManagerId", managerId);
+                    command.Parameters.AddWithValue("@LogId", logId);
+
+                    rows = await command.ExecuteNonQueryAsync();
+                }
+
+                if (rows == 0)
+                {
+                    await transaction.RollbackAsync();
+
+                    return NotFound(new
+                    {
+                        message = "Pending timesheet not found or not assigned to you."
+                    });
+                }
+
+                await LogActivityAsync(
+                    connection,
+                    transaction,
+                    managerId,
+                    GetManagerName(),
+                    GetManagerRole(),
+                    "Timesheet " + status,
+                    $"Manager {status.ToLower()} timesheet entry (Log ID: {logId}).");
+
+                await transaction.CommitAsync();
+
+                return Ok(new
+                {
+                    message = $"Timesheet {status.ToLower()} successfully.",
+                    logId
                 });
             }
-
-            return Ok(new
+            catch
             {
-                message = $"Timesheet {status.ToLower()} successfully.",
-                logId
-            });
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
+
+        // =========================================================
+        // HELPER METHODS
+        // =========================================================
 
         private static bool IsValidEmail(string email)
         {
@@ -551,7 +1035,8 @@ namespace TimeManagementSystem.Controllers
         }
 
         private static async Task<bool> DepartmentExists(
-            MySqlConnection connection, int? departmentId)
+            MySqlConnection connection,
+            int? departmentId)
         {
             if (!departmentId.HasValue)
                 return true;
@@ -573,7 +1058,10 @@ namespace TimeManagementSystem.Controllers
         }
 
         private static async Task<bool> EmployeeBelongsToManager(
-            MySqlConnection connection, int employeeId, int managerId)
+            MySqlConnection connection,
+            int employeeId,
+            int managerId,
+            MySqlTransaction? transaction = null)
         {
             const string sql = @"
                 SELECT COUNT(*)
@@ -585,6 +1073,9 @@ namespace TimeManagementSystem.Controllers
             await using var command =
                 new MySqlCommand(sql, connection);
 
+            if (transaction != null)
+                command.Transaction = transaction;
+
             command.Parameters.AddWithValue("@EmployeeId", employeeId);
             command.Parameters.AddWithValue("@ManagerId", managerId);
 
@@ -592,6 +1083,10 @@ namespace TimeManagementSystem.Controllers
                 await command.ExecuteScalarAsync()) > 0;
         }
     }
+
+    // =============================================================
+    // REQUEST MODELS
+    // =============================================================
 
     public class ManagerAddEmployeeModel
     {
@@ -606,8 +1101,14 @@ namespace TimeManagementSystem.Controllers
         public string FullName { get; set; } = "";
         public string Email { get; set; } = "";
         public int? DepartmentId { get; set; }
-
-        // Nullable keeps older requests compatible.
         public bool? IsActive { get; set; }
+    }
+
+    public class ManagerAssignTaskModel
+    {
+        public int EmployeeId { get; set; }
+        public int TaskId { get; set; }
+        public string AssignedDate { get; set; } = "";
+        public string? DueDate { get; set; }
     }
 }

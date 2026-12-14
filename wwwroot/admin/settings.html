@@ -1,0 +1,1969 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings | WorkTrack Admin</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+    --bg:#171717;
+    --sidebar:#202020;
+    --card:#252525;
+    --gold:#d6ad60;
+    --gold-light:#f0cc83;
+    --border:#3b3b3b;
+    --text:#f5f5f5;
+    --muted:#a6a6a6;
+    --green:#55c98a;
+    --red:#f07171;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    font-family:Inter,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+
+.sidebar {
+    position:fixed;
+    left:0;
+    top:0;
+    width:250px;
+    height:100vh;
+    background:var(--sidebar);
+    padding:25px 16px;
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+}
+
+.brand {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:5px 12px 30px;
+    color:var(--gold);
+    font-size:22px;
+    font-weight:800;
+}
+
+.brand i { font-size:25px; }
+
+.nav a {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    color:var(--muted);
+    padding:14px 15px;
+    margin:5px 0;
+    text-decoration:none;
+    border-radius:8px;
+    font-size:13px;
+    font-weight:600;
+    transition:.2s;
+}
+
+.nav a:hover,.nav a.active {
+    color:var(--gold-light);
+    background:#353027;
+}
+
+.nav a i { width:18px; }
+
+.logout {
+    margin-top:auto;
+    color:var(--red)!important;
+}
+
+.main {
+    margin-left:250px;
+    padding:35px;
+    max-width:1500px;
+}
+
+.page-header { margin-bottom:28px; }
+
+.page-header h1 {
+    margin:0 0 8px;
+    font-size:27px;
+}
+
+.page-header p {
+    color:var(--muted);
+    font-size:13px;
+    margin:0;
+}
+
+.section-card {
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:25px;
+    margin-bottom:25px;
+}
+
+.section-title {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:22px;
+}
+
+.section-title i {
+    color:var(--gold);
+    font-size:19px;
+}
+
+.section-title h2 {
+    font-size:17px;
+    margin:0;
+}
+
+.section-title p {
+    color:var(--muted);
+    font-size:12px;
+    margin:5px 0 0;
+}
+
+.status-row {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:17px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    margin-bottom:22px;
+    gap:15px;
+}
+
+.status-row strong { font-size:14px; }
+
+.status-row small {
+    display:block;
+    color:var(--muted);
+    margin-top:5px;
+    font-size:12px;
+}
+
+.status-pill {
+    padding:7px 13px;
+    border-radius:30px;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.6px;
+    background:#454545;
+    color:#ddd;
+}
+
+.status-pill.enabled {
+    background:#173c2c;
+    color:var(--green);
+}
+
+.status-pill.disabled {
+    background:#442323;
+    color:var(--red);
+}
+
+.form-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:20px;
+}
+
+.form-group {
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+}
+
+.form-group.full { grid-column:1/-1; }
+
+label {
+    font-size:12px;
+    font-weight:700;
+    color:#ddd;
+}
+
+input,select,textarea {
+    width:100%;
+    background:#1c1c1c;
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:12px 13px;
+    border-radius:7px;
+    outline:none;
+    font-family:inherit;
+    font-size:13px;
+}
+
+input:focus,select:focus,textarea:focus {
+    border-color:var(--gold);
+}
+
+input:disabled,select:disabled { opacity:.65; }
+
+textarea {
+    resize:vertical;
+    min-height:130px;
+}
+
+.inline-fields {
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.inline-fields select { flex:1; }
+
+.schedule-preview {
+    background:#30291e;
+    border:1px solid #66512e;
+    padding:14px;
+    border-radius:8px;
+    color:var(--gold-light);
+    font-size:12px;
+    line-height:1.7;
+    margin-top:18px;
+}
+
+.schedule-preview strong { color:#fff; }
+
+.button-row {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:22px;
+}
+
+button {
+    border:none;
+    border-radius:7px;
+    padding:12px 18px;
+    font-family:inherit;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s;
+}
+
+button:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.btn-primary {
+    background:var(--gold);
+    color:#171717;
+}
+
+.btn-primary:hover { background:var(--gold-light); }
+
+.btn-secondary {
+    background:#383838;
+    color:#eee;
+    border:1px solid #505050;
+}
+
+.btn-secondary:hover { background:#454545; }
+
+.btn-danger {
+    background:#572c2c;
+    color:#ffaaaa;
+    border:1px solid #774040;
+}
+
+.btn-small {
+    padding:9px 13px;
+    font-size:11px;
+}
+
+.message {
+    display:none;
+    padding:12px 14px;
+    border-radius:7px;
+    margin-top:15px;
+    font-size:12px;
+    line-height:1.5;
+}
+
+.message.success {
+    display:block;
+    color:var(--green);
+    background:#173c2c;
+    border:1px solid #285d43;
+}
+
+.message.error {
+    display:block;
+    color:#ff9999;
+    background:#442323;
+    border:1px solid #754040;
+}
+
+.recipient-buttons {
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+    margin-bottom:17px;
+}
+
+.recipient-buttons button {
+    background:#353535;
+    color:#ddd;
+    border:1px solid #505050;
+}
+
+.recipient-buttons button:hover,
+.recipient-buttons button.selected {
+    background:#493b25;
+    color:var(--gold-light);
+    border-color:var(--gold);
+}
+
+.recipient-preview {
+    color:var(--gold-light);
+    font-size:12px;
+    margin-top:5px;
+}
+
+.table-container { overflow-x:auto; }
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:850px;
+}
+
+th {
+    color:var(--gold-light);
+    background:#302b22;
+    font-size:11px;
+    text-align:left;
+    padding:14px 12px;
+    white-space:nowrap;
+}
+
+td {
+    padding:13px 12px;
+    border-bottom:1px solid var(--border);
+    font-size:11px;
+    color:#ddd;
+}
+
+.empty-row {
+    text-align:center;
+    color:var(--muted);
+    padding:25px;
+}
+
+.table-status {
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:10px;
+    font-weight:700;
+}
+
+.table-status.sent {
+    background:#173c2c;
+    color:var(--green);
+}
+
+.table-status.failed {
+    background:#442323;
+    color:var(--red);
+}
+
+.table-status.pending {
+    background:#45391f;
+    color:var(--gold-light);
+}
+
+.filter-grid {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+    margin-bottom:15px;
+}
+
+.modal-overlay {
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    background:rgba(0,0,0,.75);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.modal {
+    width:100%;
+    max-width:430px;
+    background:#282828;
+    border:1px solid var(--gold);
+    border-radius:12px;
+    padding:25px;
+    box-shadow:0 15px 50px #0008;
+}
+
+.modal h3 {
+    margin:0 0 12px;
+    font-size:18px;
+    color:var(--gold-light);
+}
+
+.modal p {
+    color:#ccc;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.modal-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:22px;
+}
+
+@media(max-width:950px) {
+    .sidebar { width:210px; }
+    .main { margin-left:210px; padding:25px; }
+    .filter-grid { grid-template-columns:repeat(2,1fr); }
+}
+
+@media(max-width:700px) {
+    .sidebar {
+        position:relative;
+        width:100%;
+        height:auto;
+    }
+    .nav { display:flex; flex-wrap:wrap; }
+    .nav a { padding:10px; }
+    .main { margin:0; padding:18px; }
+    .form-grid,.filter-grid { grid-template-columns:1fr; }
+    .status-row {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">
+        <i class="fa-solid fa-clock"></i>
+        <span>WorkTrack</span>
+    </div>
+
+    <nav class="nav">
+        <a href="index.html" class="nav-link">
+            <i class="fa-solid fa-house"></i>
+            <span>Dashboard</span>
+        </a>
+
+        <a href="employees.html" class="nav-link">
+            <i class="fa-solid fa-users"></i>
+            <span>Manage Employees</span>
+        </a>
+
+        <a href="managers.html" class="nav-link">
+            <i class="fa-solid fa-user-tie"></i>
+            <span>Manage Managers</span>
+        </a>
+
+        <a href="announcements.html" class="nav-link">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>Company Announcements</span>
+        </a>
+
+        <a href="visualisation.html" class="nav-link">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Analytics</span>
+        </a>
+
+        <a href="settings.html" class="nav-link active">
+            <i class="fa-solid fa-gear"></i>
+            <span>Settings</span>
+        </a>
+
+        <a href="../login.html" class="logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </a>
+    </nav>
+</aside>
+
+<main class="main">
+
+    <div class="page-header">
+        <h1>Settings</h1>
+        <p>Manage automatic reminders, send emails and review email history.</p>
+    </div>
+
+    <!-- AUTOMATIC EMAIL SETTINGS -->
+
+    <section class="section-card">
+
+        <div class="section-title">
+            <i class="fa-solid fa-envelope-circle-check"></i>
+            <div>
+                <h2>Automatic Email Settings</h2>
+                <p>Configure automatic task deadline reminder emails.</p>
+            </div>
+        </div>
+
+        <div class="status-row">
+            <div>
+                <strong id="emailStatus">Checking automatic email status...</strong>
+                <small>Automatic deadline reminder service</small>
+            </div>
+            <span class="status-pill" id="emailStatusPill">CHECKING</span>
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Automatic Email Status</label>
+                <select id="emailEnabled">
+                    <option value="false">Disabled</option>
+                    <option value="true">Enabled</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Reminder Schedule</label>
+                <div class="inline-fields">
+                    <input type="number" id="reminderValue"
+                           min="1" max="365" value="1">
+
+                    <select id="reminderUnit">
+                        <option value="hours">Hour(s) before deadline</option>
+                        <option value="days" selected>Day(s) before deadline</option>
+                        <option value="weeks">Week(s) before deadline</option>
+                        <option value="months">Month(s) before deadline</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group full">
+                <label>Reminder Email Time (Indian Standard Time)</label>
+
+                <div class="inline-fields">
+
+                    <select id="reminderHour">
+                        <option value="1">01</option>
+                        <option value="2">02</option>
+                        <option value="3">03</option>
+                        <option value="4">04</option>
+                        <option value="5">05</option>
+                        <option value="6">06</option>
+                        <option value="7">07</option>
+                        <option value="8">08</option>
+                        <option value="9">09</option>
+                        <option value="10" selected>10</option>
+                        <option value="11">11</option>
+                        <option value="12">12</option>
+                    </select>
+
+                    <select id="reminderMinute">
+                        <option value="00">00</option>
+                        <option value="05">05</option>
+                        <option value="10">10</option>
+                        <option value="15">15</option>
+                        <option value="20">20</option>
+                        <option value="25">25</option>
+                        <option value="30">30</option>
+                        <option value="35">35</option>
+                        <option value="40">40</option>
+                        <option value="45">45</option>
+                        <option value="50">50</option>
+                        <option value="55">55</option>
+                    </select>
+
+                    <select id="reminderPeriod">
+                        <option value="AM" selected>AM</option>
+                        <option value="PM">PM</option>
+                    </select>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="schedule-preview" id="schedulePreview">
+            Reminder emails will be sent 1 day before each task deadline at 10:00 AM IST.
+        </div>
+
+        <div class="button-row">
+            <button class="btn-primary" id="saveEmailSettingsBtn"
+                    onclick="saveEmailSettings()">
+                <i class="fa-solid fa-floppy-disk"></i>
+                Save Email Settings
+            </button>
+        </div>
+
+        <div class="message" id="settingsMessage"></div>
+
+    </section>
+
+    <!-- SEND EMAIL -->
+
+    <section class="section-card">
+
+        <div class="section-title">
+            <i class="fa-solid fa-paper-plane"></i>
+            <div>
+                <h2>Send Email to Users</h2>
+                <p>Send announcements and messages to employees and managers.</p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Select Recipients</label>
+
+            <div class="recipient-buttons">
+                <button type="button"
+                        onclick="selectRecipientGroup('everyone',this)">
+                    Everyone
+                </button>
+
+                <button type="button"
+                        onclick="selectRecipientGroup('employees',this)">
+                    Select All Employees
+                </button>
+
+                <button type="button"
+                        onclick="selectRecipientGroup('managers',this)">
+                    Select All Managers
+                </button>
+            </div>
+        </div>
+
+        <div class="form-grid">
+
+            <div class="form-group full">
+                <label>Select Employee / Manager</label>
+
+                <select id="individualUser" onchange="populateRecipientEmail()">
+                    <option value="everyone">
+                        Everyone (all employees and managers)
+                    </option>
+                    <option value="employees">All Employees</option>
+                    <option value="managers">All Managers</option>
+                </select>
+
+                <div class="recipient-preview" id="recipientPreview">
+                    Everyone selected
+                </div>
+            </div>
+
+            <div class="form-group full">
+                <label>Recipient Email Address</label>
+                <input type="text" id="recipientEmail" readonly
+                       placeholder="Individual recipient email will appear here">
+            </div>
+
+            <div class="form-group full">
+                <label>Email Subject</label>
+                <input type="text" id="emailSubject"
+                       placeholder="Enter email subject">
+            </div>
+
+            <div class="form-group full">
+                <label>Email Message</label>
+                <textarea id="emailBody"
+                          placeholder="Write your email message here..."></textarea>
+            </div>
+
+        </div>
+
+        <div class="button-row">
+            <button class="btn-primary" id="sendEmailBtn" onclick="sendEmail()">
+                <i class="fa-solid fa-paper-plane"></i>
+                Send Email
+            </button>
+
+            <button class="btn-secondary" onclick="clearEmailForm()">
+                Clear Form
+            </button>
+        </div>
+
+        <div class="message" id="sendEmailMessage"></div>
+
+    </section>
+
+    <!-- EMAIL HISTORY -->
+
+    <section class="section-card">
+
+        <div class="section-title">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <div>
+                <h2>Email History</h2>
+                <p>View and filter previously sent emails.</p>
+            </div>
+        </div>
+
+        <div class="filter-grid">
+
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="historyDate">
+            </div>
+
+            <div class="form-group">
+                <label>Recipient Name</label>
+                <input type="text" id="historyName"
+                       placeholder="Search name">
+            </div>
+
+            <div class="form-group">
+                <label>Email Type</label>
+                <select id="historyType">
+                    <option value="">All Types</option>
+                    <option value="Manual">Manual</option>
+                    <option value="Automatic">Automatic</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Status</label>
+                <select id="historyStatus">
+                    <option value="">All Statuses</option>
+                    <option value="Sent">Sent</option>
+                    <option value="Failed">Failed</option>
+                    <option value="Pending">Pending</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="button-row">
+            <button class="btn-primary" onclick="loadEmailHistory()">
+                Apply Filters
+            </button>
+
+            <button class="btn-secondary" onclick="clearHistoryFilters()">
+                Clear Filters
+            </button>
+
+            <button class="btn-secondary" onclick="loadEmailHistory()">
+                Refresh History
+            </button>
+        </div>
+
+        <div class="message" id="historyMessage"></div>
+
+        <div class="table-container" style="margin-top:20px">
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Date</th>
+                        <th>Recipient</th>
+                        <th>Email</th>
+                        <th>Type</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="emailHistoryBody">
+                    <tr>
+                        <td colspan="7" class="empty-row">
+                            Loading email history...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- CONFIRMATION MODAL -->
+
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+
+        <h3 id="confirmTitle">Confirm Settings</h3>
+
+        <p id="confirmText">Are you sure?</p>
+
+        <div class="modal-actions">
+            <button class="btn-secondary" id="cancelConfirmBtn"
+                    onclick="closeConfirmModal()">
+                Cancel
+            </button>
+
+            <button class="btn-primary" id="confirmActionBtn"
+                    onclick="confirmSaveSettings()">
+                Confirm
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+/* =========================================
+   AUTHENTICATION AND API
+========================================= */
+
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
+
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
+
+if (!token || role !== "Admin") {
+    window.location.href = "../login.html";
+}
+
+const API_BASE = "/api";
+
+const EMAIL_SETTINGS_API =
+    API_BASE + "/Admin/deadline-email-settings";
+
+const EMAIL_RECIPIENTS_API =
+    API_BASE + "/Admin/email-recipients";
+
+const SEND_EMAIL_API =
+    API_BASE + "/Admin/send-bulk-email";
+
+const EMAIL_HISTORY_API =
+    API_BASE + "/Admin/email-history";
+
+let employees = [];
+let managers = [];
+let pendingSettingsPayload = null;
+
+
+/* =========================================
+   API REQUEST
+========================================= */
+
+async function apiRequest(url, options = {}) {
+
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+            ...(options.headers || {})
+        }
+    });
+
+    const text = await response.text();
+
+    let data = {};
+
+    try {
+        data = text ? JSON.parse(text) : {};
+    } catch {
+        data = { message: text };
+    }
+
+    if (!response.ok) {
+
+        if (response.status === 401) {
+            throw new Error("Your login session has expired. Please log in again.");
+        }
+
+        if (response.status === 403) {
+            throw new Error("You do not have permission to perform this action.");
+        }
+
+        if (response.status === 404) {
+            throw new Error("API endpoint not found: " + url);
+        }
+
+        throw new Error(
+            data.message ||
+            data.title ||
+            data.error ||
+            "Request failed with status " + response.status
+        );
+    }
+
+    return data;
+}
+
+
+/* =========================================
+   MESSAGE HELPERS
+========================================= */
+
+function showMessage(id, message, type) {
+
+    const element = document.getElementById(id);
+
+    element.textContent = message;
+    element.className = "message " + type;
+    element.style.display = "block";
+}
+
+function hideMessage(id) {
+
+    const element = document.getElementById(id);
+
+    element.textContent = "";
+    element.className = "message";
+    element.style.display = "none";
+}
+
+
+/* =========================================
+   TIME CONVERSION
+========================================= */
+
+function timeTo12Hour(hourValue, minuteValue) {
+
+    let hour = Number(hourValue);
+
+    if (!Number.isFinite(hour)) hour = 10;
+
+    const period = hour >= 12 ? "PM" : "AM";
+
+    let displayHour = hour % 12;
+
+    if (displayHour === 0) displayHour = 12;
+
+    return {
+        hour: String(displayHour),
+        minute: String(minuteValue ?? "00").padStart(2, "0"),
+        period: period
+    };
+}
+
+function time12HourTo24(hourValue, minuteValue, periodValue) {
+
+    let hour = Number(hourValue);
+
+    const minute = String(minuteValue).padStart(2, "0");
+
+    if (periodValue === "AM") {
+        if (hour === 12) hour = 0;
+    } else {
+        if (hour !== 12) hour += 12;
+    }
+
+    return String(hour).padStart(2, "0") + ":" + minute;
+}
+
+function setTimeControls(timeValue) {
+
+    if (!timeValue) return;
+
+    let hour24 = 10;
+    let minute = "00";
+
+    if (typeof timeValue === "string" && timeValue.includes(":")) {
+
+        const parts = timeValue.split(":");
+
+        hour24 = Number(parts[0]);
+        minute = String(parts[1] || "00").substring(0, 2);
+
+    } else if (typeof timeValue === "object") {
+
+        if (timeValue.hour !== undefined && timeValue.period) {
+
+            document.getElementById("reminderHour").value =
+                String(Number(timeValue.hour));
+
+            document.getElementById("reminderMinute").value =
+                String(timeValue.minute ?? "00").padStart(2, "0");
+
+            document.getElementById("reminderPeriod").value =
+                String(timeValue.period).toUpperCase();
+
+            return;
+        }
+
+        if (timeValue.hour !== undefined) {
+            hour24 = Number(timeValue.hour);
+        }
+
+        if (timeValue.minute !== undefined) {
+            minute = String(timeValue.minute).padStart(2, "0");
+        }
+    }
+
+    const converted = timeTo12Hour(hour24, minute);
+
+    document.getElementById("reminderHour").value = converted.hour;
+    document.getElementById("reminderMinute").value = converted.minute;
+    document.getElementById("reminderPeriod").value = converted.period;
+}
+
+
+/* =========================================
+   SCHEDULE PREVIEW
+========================================= */
+
+function updateSchedulePreview() {
+
+    const value =
+        Number(document.getElementById("reminderValue").value) || 1;
+
+    const unit = document.getElementById("reminderUnit").value;
+
+    const hour = document.getElementById("reminderHour").value;
+    const minute = document.getElementById("reminderMinute").value;
+    const period = document.getElementById("reminderPeriod").value;
+
+    const unitLabels = {
+        hours: value === 1 ? "hour" : "hours",
+        days: value === 1 ? "day" : "days",
+        weeks: value === 1 ? "week" : "weeks",
+        months: value === 1 ? "month" : "months"
+    };
+
+    document.getElementById("schedulePreview").innerHTML =
+        "Reminder emails will be sent <strong>" +
+        value + " " + unitLabels[unit] +
+        " before each task deadline</strong> at <strong>" +
+        hour.padStart(2, "0") + ":" + minute + " " + period +
+        " IST</strong>.";
+}
+
+[
+    "reminderValue",
+    "reminderUnit",
+    "reminderHour",
+    "reminderMinute",
+    "reminderPeriod"
+].forEach(id => {
+
+    document.getElementById(id).addEventListener(
+        "change",
+        updateSchedulePreview
+    );
+
+});
+
+
+/* =========================================
+   LOAD EMAIL SETTINGS
+========================================= */
+
+async function loadEmailSettings() {
+
+    const status = document.getElementById("emailStatus");
+    const pill = document.getElementById("emailStatusPill");
+
+    status.textContent = "Loading...";
+    pill.textContent = "CHECKING";
+    pill.className = "status-pill";
+
+    try {
+
+        const result = await apiRequest(EMAIL_SETTINGS_API);
+
+        const enabled =
+            result?.enabled ??
+            result?.isEnabled ??
+            result?.emailEnabled ??
+            false;
+
+        document.getElementById("emailEnabled").value =
+            String(Boolean(enabled));
+
+        const savedTime =
+            result?.reminderTime ??
+            result?.scheduledTime ??
+            result?.emailTime ??
+            result?.time ??
+            null;
+
+        if (savedTime) {
+            setTimeControls(savedTime);
+        }
+
+        const reminderValue =
+            result?.reminderValue ??
+            result?.advanceValue ??
+            1;
+
+        const reminderUnit =
+            result?.reminderUnit ??
+            result?.advanceUnit ??
+            "days";
+
+        document.getElementById("reminderValue").value =
+            reminderValue;
+
+        document.getElementById("reminderUnit").value =
+            reminderUnit;
+
+        if (Boolean(enabled)) {
+
+            status.textContent = "Automatic Emails Enabled";
+            pill.textContent = "ENABLED";
+            pill.className = "status-pill enabled";
+
+        } else {
+
+            status.textContent = "Automatic Emails Disabled";
+            pill.textContent = "DISABLED";
+            pill.className = "status-pill disabled";
+        }
+
+        updateSchedulePreview();
+
+    } catch (error) {
+
+        status.textContent = "Unable to load settings";
+        pill.textContent = "ERROR";
+        pill.className = "status-pill disabled";
+
+        showMessage("settingsMessage", error.message, "error");
+    }
+}
+
+
+/* =========================================
+   SAVE SETTINGS WITH CONFIRMATION
+========================================= */
+
+function saveEmailSettings() {
+
+    hideMessage("settingsMessage");
+
+    const enabled =
+        document.getElementById("emailEnabled").value === "true";
+
+    const value =
+        Number(document.getElementById("reminderValue").value);
+
+    const unit =
+        document.getElementById("reminderUnit").value;
+
+    if (!Number.isInteger(value) || value < 1 || value > 365) {
+
+        showMessage(
+            "settingsMessage",
+            "Enter a reminder value between 1 and 365.",
+            "error"
+        );
+
+        return;
+    }
+
+    const hour =
+        document.getElementById("reminderHour").value;
+
+    const minute =
+        document.getElementById("reminderMinute").value;
+
+    const period =
+        document.getElementById("reminderPeriod").value;
+
+    const reminderTime =
+        time12HourTo24(hour, minute, period);
+
+    pendingSettingsPayload = {
+        enabled: enabled,
+        reminderTime: reminderTime,
+        reminderValue: value,
+        reminderUnit: unit
+    };
+
+    document.getElementById("confirmTitle").textContent =
+        enabled
+            ? "Enable Automatic Emails?"
+            : "Disable Automatic Emails?";
+
+    document.getElementById("confirmText").textContent =
+        enabled
+            ? "Do you want to enable automatic reminder emails? Emails will be sent " +
+              value + " " + unit + " before task deadlines at " +
+              hour.padStart(2, "0") + ":" + minute + " " + period + " IST."
+            : "Are you sure you want to disable automatic reminder emails? No automatic deadline reminder emails will be sent while this setting is disabled.";
+
+    document.getElementById("confirmActionBtn").textContent =
+        enabled ? "Yes, Enable" : "Yes, Disable";
+
+    document.getElementById("confirmModal").style.display = "flex";
+}
+
+function closeConfirmModal() {
+
+    document.getElementById("confirmModal").style.display = "none";
+
+    pendingSettingsPayload = null;
+}
+
+async function confirmSaveSettings() {
+
+    if (!pendingSettingsPayload) return;
+
+    const button =
+        document.getElementById("confirmActionBtn");
+
+    const settings = { ...pendingSettingsPayload };
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    document.getElementById("cancelConfirmBtn").disabled = true;
+
+    try {
+
+        await apiRequest(EMAIL_SETTINGS_API, {
+            method: "PUT",
+            body: JSON.stringify(settings)
+        });
+
+        closeConfirmModal();
+
+        showMessage(
+            "settingsMessage",
+            settings.enabled
+                ? "Automatic reminder emails enabled successfully."
+                : "Automatic reminder emails disabled successfully.",
+            "success"
+        );
+
+        await loadEmailSettings();
+
+    } catch (error) {
+
+        showMessage(
+            "settingsMessage",
+            error.message,
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Confirm";
+
+        document.getElementById("cancelConfirmBtn").disabled = false;
+    }
+}
+
+
+/* =========================================
+   RECIPIENT NORMALIZATION
+========================================= */
+
+function normalizeUsers(data, possibleKeys) {
+
+    if (Array.isArray(data)) return data;
+
+    if (data && typeof data === "object") {
+
+        for (const key of possibleKeys) {
+
+            if (Array.isArray(data[key])) {
+                return data[key];
+            }
+        }
+    }
+
+    return [];
+}
+
+function getUserId(user) {
+
+    return user.user_id ??
+        user.userId ??
+        user.id ??
+        user.employee_id ??
+        user.employeeId ??
+        user.manager_id ??
+        user.managerId ??
+        "";
+}
+
+function getUserName(user) {
+
+    return user.full_name ??
+        user.fullName ??
+        user.name ??
+        user.employee_name ??
+        user.employeeName ??
+        user.manager_name ??
+        user.managerName ??
+        "Unnamed User";
+}
+
+function getUserEmail(user) {
+
+    return (
+        user.email ??
+        user.Email ??
+        user.email_address ??
+        user.emailAddress ??
+        user.user_email ??
+        user.userEmail ??
+        ""
+    ).toString().trim();
+}
+
+
+/* =========================================
+   LOAD EMPLOYEES AND MANAGERS
+========================================= */
+
+async function loadEmailRecipients() {
+
+    const select =
+        document.getElementById("individualUser");
+
+    try {
+
+        const result =
+            await apiRequest(EMAIL_RECIPIENTS_API);
+
+        employees = normalizeUsers(result, [
+            "employees",
+            "Employees",
+            "employeeList",
+            "employee_list"
+        ]);
+
+        managers = normalizeUsers(result, [
+            "managers",
+            "Managers",
+            "managerList",
+            "manager_list"
+        ]);
+
+        buildRecipientDropdown();
+
+    } catch (error) {
+
+        select.innerHTML =
+            '<option value="">Unable to load users</option>';
+
+        showMessage(
+            "sendEmailMessage",
+            "Unable to load employee and manager details: " + error.message,
+            "error"
+        );
+    }
+}
+
+
+/* =========================================
+   BUILD RECIPIENT DROPDOWN
+========================================= */
+
+function buildRecipientDropdown() {
+
+    const select =
+        document.getElementById("individualUser");
+
+    select.innerHTML = `
+        <option value="everyone">
+            Everyone (all employees and managers)
+        </option>
+
+        <option value="employees">All Employees</option>
+
+        <option value="managers">All Managers</option>
+
+        <optgroup label="Individual Employees" id="employeeOptions">
+        </optgroup>
+
+        <optgroup label="Individual Managers" id="managerOptions">
+        </optgroup>
+    `;
+
+    const employeeGroup =
+        document.getElementById("employeeOptions");
+
+    const managerGroup =
+        document.getElementById("managerOptions");
+
+    employees.forEach(user => {
+
+        const id = getUserId(user);
+        const name = getUserName(user);
+        const email = getUserEmail(user);
+
+        if (!id) return;
+
+        const option = document.createElement("option");
+
+        option.value = "employee:" + id;
+        option.textContent =
+            name + (email ? " — " + email : "");
+
+        option.dataset.email = email;
+        option.dataset.name = name;
+
+        employeeGroup.appendChild(option);
+    });
+
+    managers.forEach(user => {
+
+        const id = getUserId(user);
+        const name = getUserName(user);
+        const email = getUserEmail(user);
+
+        if (!id) return;
+
+        const option = document.createElement("option");
+
+        option.value = "manager:" + id;
+        option.textContent =
+            name + (email ? " — " + email : "");
+
+        option.dataset.email = email;
+        option.dataset.name = name;
+
+        managerGroup.appendChild(option);
+    });
+
+    select.value = "everyone";
+
+    updateRecipientDisplay();
+}
+
+
+/* =========================================
+   RECIPIENT BUTTONS
+========================================= */
+
+function selectRecipientGroup(type, button) {
+
+    document.getElementById("individualUser").value = type;
+
+    document.querySelectorAll(".recipient-buttons button")
+        .forEach(btn => btn.classList.remove("selected"));
+
+    if (button) {
+        button.classList.add("selected");
+    }
+
+    updateRecipientDisplay();
+}
+
+function populateRecipientEmail() {
+    updateRecipientDisplay();
+}
+
+function updateRecipientDisplay() {
+
+    const select =
+        document.getElementById("individualUser");
+
+    const emailInput =
+        document.getElementById("recipientEmail");
+
+    const preview =
+        document.getElementById("recipientPreview");
+
+    const selected =
+        select.options[select.selectedIndex];
+
+    emailInput.value = "";
+
+    if (!selected) return;
+
+    const value = selected.value;
+
+    document.querySelectorAll(".recipient-buttons button")
+        .forEach(btn => btn.classList.remove("selected"));
+
+    if (value === "everyone") {
+
+        preview.textContent =
+            "Everyone selected: all employees and managers";
+
+        hideMessage("sendEmailMessage");
+        return;
+    }
+
+    if (value === "employees") {
+
+        preview.textContent = "All employees selected";
+
+        hideMessage("sendEmailMessage");
+        return;
+    }
+
+    if (value === "managers") {
+
+        preview.textContent = "All managers selected";
+
+        hideMessage("sendEmailMessage");
+        return;
+    }
+
+    const email = selected.dataset.email || "";
+    const name = selected.dataset.name || selected.textContent;
+
+    emailInput.value = email;
+
+    preview.textContent =
+        name + (email ? " (" + email + ")" : "");
+
+    if (!email) {
+
+        showMessage(
+            "sendEmailMessage",
+            "Email address is missing for this user. Please check the email field returned by the backend.",
+            "error"
+        );
+
+    } else {
+
+        hideMessage("sendEmailMessage");
+    }
+}
+
+
+/* =========================================
+   SEND EMAIL
+========================================= */
+
+async function sendEmail() {
+
+    const button =
+        document.getElementById("sendEmailBtn");
+
+    hideMessage("sendEmailMessage");
+
+    const selectedValue =
+        document.getElementById("individualUser").value;
+
+    const subject =
+        document.getElementById("emailSubject").value.trim();
+
+    const message =
+        document.getElementById("emailBody").value.trim();
+
+    const recipientEmail =
+        document.getElementById("recipientEmail").value.trim();
+
+    if (!subject) {
+
+        showMessage(
+            "sendEmailMessage",
+            "Please enter an email subject.",
+            "error"
+        );
+
+        return;
+    }
+
+    if (!message) {
+
+        showMessage(
+            "sendEmailMessage",
+            "Please enter your email message.",
+            "error"
+        );
+
+        return;
+    }
+
+    let recipientType = selectedValue;
+    let recipientId = null;
+
+    if (selectedValue.startsWith("employee:")) {
+
+        recipientType = "individual_employee";
+
+        recipientId =
+            Number(selectedValue.split(":")[1]);
+
+        if (!recipientEmail) {
+
+            showMessage(
+                "sendEmailMessage",
+                "The selected employee's email address is missing.",
+                "error"
+            );
+
+            return;
+        }
+
+    } else if (selectedValue.startsWith("manager:")) {
+
+        recipientType = "individual_manager";
+
+        recipientId =
+            Number(selectedValue.split(":")[1]);
+
+        if (!recipientEmail) {
+
+            showMessage(
+                "sendEmailMessage",
+                "The selected manager's email address is missing.",
+                "error"
+            );
+
+            return;
+        }
+    }
+
+    const payload = {
+        recipientType: recipientType,
+        recipientId: recipientId,
+        email: recipientEmail || null,
+        subject: subject,
+        message: message
+    };
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+
+        const result = await apiRequest(
+            SEND_EMAIL_API,
+            {
+                method: "POST",
+                body: JSON.stringify(payload)
+            }
+        );
+
+        showMessage(
+            "sendEmailMessage",
+            result?.message || "Email sent successfully.",
+            "success"
+        );
+
+        document.getElementById("emailSubject").value = "";
+        document.getElementById("emailBody").value = "";
+
+        await loadEmailHistory();
+
+    } catch (error) {
+
+        showMessage(
+            "sendEmailMessage",
+            error.message,
+            "error"
+        );
+
+    } finally {
+
+        button.disabled = false;
+
+        button.innerHTML =
+            '<i class="fa-solid fa-paper-plane"></i> Send Email';
+    }
+}
+
+
+/* =========================================
+   CLEAR EMAIL FORM
+========================================= */
+
+function clearEmailForm() {
+
+    document.getElementById("individualUser").value =
+        "everyone";
+
+    document.getElementById("emailSubject").value = "";
+    document.getElementById("emailBody").value = "";
+
+    updateRecipientDisplay();
+
+    hideMessage("sendEmailMessage");
+}
+
+
+/* =========================================
+   HTML ESCAPING
+========================================= */
+
+function escapeHtml(value) {
+
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+
+/* =========================================
+   DATE FORMAT
+========================================= */
+
+function formatDate(value) {
+
+    if (!value || value === "-") return "-";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return String(value);
+    }
+
+    return date.toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    });
+}
+
+
+/* =========================================
+   HISTORY HELPERS
+========================================= */
+
+function normalizeHistory(data) {
+
+    if (Array.isArray(data)) return data;
+
+    if (data && typeof data === "object") {
+
+        return data.history ||
+            data.emailHistory ||
+            data.records ||
+            data.items ||
+            data.data ||
+            [];
+    }
+
+    return [];
+}
+
+function getHistoryValue(item, keys, fallback = "-") {
+
+    for (const key of keys) {
+
+        if (item[key] !== undefined && item[key] !== null) {
+            return item[key];
+        }
+    }
+
+    return fallback;
+}
+
+function getStatusClass(status) {
+
+    const normalized =
+        String(status || "").toLowerCase();
+
+    if (
+        normalized.includes("sent") ||
+        normalized.includes("success")
+    ) {
+        return "sent";
+    }
+
+    if (
+        normalized.includes("fail") ||
+        normalized.includes("error")
+    ) {
+        return "failed";
+    }
+
+    return "pending";
+}
+
+
+/* =========================================
+   LOAD EMAIL HISTORY
+========================================= */
+
+async function loadEmailHistory() {
+
+    const tbody =
+        document.getElementById("emailHistoryBody");
+
+    hideMessage("historyMessage");
+
+    tbody.innerHTML =
+        '<tr><td colspan="7" class="empty-row">Loading email history...</td></tr>';
+
+    const params = new URLSearchParams();
+
+    const date =
+        document.getElementById("historyDate").value;
+
+    const name =
+        document.getElementById("historyName").value.trim();
+
+    const type =
+        document.getElementById("historyType").value;
+
+    const status =
+        document.getElementById("historyStatus").value;
+
+    // Correct backend parameter names
+
+    if (date) {
+        params.append("fromDate", date);
+        params.append("toDate", date);
+    }
+
+    if (name) {
+        params.append("name", name);
+    }
+
+    if (type) {
+        params.append("emailType", type);
+    }
+
+    if (status) {
+        params.append("status", status);
+    }
+
+    const url =
+        EMAIL_HISTORY_API +
+        (params.toString() ? "?" + params.toString() : "");
+
+    try {
+
+        const result = await apiRequest(url);
+
+        const records = normalizeHistory(result);
+
+        if (!records.length) {
+
+            tbody.innerHTML =
+                '<tr><td colspan="7" class="empty-row">No email history found.</td></tr>';
+
+            return;
+        }
+
+        tbody.innerHTML = records.map((item, index) => {
+
+            const dateValue = getHistoryValue(item, [
+                "created_at",
+                "createdAt",
+                "sent_at",
+                "sentAt",
+                "date"
+            ]);
+
+            const recipientName = getHistoryValue(item, [
+                "recipient_name",
+                "recipientName",
+                "full_name",
+                "fullName",
+                "name"
+            ]);
+
+            const email = getHistoryValue(item, [
+                "recipient_email",
+                "recipientEmail",
+                "email"
+            ]);
+
+            const emailType = getHistoryValue(item, [
+                "email_type",
+                "emailType",
+                "type"
+            ]);
+
+            const subject = getHistoryValue(item, [
+                "subject",
+                "email_subject",
+                "emailSubject"
+            ]);
+
+            const statusValue = getHistoryValue(item, [
+                "status",
+                "email_status",
+                "emailStatus"
+            ]);
+
+            const statusClass =
+                getStatusClass(statusValue);
+
+            return `
+                <tr>
+                    <td>${index + 1}</td>
+
+                    <td>${escapeHtml(formatDate(dateValue))}</td>
+
+                    <td>${escapeHtml(recipientName)}</td>
+
+                    <td>${escapeHtml(email)}</td>
+
+                    <td>${escapeHtml(emailType)}</td>
+
+                    <td>${escapeHtml(subject)}</td>
+
+                    <td>
+                        <span class="table-status ${statusClass}">
+                            ${escapeHtml(statusValue)}
+                        </span>
+                    </td>
+                </tr>
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        tbody.innerHTML =
+            '<tr><td colspan="7" class="empty-row">Unable to load email history.</td></tr>';
+
+        showMessage(
+            "historyMessage",
+            error.message,
+            "error"
+        );
+    }
+}
+
+
+/* =========================================
+   CLEAR HISTORY FILTERS
+========================================= */
+
+function clearHistoryFilters() {
+
+    document.getElementById("historyDate").value = "";
+    document.getElementById("historyName").value = "";
+    document.getElementById("historyType").value = "";
+    document.getElementById("historyStatus").value = "";
+
+    loadEmailHistory();
+}
+
+
+/* =========================================
+   INITIAL PAGE LOAD
+========================================= */
+
+document.addEventListener("DOMContentLoaded", async function() {
+
+    updateSchedulePreview();
+
+    await loadEmailSettings();
+
+    await loadEmailRecipients();
+
+    await loadEmailHistory();
+
+});
+
+</script>
+
+</body>
+</html>

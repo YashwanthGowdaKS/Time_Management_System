@@ -10,16 +10,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --navy:#142b4a;
-    --navy-light:#1d3c63;
-    --blue:#3978f6;
-    --background:#f5f7fb;
-    --white:#fff;
-    --text:#24334b;
-    --muted:#8491a5;
-    --border:#e9edf4;
-    --green:#16a36a;
-    --red:#e34b55;
+    --bg:#171717;
+    --sidebar:#202020;
+    --card:#252525;
+    --card-light:#303030;
+    --gold:#d6ad60;
+    --gold-light:#f0cc83;
+    --white:#ffffff;
+    --muted:#a5a5a5;
+    --border:#3b3b3b;
+    --green:#35c58b;
+    --red:#ef7777;
 }
 
 * {
@@ -30,58 +31,80 @@
 }
 
 body {
-    background:var(--background);
-    color:var(--text);
+    background:var(--bg);
+    color:var(--white);
 }
 
-.layout {display:flex;min-height:100vh;}
+.layout {
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
 
 .sidebar {
     width:250px;
-    background:var(--navy);
+    background:var(--sidebar);
     color:white;
     padding:28px 17px;
     position:fixed;
-    top:0;bottom:0;left:0;
+    top:0;
+    bottom:0;
+    left:0;
     display:flex;
     flex-direction:column;
-    z-index:5;
+    z-index:10;
+    border-right:1px solid var(--border);
 }
 
 .brand {
     display:flex;
     align-items:center;
-    gap:12px;
-    padding:0 12px 38px;
+    gap:11px;
+    padding:0 8px;
+    margin-bottom:40px;
 }
 
 .brand-icon {
-    width:42px;height:42px;
-    background:linear-gradient(135deg,#4d8bff,#2863db);
-    border-radius:12px;
+    width:38px;
+    height:38px;
+    background:linear-gradient(135deg,#b28b4d,#e0bd78);
+    color:#202020;
+    border-radius:11px;
     display:grid;
     place-items:center;
-    font-size:22px;
+    font-size:20px;
     font-weight:800;
 }
 
-.brand h2 {font-size:20px;letter-spacing:-.5px;}
+.brand h2 {
+    color:var(--gold);
+    font-size:17px;
+    font-weight:800;
+    letter-spacing:-.3px;
+}
 
 .brand small {
     display:block;
-    color:#a9bad2;
-    font-size:10px;
-    margin-top:3px;
-    letter-spacing:1.5px;
+    color:#a5a5a5;
+    font-size:9px;
+    margin-top:4px;
+    letter-spacing:1.4px;
 }
 
 .menu-label {
-    color:#8297b4;
+    color:#888;
     font-size:10px;
     font-weight:700;
     letter-spacing:1.5px;
-    padding:0 13px;
-    margin-bottom:12px;
+    padding:0 12px;
+    margin-bottom:13px;
+}
+
+.nav-links {
+    display:flex;
+    flex-direction:column;
+    gap:7px;
 }
 
 .nav-link {
@@ -89,45 +112,57 @@ body {
     align-items:center;
     gap:13px;
     padding:13px 14px;
-    margin-bottom:7px;
     border-radius:9px;
     text-decoration:none;
-    color:#c4d0e1;
-    font-size:13px;
-    font-weight:500;
+    color:#bdbdbd;
+    font-size:12px;
+    font-weight:600;
     transition:.2s;
 }
 
-.nav-link:hover {background:rgba(255,255,255,.08);color:white;}
-.nav-link.active {background:#326bd2;color:white;}
-.nav-icon {width:22px;text-align:center;font-size:17px;}
+.nav-link:hover {
+    background:#33302a;
+    color:var(--gold-light);
+}
+
+.nav-link.active {
+    background:#3b3325;
+    color:var(--gold);
+    border-left:3px solid var(--gold);
+}
+
+.nav-icon {
+    width:20px;
+    text-align:center;
+    font-size:17px;
+}
 
 .sidebar-bottom {
     margin-top:auto;
-    border-top:1px solid rgba(255,255,255,.12);
-    padding:20px 10px 0;
+    border-top:1px solid var(--border);
+    padding-top:18px;
 }
 
-.admin-profile {display:flex;align-items:center;gap:10px;}
-
-.admin-avatar {
-    width:36px;height:36px;
-    border-radius:50%;
-    display:grid;
-    place-items:center;
-    background:#dceaff;
-    color:#2455a2;
-    font-weight:700;
+.logout {
+    color:#ef8888;
 }
 
-.admin-profile strong {font-size:12px;display:block;}
-.admin-profile small {color:#a9bad2;font-size:10px;}
+.logout:hover {
+    background:#3b2929;
+    color:#ffaaaa;
+}
 
-.main {margin-left:250px;width:calc(100% - 250px);}
+/* MAIN */
+
+.main {
+    margin-left:250px;
+    width:calc(100% - 250px);
+    min-height:100vh;
+}
 
 .top-header {
     height:75px;
-    background:white;
+    background:var(--sidebar);
     border-bottom:1px solid var(--border);
     padding:0 38px;
     display:flex;
@@ -135,19 +170,30 @@ body {
     justify-content:space-between;
 }
 
-.breadcrumb {font-size:12px;color:var(--muted);}
-.breadcrumb span {color:var(--text);font-weight:600;}
+.breadcrumb {
+    font-size:12px;
+    color:var(--muted);
+}
+
+.breadcrumb span {
+    color:var(--gold);
+    font-weight:600;
+}
 
 .header-badge {
-    background:#edf4ff;
-    color:#326bd2;
+    background:#3b3325;
+    color:var(--gold);
     padding:8px 13px;
     border-radius:20px;
-    font-size:11px;
+    font-size:10px;
     font-weight:700;
 }
 
-.content {padding:35px 38px;max-width:1500px;margin:auto;}
+.content {
+    padding:35px 38px;
+    max-width:1500px;
+    margin:auto;
+}
 
 .page-heading {
     display:flex;
@@ -158,30 +204,47 @@ body {
     margin-bottom:28px;
 }
 
-.page-heading h1 {font-size:25px;letter-spacing:-.8px;color:#1d2d45;}
-.page-heading p {color:var(--muted);font-size:12px;margin-top:8px;}
+.page-heading h1 {
+    font-size:23px;
+    font-weight:800;
+    color:white;
+}
+
+.page-heading p {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:8px;
+}
+
+/* BUTTONS */
 
 .add-btn {
-    background:linear-gradient(120deg,#4384ff,#2865df);
-    color:white;
-    padding:13px 20px;
-    border-radius:9px;
+    background:linear-gradient(135deg,#b28b4d,#d6ad60);
+    color:#171717;
+    padding:12px 18px;
+    border-radius:8px;
     border:none;
-    font-size:12px;
+    font-size:11px;
     font-weight:700;
     cursor:pointer;
 }
 
+.add-btn:hover {
+    background:var(--gold-light);
+}
+
+/* STATISTICS */
+
 .stats {
     display:grid;
     grid-template-columns:repeat(3,1fr);
-    gap:18px;
-    margin-bottom:28px;
+    gap:17px;
+    margin-bottom:25px;
 }
 
 .stat-card {
-    background:white;
-    padding:21px;
+    background:var(--card);
+    padding:20px;
     border:1px solid var(--border);
     border-radius:12px;
     display:flex;
@@ -189,30 +252,47 @@ body {
     align-items:center;
 }
 
-.stat-card p {font-size:11px;color:var(--muted);font-weight:600;}
-.stat-card h2 {font-size:27px;margin-top:9px;color:#24334b;}
-
-.stat-icon {
-    width:46px;height:46px;
-    display:grid;
-    place-items:center;
-    border-radius:12px;
-    font-size:21px;
+.stat-card p {
+    font-size:10px;
+    color:var(--muted);
+    font-weight:700;
 }
 
-.stat-blue {background:#edf4ff;color:#3978f6;}
-.stat-green {background:#e9f8f1;color:#16a36a;}
-.stat-purple {background:#f2edff;color:#8758dd;}
+.stat-card h2 {
+    font-size:25px;
+    margin-top:12px;
+    color:white;
+}
+
+.stat-icon {
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border-radius:10px;
+    font-size:19px;
+    background:#3b3325;
+    color:var(--gold);
+}
+
+.stat-blue,
+.stat-green,
+.stat-purple {
+    background:#3b3325;
+    color:var(--gold);
+}
+
+/* PANEL */
 
 .panel {
-    background:white;
+    background:var(--card);
     border:1px solid var(--border);
-    border-radius:13px;
+    border-radius:12px;
     overflow:hidden;
 }
 
 .panel-heading {
-    padding:23px 25px;
+    padding:21px 23px;
     display:flex;
     align-items:center;
     justify-content:space-between;
@@ -221,71 +301,140 @@ body {
     flex-wrap:wrap;
 }
 
-.panel-heading h3 {font-size:15px;}
-.panel-heading p {font-size:11px;color:var(--muted);margin-top:5px;}
+.panel-heading h3 {
+    font-size:14px;
+    color:white;
+}
+
+.panel-heading p {
+    font-size:10px;
+    color:var(--muted);
+    margin-top:5px;
+}
+
+/* FILTERS */
 
 .filters {
-    padding:18px 25px;
+    padding:17px 22px;
     display:flex;
     gap:12px;
     flex-wrap:wrap;
+    border-bottom:1px solid var(--border);
 }
 
-.search-box {position:relative;flex:1;min-width:220px;}
-.search-box span {position:absolute;left:13px;top:11px;color:#9aa6b8;}
+.search-box {
+    position:relative;
+    flex:1;
+    min-width:220px;
+}
 
-.filters input,.filters select {
+.search-box span {
+    position:absolute;
+    left:13px;
+    top:11px;
+    color:var(--gold);
+}
+
+.filters input,
+.filters select {
     width:100%;
-    height:40px;
-    border:1px solid #e4e9f1;
-    background:#fbfcfe;
-    border-radius:8px;
+    height:38px;
+    border:1px solid #484848;
+    background:var(--card-light);
+    border-radius:7px;
     outline:none;
-    color:var(--text);
+    color:white;
     font-size:11px;
     padding:0 13px;
 }
 
-.filters input {padding-left:36px;}
-.filters select {width:170px;cursor:pointer;}
-
-.filters input:focus,.filters select:focus,
-.form-group input:focus,.form-group select:focus {
-    border-color:#3978f6;
-    box-shadow:0 0 0 3px rgba(57,120,246,.09);
+.filters input {
+    padding-left:36px;
 }
 
-.table-wrap {overflow-x:auto;}
+.filters input::placeholder {
+    color:#999;
+}
 
-table {width:100%;border-collapse:collapse;min-width:900px;}
-thead {background:#f8faff;}
+.filters select {
+    width:165px;
+    cursor:pointer;
+}
+
+.filters input:focus,
+.filters select:focus,
+.form-group input:focus,
+.form-group select:focus {
+    border-color:var(--gold);
+    box-shadow:0 0 0 2px #d6ad6020;
+}
+
+/* IMPROVED MANAGER TABLE */
+
+.table-wrap {
+    width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+}
+
+table {
+    width:100%;
+    min-width:1175px;
+    table-layout:fixed;
+    border-collapse:collapse;
+}
+
+thead {
+    background:#303030;
+}
 
 th {
-    padding:14px 18px;
-    color:#8491a5;
+    padding:15px 12px;
+    color:var(--gold);
     text-transform:uppercase;
-    letter-spacing:.6px;
+    letter-spacing:.5px;
     font-size:9px;
-    font-weight:700;
+    font-weight:800;
     text-align:left;
+    white-space:nowrap;
 }
 
 td {
-    padding:15px 18px;
-    border-top:1px solid #f0f2f6;
-    font-size:11px;
-    color:#536177;
+    padding:17px 12px;
+    border-top:1px solid var(--border);
+    font-size:10px;
+    color:#d0d0d0;
+    vertical-align:middle;
 }
 
-tbody tr:hover {background:#fbfcff;}
+th:nth-child(1),td:nth-child(1) { width:105px; }
+th:nth-child(2),td:nth-child(2) { width:185px; }
+th:nth-child(3),td:nth-child(3) { width:205px; }
+th:nth-child(4),td:nth-child(4) { width:125px; }
+th:nth-child(5),td:nth-child(5) { width:145px; }
+th:nth-child(6),td:nth-child(6) { width:135px; }
+th:nth-child(7),td:nth-child(7) { width:105px; }
+th:nth-child(8),td:nth-child(8) { width:170px; }
 
-.manager-cell {display:flex;align-items:center;gap:11px;}
+tbody tr:hover {
+    background:#303030;
+}
+
+/* MANAGER DETAILS */
+
+.manager-cell {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+}
 
 .manager-avatar {
-    width:36px;height:36px;
-    border-radius:10px;
-    background:#e9f1ff;
-    color:#326bd2;
+    width:34px;
+    height:34px;
+    border-radius:9px;
+    background:#3b3325;
+    color:var(--gold);
     display:grid;
     place-items:center;
     font-weight:800;
@@ -293,90 +442,175 @@ tbody tr:hover {background:#fbfcff;}
     flex-shrink:0;
 }
 
-.manager-name {color:#263750;font-weight:700;font-size:11px;}
-.manager-sub {color:#9aa5b5;font-size:9px;margin-top:4px;}
+.manager-name {
+    color:white;
+    font-weight:700;
+    font-size:11px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+}
+
+.manager-sub {
+    color:var(--muted);
+    font-size:9px;
+    margin-top:4px;
+}
 
 .id-badge {
-    background:#f1f4f9;
-    color:#52637b;
+    display:inline-block;
+    background:#383838;
+    color:var(--gold);
     padding:6px 9px;
     border-radius:6px;
-    font-size:10px;
+    font-size:9px;
     font-weight:700;
+    white-space:nowrap;
 }
+
+/* ROLE BADGE */
 
 .role-badge {
-    background:#eef4ff;
-    color:#3971d6;
-    padding:6px 10px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:#3b3325;
+    color:var(--gold);
+    padding:7px 12px;
     border-radius:20px;
     font-size:9px;
     font-weight:700;
+    white-space:nowrap;
+    min-width:85px;
 }
 
-.status-badge {
-    padding:6px 10px;
-    border-radius:20px;
-    font-size:9px;
-    font-weight:700;
-}
-
-.status-active {background:#eaf8f0;color:#15935e;}
-.status-inactive {background:#fff0f0;color:#df515b;}
+/* TEAM SIZE BADGE */
 
 .team-badge {
-    background:#f2edff;
-    color:#8758dd;
-    padding:6px 10px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    background:#3b3325;
+    color:var(--gold);
+    padding:7px 12px;
     border-radius:20px;
-    font-size:10px;
+    font-size:9px;
     font-weight:700;
+    white-space:nowrap;
+    min-width:105px;
 }
 
-.actions {display:flex;align-items:center;gap:6px;}
+/* STATUS */
+
+.status-badge {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:7px 11px;
+    border-radius:20px;
+    font-size:9px;
+    font-weight:700;
+    white-space:nowrap;
+}
+
+.status-active {
+    background:#183d30;
+    color:var(--green);
+}
+
+.status-inactive {
+    background:#422727;
+    color:var(--red);
+}
+
+/* ACTIONS */
+
+.actions {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+}
 
 .action-btn {
-    min-width:30px;height:30px;
-    padding:0 8px;
-    border-radius:7px;
+    min-width:29px;
+    width:29px;
+    height:29px;
+    flex-shrink:0;
+    padding:0;
+    border-radius:6px;
     border:none;
     cursor:pointer;
     font-size:12px;
 }
 
-.action-btn:hover {transform:translateY(-2px);filter:brightness(.96);}
-.view {background:#eaf4ff;color:#2774db;}
-.edit {background:#fff4e5;color:#d28a21;}
-.delete {background:#fff0f0;color:#df515b;}
+.action-btn:hover {
+    transform:translateY(-2px);
+}
 
-.empty {text-align:center;padding:40px;color:#94a0b2;font-size:12px;}
+.view {
+    background:#303b45;
+    color:#91c6e8;
+}
+
+.edit {
+    background:#443822;
+    color:#e0bd78;
+}
+
+.delete {
+    background:#422727;
+    color:var(--red);
+}
+
+.empty {
+    text-align:center;
+    padding:40px;
+    color:var(--muted);
+    font-size:12px;
+}
 
 .panel-footer {
-    padding:16px 25px;
+    padding:16px 22px;
     border-top:1px solid var(--border);
     font-size:10px;
     color:var(--muted);
 }
+
+/* MESSAGE */
 
 #message {
     display:none;
     margin-bottom:18px;
     padding:12px 16px;
     border-radius:8px;
-    font-size:12px;
+    font-size:11px;
     font-weight:600;
 }
 
-#message.show {display:block;}
-#message.success {color:#137b4f;background:#eaf8f0;}
-#message.error {color:#c13e48;background:#fff0f0;}
+#message.show {
+    display:block;
+}
+
+#message.success {
+    color:var(--green);
+    background:#183d30;
+    border:1px solid #285c46;
+}
+
+#message.error {
+    color:var(--red);
+    background:#422727;
+    border:1px solid #633333;
+}
+
+/* MODALS */
 
 .modal {
     display:none;
     position:fixed;
     inset:0;
     z-index:20;
-    background:rgba(13,29,52,.55);
+    background:rgba(0,0,0,.78);
     backdrop-filter:blur(4px);
     justify-content:center;
     align-items:center;
@@ -384,60 +618,88 @@ tbody tr:hover {background:#fbfcff;}
 }
 
 .modal-content {
-    background:white;
+    background:var(--card);
+    border:1px solid #444;
     width:100%;
     max-width:480px;
     max-height:90vh;
     overflow-y:auto;
-    border-radius:15px;
+    border-radius:13px;
 }
 
 .modal-header {
-    background:#f7f9fd;
+    background:#303030;
     border-bottom:1px solid var(--border);
-    padding:22px 25px;
+    padding:21px 23px;
     display:flex;
     justify-content:space-between;
     align-items:center;
 }
 
-.modal-header h2 {font-size:17px;color:#24334b;}
-.modal-header p {font-size:10px;color:var(--muted);margin-top:5px;}
+.modal-header h2 {
+    font-size:16px;
+    color:white;
+}
+
+.modal-header p {
+    font-size:10px;
+    color:var(--muted);
+    margin-top:5px;
+}
 
 .close-btn {
     border:none;
-    background:#edf1f7;
-    color:#59677c;
-    width:30px;height:30px;
-    border-radius:8px;
-    font-size:17px;
+    background:#414141;
+    color:var(--gold);
+    width:30px;
+    height:30px;
+    border-radius:7px;
+    font-size:18px;
     cursor:pointer;
 }
 
-.modal-body {padding:25px;}
-.form-group {margin-bottom:17px;}
+.close-btn:hover {
+    background:#493d29;
+}
+
+.modal-body {
+    padding:23px;
+}
+
+.form-group {
+    margin-bottom:17px;
+}
 
 .form-group label {
     display:block;
-    font-size:11px;
+    font-size:10px;
     font-weight:700;
-    color:#48576e;
+    color:var(--gold);
     margin-bottom:8px;
 }
 
-.form-group input,.form-group select {
+.form-group input,
+.form-group select {
     width:100%;
-    height:43px;
+    height:40px;
     padding:0 12px;
-    border:1px solid #e1e7ef;
-    border-radius:8px;
+    border:1px solid #484848;
+    border-radius:7px;
     outline:none;
     font-size:11px;
-    color:#24334b;
-    background:white;
+    color:white;
+    background:var(--card-light);
 }
 
-.form-hint {color:#9aa5b5;font-size:9px;margin-top:6px;}
+.form-group input::placeholder {
+    color:#999;
+}
+
+.form-hint {
+    color:#999;
+    font-size:9px;
+    margin-top:6px;
+}
 
 .modal-actions {
     display:flex;
@@ -446,84 +708,118 @@ tbody tr:hover {background:#fbfcff;}
     padding-top:8px;
 }
 
-.save-btn,.cancel-btn {
-    padding:11px 19px;
+.save-btn,
+.cancel-btn {
+    padding:11px 17px;
     border:none;
-    border-radius:8px;
-    font-size:11px;
+    border-radius:7px;
+    font-size:10px;
     font-weight:700;
     cursor:pointer;
 }
 
-.save-btn {background:#3978f6;color:white;}
-.cancel-btn {background:#eef1f6;color:#536177;}
-.save-btn:hover {background:#2865df;}
+.save-btn {
+    background:linear-gradient(135deg,#b28b4d,#d6ad60);
+    color:#171717;
+}
+
+.save-btn:hover {
+    background:var(--gold-light);
+}
+
+.save-btn:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.cancel-btn {
+    background:#383838;
+    color:#d0d0d0;
+    border:1px solid #484848;
+}
+
+/* TEAM MODAL */
 
 .team-modal-content {
-    background:white;
+    background:var(--card);
+    border:1px solid #444;
     width:100%;
     max-width:700px;
     max-height:85vh;
     overflow-y:auto;
-    border-radius:15px;
+    border-radius:13px;
 }
 
-.team-table {min-width:550px;}
+.team-table {
+    min-width:550px;
+}
 
-/* PROFILE */
+/* PROFILE MODAL */
 
 .profile-modal-content {
-    background:white;
+    background:var(--card);
+    border:1px solid #444;
     width:100%;
     max-width:520px;
     max-height:90vh;
     overflow-y:auto;
-    border-radius:15px;
-    box-shadow:0 20px 70px rgba(0,0,0,.2);
+    border-radius:13px;
+    box-shadow:0 20px 70px rgba(0,0,0,.5);
 }
 
-.profile-body {padding:28px;}
+.profile-body {
+    padding:27px;
+}
 
 .profile-top {
     text-align:center;
-    padding-bottom:25px;
+    padding-bottom:24px;
     border-bottom:1px solid var(--border);
 }
 
 .profile-avatar {
-    width:75px;height:75px;
+    width:75px;
+    height:75px;
     margin:0 auto 14px;
-    border-radius:20px;
-    background:#e9f1ff;
-    color:#326bd2;
+    border-radius:18px;
+    background:#3b3325;
+    color:var(--gold);
     display:grid;
     place-items:center;
     font-size:25px;
     font-weight:800;
 }
 
-.profile-top h2 {font-size:19px;color:#24334b;}
-.profile-top p {font-size:11px;color:var(--muted);margin-top:6px;}
+.profile-top h2 {
+    font-size:19px;
+    color:white;
+}
+
+.profile-top p {
+    font-size:11px;
+    color:var(--muted);
+    margin-top:6px;
+}
 
 .profile-details {
     display:grid;
     grid-template-columns:1fr 1fr;
-    gap:15px;
-    padding:24px 0;
+    gap:13px;
+    padding:23px 0;
 }
 
 .profile-detail {
-    background:#f8faff;
-    border:1px solid var(--border);
+    background:#303030;
+    border:1px solid #444;
     border-radius:9px;
-    padding:14px;
+    padding:13px;
     min-width:0;
 }
 
 .profile-detail small {
     display:block;
     font-size:9px;
-    color:var(--muted);
+    color:var(--gold);
     font-weight:700;
     text-transform:uppercase;
     margin-bottom:8px;
@@ -531,8 +827,8 @@ tbody tr:hover {background:#fbfcff;}
 
 .profile-detail strong {
     display:block;
-    font-size:12px;
-    color:#263750;
+    font-size:11px;
+    color:white;
     overflow-wrap:anywhere;
 }
 
@@ -544,32 +840,75 @@ tbody tr:hover {background:#fbfcff;}
     padding-top:18px;
 }
 
+/* RESPONSIVE */
+
 @media(max-width:950px) {
-    .sidebar {width:210px;}
-    .main {margin-left:210px;width:calc(100% - 210px);}
-    .content {padding:28px 22px;}
-    .top-header {padding:0 22px;}
+    .sidebar { width:210px; }
+
+    .main {
+        margin-left:210px;
+        width:calc(100% - 210px);
+    }
+
+    .content { padding:28px 22px; }
+
+    .top-header { padding:0 22px; }
 }
 
 @media(max-width:650px) {
-    .sidebar {width:65px;padding:20px 8px;}
-    .brand {padding:0 3px 30px;}
-    .brand h2,.brand small,.menu-label,.nav-text,
-    .admin-profile>div:last-child {display:none;}
-    .brand-icon {width:44px;height:44px;}
-    .nav-link {justify-content:center;padding:13px 5px;}
-    .nav-icon {font-size:20px;}
-    .sidebar-bottom {padding:18px 2px 0;}
-    .admin-profile {justify-content:center;}
-    .main {margin-left:65px;width:calc(100% - 65px);}
-    .top-header {height:62px;padding:0 14px;}
-    .content {padding:23px 13px;}
-    .page-heading h1 {font-size:21px;}
-    .stats {grid-template-columns:1fr;gap:10px;}
-    .filters select {width:100%;}
-    .panel-heading,.filters {padding:17px;}
-    .header-badge {font-size:9px;}
-    .profile-details {grid-template-columns:1fr;}
+    .sidebar {
+        width:65px;
+        padding:22px 8px;
+    }
+
+    .brand {
+        justify-content:center;
+        padding:0;
+        margin-bottom:35px;
+    }
+
+    .brand>div:last-child,
+    .menu-label,
+    .nav-text {
+        display:none;
+    }
+
+    .brand-icon {
+        width:38px;
+        height:38px;
+    }
+
+    .nav-link {
+        justify-content:center;
+        padding:13px 5px;
+    }
+
+    .nav-icon { font-size:19px; }
+
+    .main {
+        margin-left:65px;
+        width:calc(100% - 65px);
+    }
+
+    .top-header {
+        height:62px;
+        padding:0 14px;
+    }
+
+    .content { padding:23px 13px; }
+
+    .page-heading h1 { font-size:20px; }
+
+    .stats {
+        grid-template-columns:1fr;
+        gap:10px;
+    }
+
+    .filters select { width:100%; }
+
+    .filters { padding:14px; }
+
+    .profile-details { grid-template-columns:1fr; }
 }
 </style>
 </head>
@@ -578,7 +917,9 @@ tbody tr:hover {background:#fbfcff;}
 
 <div class="layout">
 
+<!-- SIDEBAR -->
 <aside class="sidebar">
+
     <div class="brand">
         <div class="brand-icon">W</div>
         <div>
@@ -589,52 +930,58 @@ tbody tr:hover {background:#fbfcff;}
 
     <div class="menu-label">MAIN MENU</div>
 
-    <a href="index.html" class="nav-link">
-        <span class="nav-icon">▦</span>
-        <span class="nav-text">Dashboard</span>
-    </a>
+    <nav class="nav-links">
 
-    <a href="employees.html" class="nav-link">
-        <span class="nav-icon">♙</span>
-        <span class="nav-text">Manage Employees</span>
-    </a>
+        <a href="index.html" class="nav-link">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Dashboard</span>
+        </a>
 
-    <a href="managers.html" class="nav-link active">
-        <span class="nav-icon">♟</span>
-        <span class="nav-text">Manage Managers</span>
-    </a>
+        <a href="employees.html" class="nav-link">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Manage Employees</span>
+        </a>
 
-    <a href="tasks.html" class="nav-link">
-        <span class="nav-icon">▤</span>
-        <span class="nav-text">Manage Tasks</span>
-    </a>
+        <a href="managers.html" class="nav-link active">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Manage Managers</span>
+        </a>
 
-    <a href="departments.html" class="nav-link">
-        <span class="nav-icon">▥</span>
-        <span class="nav-text">Manage Departments</span>
-    </a>
+        <a href="announcements.html" class="nav-link">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Company Announcements</span>
+        </a>
 
-    <a href="reports.html" class="nav-link">
-        <span class="nav-icon">▧</span>
-        <span class="nav-text">Work-Hour Reports</span>
-    </a>
+        <a href="visualisation.html" class="nav-link">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Analytics</span>
+        </a>
+
+        <a href="settings.html" class="nav-link">
+            <span class="nav-icon"></span>
+            <span class="nav-text">Settings</span>
+        </a>
+
+    </nav>
 
     <div class="sidebar-bottom">
-        <div class="admin-profile">
-            <div class="admin-avatar">A</div>
-            <div>
-                <strong>Administrator</strong>
-                <small>System Admin</small>
-            </div>
-        </div>
+        <a href="#" class="nav-link logout" onclick="logout();return false;">
+            <span class="nav-icon">⇥</span>
+            <span class="nav-text">Logout</span>
+        </a>
     </div>
+
 </aside>
+
+<!-- MAIN CONTENT -->
 
 <main class="main">
 
 <header class="top-header">
-    <div class="breadcrumb">Workspace &nbsp; / &nbsp; <span>Managers</span></div>
-    <span class="header-badge">● Admin Panel</span>
+    <div class="breadcrumb">
+        Workspace &nbsp; / &nbsp; <span>Managers</span>
+    </div>
+    <span class="header-badge">ADMIN PANEL</span>
 </header>
 
 <section class="content">
@@ -646,13 +993,16 @@ tbody tr:hover {background:#fbfcff;}
         </div>
 
         <button class="add-btn" onclick="openAddModal()">
-            ＋ &nbsp; Add New Manager
+            + Add New Manager
         </button>
     </div>
 
     <div id="message"></div>
 
+    <!-- STATISTICS -->
+
     <div class="stats">
+
         <div class="stat-card">
             <div>
                 <p>TOTAL MANAGERS</p>
@@ -676,9 +1026,13 @@ tbody tr:hover {background:#fbfcff;}
             </div>
             <div class="stat-icon stat-purple">♙</div>
         </div>
+
     </div>
 
+    <!-- MANAGERS TABLE -->
+
     <div class="panel">
+
         <div class="panel-heading">
             <div>
                 <h3>All Managers</h3>
@@ -687,9 +1041,12 @@ tbody tr:hover {background:#fbfcff;}
         </div>
 
         <div class="filters">
+
             <div class="search-box">
                 <span>⌕</span>
-                <input type="text" id="search"
+                <input
+                    type="text"
+                    id="search"
                     placeholder="Search managers by name or email..."
                     oninput="renderManagers()">
             </div>
@@ -709,9 +1066,11 @@ tbody tr:hover {background:#fbfcff;}
             <select id="departmentFilter" onchange="renderManagers()">
                 <option value="">All Departments</option>
             </select>
+
         </div>
 
         <div class="table-wrap">
+
             <table>
                 <thead>
                     <tr>
@@ -732,11 +1091,13 @@ tbody tr:hover {background:#fbfcff;}
                     </tr>
                 </tbody>
             </table>
+
         </div>
 
         <div class="panel-footer" id="managerCount">
             Loading manager records...
         </div>
+
     </div>
 
 </section>
@@ -746,6 +1107,7 @@ tbody tr:hover {background:#fbfcff;}
 <!-- ADD / EDIT MANAGER MODAL -->
 
 <div class="modal" id="managerModal">
+
     <div class="modal-content">
 
         <div class="modal-header">
@@ -753,10 +1115,12 @@ tbody tr:hover {background:#fbfcff;}
                 <h2 id="modalTitle">Add New Manager</h2>
                 <p>Enter the manager details below.</p>
             </div>
+
             <button class="close-btn" type="button" onclick="closeModal()">×</button>
         </div>
 
         <div class="modal-body">
+
             <form id="managerForm">
 
                 <input type="hidden" id="managerId">
@@ -811,6 +1175,7 @@ tbody tr:hover {background:#fbfcff;}
                 </div>
 
             </form>
+
         </div>
     </div>
 </div>
@@ -818,6 +1183,7 @@ tbody tr:hover {background:#fbfcff;}
 <!-- VIEW PROFILE MODAL -->
 
 <div class="modal" id="profileModal">
+
     <div class="profile-modal-content">
 
         <div class="modal-header">
@@ -825,6 +1191,7 @@ tbody tr:hover {background:#fbfcff;}
                 <h2>Manager Profile</h2>
                 <p>Manager account information</p>
             </div>
+
             <button class="close-btn" type="button" onclick="closeProfileModal()">×</button>
         </div>
 
@@ -884,6 +1251,7 @@ tbody tr:hover {background:#fbfcff;}
 <!-- VIEW TEAM MODAL -->
 
 <div class="modal" id="teamModal">
+
     <div class="team-modal-content">
 
         <div class="modal-header">
@@ -891,10 +1259,12 @@ tbody tr:hover {background:#fbfcff;}
                 <h2 id="teamTitle">Manager Team</h2>
                 <p>Employees assigned to this manager.</p>
             </div>
+
             <button class="close-btn" type="button" onclick="closeTeamModal()">×</button>
         </div>
 
         <div class="table-wrap">
+
             <table class="team-table">
                 <thead>
                     <tr>
@@ -912,13 +1282,16 @@ tbody tr:hover {background:#fbfcff;}
                     </tr>
                 </tbody>
             </table>
+
         </div>
 
         <div class="panel-footer" id="teamCount"></div>
+
     </div>
 </div>
 
 <script>
+
 const API = "/api/AdminManagers";
 const DEPARTMENT_API = "/api/AdminEmployees/departments";
 
@@ -929,10 +1302,31 @@ const token =
     sessionStorage.getItem("authToken") ||
     localStorage.getItem("authToken");
 
+/* LOGOUT */
+
+function logout() {
+
+    sessionStorage.removeItem("authToken");
+    sessionStorage.removeItem("userRole");
+    sessionStorage.removeItem("userName");
+    sessionStorage.removeItem("userId");
+
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("userName");
+    localStorage.removeItem("userId");
+
+    window.location.href = "../login.html";
+}
+
+/* TOKEN CHECK */
+
 if (!token) {
     alert("Please login as Admin.");
     window.location.href = "../login.html";
 }
+
+/* API HEADERS */
 
 function headers() {
     return {
@@ -941,7 +1335,10 @@ function headers() {
     };
 }
 
+/* API REQUEST */
+
 async function apiRequest(url, options = {}) {
+
     const response = await fetch(url, {
         ...options,
         headers: {
@@ -955,6 +1352,7 @@ async function apiRequest(url, options = {}) {
     }
 
     const text = await response.text();
+
     let result = null;
 
     if (text) {
@@ -966,6 +1364,7 @@ async function apiRequest(url, options = {}) {
     }
 
     if (!response.ok) {
+
         let message = result?.message;
 
         if (!message && result?.errors) {
@@ -985,6 +1384,7 @@ async function apiRequest(url, options = {}) {
 /* LOAD DEPARTMENTS */
 
 async function loadDepartments() {
+
     departments = await apiRequest(DEPARTMENT_API);
 
     const filter = document.getElementById("departmentFilter");
@@ -1002,12 +1402,19 @@ async function loadDepartments() {
 /* LOAD MANAGERS */
 
 async function loadManagers() {
+
     try {
+
         await loadDepartments();
+
         managers = await apiRequest(API);
+
         renderManagers();
+
     } catch (error) {
+
         showMessage(error.message, true);
+
         document.getElementById("managerTable").innerHTML =
             `<tr><td colspan="8" class="empty">${escapeHtml(error.message)}</td></tr>`;
     }
@@ -1016,12 +1423,14 @@ async function loadManagers() {
 /* RENDER MANAGER TABLE */
 
 function renderManagers() {
+
     const search = document.getElementById("search").value.toLowerCase().trim();
     const role = document.getElementById("roleFilter").value;
     const status = document.getElementById("statusFilter").value;
     const department = document.getElementById("departmentFilter").value;
 
     const filtered = managers.filter(m => {
+
         const matchesSearch =
             (m.fullName || "").toLowerCase().includes(search) ||
             (m.email || "").toLowerCase().includes(search);
@@ -1059,6 +1468,7 @@ function renderManagers() {
     }
 
     tbody.innerHTML = filtered.map(m => {
+
         const initials = (m.fullName || "M")
             .split(/\s+/)
             .filter(Boolean)
@@ -1070,7 +1480,10 @@ function renderManagers() {
 
         return `
         <tr>
-            <td><span class="id-badge">#MGR-${escapeHtml(m.userId)}</span></td>
+
+            <td>
+                <span class="id-badge">#MGR-${escapeHtml(m.userId)}</span>
+            </td>
 
             <td>
                 <div class="manager-cell">
@@ -1127,18 +1540,22 @@ function renderManagers() {
 
                 </div>
             </td>
+
         </tr>
         `;
+
     }).join("");
 }
 
 /* ADD MANAGER */
 
 function openAddModal() {
+
     document.getElementById("managerForm").reset();
     document.getElementById("managerId").value = "";
 
     const password = document.getElementById("password");
+
     password.value = "";
     password.required = true;
 
@@ -1147,6 +1564,7 @@ function openAddModal() {
 
     document.getElementById("modalTitle").textContent = "Add New Manager";
     document.getElementById("saveButton").textContent = "Create Manager";
+
     document.getElementById("statusGroup").style.display = "none";
 
     document.getElementById("managerModal").style.display = "flex";
@@ -1155,7 +1573,9 @@ function openAddModal() {
 /* EDIT MANAGER */
 
 function editManager(id) {
+
     const manager = managers.find(m => Number(m.userId) === Number(id));
+
     if (!manager) return;
 
     document.getElementById("managerId").value = manager.userId;
@@ -1165,6 +1585,7 @@ function editManager(id) {
     document.getElementById("departmentId").value = manager.departmentId ?? "";
 
     const password = document.getElementById("password");
+
     password.value = "";
     password.required = false;
 
@@ -1176,6 +1597,7 @@ function editManager(id) {
 
     document.getElementById("modalTitle").textContent = "Edit Manager Details";
     document.getElementById("saveButton").textContent = "Update Manager";
+
     document.getElementById("managerModal").style.display = "flex";
 }
 
@@ -1186,6 +1608,7 @@ function closeModal() {
 /* SAVE MANAGER */
 
 document.getElementById("managerForm").addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
     const id = document.getElementById("managerId").value;
@@ -1207,10 +1630,15 @@ document.getElementById("managerForm").addEventListener("submit", async function
     let method = "POST";
 
     if (id) {
+
         method = "PUT";
         url = API + "/" + id;
-        data.isActive = document.getElementById("isActive").value === "true";
+
+        data.isActive =
+            document.getElementById("isActive").value === "true";
+
     } else {
+
         data.password = document.getElementById("password").value;
 
         if (data.password.length < 8) {
@@ -1220,49 +1648,77 @@ document.getElementById("managerForm").addEventListener("submit", async function
     }
 
     const saveButton = document.getElementById("saveButton");
+
     saveButton.disabled = true;
     saveButton.textContent = "Saving...";
 
     try {
+
         await apiRequest(url, {
             method,
             body: JSON.stringify(data)
         });
 
         closeModal();
-        showMessage(id ? "Manager updated successfully." : "Manager created successfully.");
+
+        showMessage(
+            id
+                ? "Manager updated successfully."
+                : "Manager created successfully."
+        );
 
         managers = await apiRequest(API);
+
         renderManagers();
 
     } catch (error) {
+
         showMessage(error.message, true);
+
     } finally {
+
         saveButton.disabled = false;
-        saveButton.textContent = id ? "Update Manager" : "Create Manager";
+
+        saveButton.textContent = id
+            ? "Update Manager"
+            : "Create Manager";
     }
 });
 
 /* ACTIVATE / DEACTIVATE MANAGER */
 
 async function toggleManagerStatus(id) {
+
     const manager = managers.find(m => Number(m.userId) === Number(id));
+
     if (!manager) return;
 
     if (manager.isActive) {
-        if (!confirm(`Deactivate ${manager.fullName}?\n\nTheir employee assignments and historical records will remain unchanged.`)) return;
+
+        if (!confirm(
+            `Deactivate ${manager.fullName}?\n\nTheir employee assignments and historical records will remain unchanged.`
+        )) return;
 
         try {
-            await apiRequest(API + "/" + id, {method:"DELETE"});
+
+            await apiRequest(API + "/" + id, {
+                method:"DELETE"
+            });
+
             showMessage("Manager deactivated successfully.");
+
         } catch (error) {
+
             showMessage(error.message, true);
             return;
         }
+
     } else {
+
         if (!confirm(`Reactivate ${manager.fullName}?`)) return;
 
         try {
+
             await apiRequest(API + "/" + id, {
                 method:"PUT",
                 body:JSON.stringify({
@@ -1273,17 +1729,23 @@ async function toggleManagerStatus(id) {
                     isActive:true
                 })
             });
+
             showMessage("Manager reactivated successfully.");
+
         } catch (error) {
+
             showMessage(error.message, true);
             return;
         }
     }
 
     try {
+
         managers = await apiRequest(API);
         renderManagers();
+
     } catch (error) {
+
         showMessage(error.message, true);
     }
 }
@@ -1291,6 +1753,7 @@ async function toggleManagerStatus(id) {
 /* VIEW MANAGER PROFILE */
 
 function viewProfile(id) {
+
     const manager = managers.find(m => Number(m.userId) === Number(id));
 
     if (!manager) {
@@ -1306,18 +1769,27 @@ function viewProfile(id) {
         .join("");
 
     document.getElementById("profileAvatar").textContent = initials;
+
     document.getElementById("profileName").textContent =
         manager.fullName || "Not Available";
 
-    const roleName = manager.role === "Manager1" ? "Manager 1" : "Manager 2";
+    const roleName =
+        manager.role === "Manager1" ? "Manager 1" : "Manager 2";
 
     document.getElementById("profileRole").textContent = roleName;
-    document.getElementById("profileId").textContent = "MGR-" + manager.userId;
+
+    document.getElementById("profileId").textContent =
+        "MGR-" + manager.userId;
+
     document.getElementById("profileEmail").textContent =
         manager.email || "Not Available";
+
     document.getElementById("profileDepartment").textContent =
         manager.departmentName || "Not Assigned";
-    document.getElementById("profileManagerType").textContent = roleName;
+
+    document.getElementById("profileManagerType").textContent =
+        roleName;
+
     document.getElementById("profileTeamSize").textContent =
         Number(manager.teamSize || 0) + " Employees";
 
@@ -1328,7 +1800,9 @@ function viewProfile(id) {
     document.getElementById("profileCreated").textContent = created;
 
     const status = document.getElementById("profileStatus");
+
     status.textContent = manager.isActive ? "Active" : "Inactive";
+
     status.className = manager.isActive
         ? "status-badge status-active"
         : "status-badge status-inactive";
@@ -1348,7 +1822,9 @@ function closeProfileModal() {
 /* VIEW MANAGER TEAM */
 
 async function viewTeam(id) {
+
     const manager = managers.find(m => Number(m.userId) === Number(id));
+
     if (!manager) return;
 
     document.getElementById("teamTitle").textContent =
@@ -1358,22 +1834,36 @@ async function viewTeam(id) {
         `<tr><td colspan="5" class="empty">Loading team...</td></tr>`;
 
     document.getElementById("teamCount").textContent = "";
+
     document.getElementById("teamModal").style.display = "flex";
 
     try {
+
         const team = await apiRequest(API + "/" + id + "/team");
+
         const tbody = document.getElementById("teamTable");
 
         if (!Array.isArray(team) || team.length === 0) {
+
             tbody.innerHTML =
                 `<tr><td colspan="5" class="empty">No employees assigned to this manager.</td></tr>`;
+
         } else {
+
             tbody.innerHTML = team.map(e => `
+
                 <tr>
-                    <td><span class="id-badge">#EMP-${escapeHtml(e.userId)}</span></td>
+
+                    <td>
+                        <span class="id-badge">#EMP-${escapeHtml(e.userId)}</span>
+                    </td>
+
                     <td>${escapeHtml(e.fullName)}</td>
+
                     <td>${escapeHtml(e.email)}</td>
+
                     <td>${escapeHtml(e.departmentName || "Not Assigned")}</td>
+
                     <td>
                         <span class="status-badge ${
                             e.isActive ? "status-active" : "status-inactive"
@@ -1381,7 +1871,9 @@ async function viewTeam(id) {
                             ${e.isActive ? "Active" : "Inactive"}
                         </span>
                     </td>
+
                 </tr>
+
             `).join("");
         }
 
@@ -1389,6 +1881,7 @@ async function viewTeam(id) {
             `Total assigned employees: ${Array.isArray(team) ? team.length : 0}`;
 
     } catch (error) {
+
         document.getElementById("teamTable").innerHTML =
             `<tr><td colspan="5" class="empty">${escapeHtml(error.message)}</td></tr>`;
     }
@@ -1401,15 +1894,23 @@ function closeTeamModal() {
 /* MESSAGES */
 
 function showMessage(message, isError = false) {
+
     const element = document.getElementById("message");
+
     element.textContent = message;
+
     element.className = "show " + (isError ? "error" : "success");
-    window.scrollTo({top:0,behavior:"smooth"});
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
 }
 
 /* HTML SECURITY */
 
 function escapeHtml(value) {
+
     return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&":"&amp;",
         "<":"&lt;",
@@ -1435,7 +1936,9 @@ document.getElementById("profileModal").addEventListener("click", function(event
 
 /* INITIAL LOAD */
 
-loadManagers();
+if (token) {
+    loadManagers();
+}
 
 </script>
 

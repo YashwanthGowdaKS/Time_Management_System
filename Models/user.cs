@@ -9,8 +9,7 @@ namespace TimeManagementSystem.Models
     {
         [Key]
         [Column("user_id")]
-        public int UserId { get; set; }
-
+        public int UserId { get; set; } 
         [Required]
         [Column("full_name")]
         public string FullName { get; set; } = string.Empty;

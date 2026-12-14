@@ -28,7 +28,7 @@ namespace TimeManagementSystem.Models
         public string? Notes { get; set; }
 
         [Column("status")]
-        public string Status { get; set; } = "Pending";
+        public string Status { get; set; } = "Saved";
 
         [Column("approved_by")]
         public int? ApprovedBy { get; set; }

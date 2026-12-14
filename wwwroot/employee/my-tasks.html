@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Tasks | WorkTrack</title>
+<style>
+:root {
+    --navy:#14243d; --primary:#526df5; --bg:#f5f7fc;
+    --text:#202d43; --muted:#8994a8; --border:#e9edf5;
+    --green:#159968; --orange:#d99124; --red:#dc5555;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Segoe UI',Arial,sans-serif; background:var(--bg); color:var(--text); }
+.layout { display:flex; min-height:100vh; }
+.sidebar {
+    width:245px; background:var(--navy); color:white; padding:28px 17px;
+    display:flex; flex-direction:column; flex-shrink:0;
+}
+.brand { font-size:23px; font-weight:800; padding:0 13px 35px; }
+.brand span { color:#8295ff; }
+.menu-label { color:#8290a9; font-size:10px; font-weight:700; letter-spacing:1.4px; padding:10px 13px; }
+.nav-link {
+    display:flex; gap:13px; padding:13px; margin-bottom:6px;
+    border-radius:9px; color:#bdc8da; text-decoration:none; font-size:13px;
+}
+.nav-link:hover,.nav-link.active { background:#293d5d; color:white; }
+.nav-link.active { border-left:3px solid #8295ff; }
+.sidebar-bottom { margin-top:auto; padding:15px 12px; border-top:1px solid #34445d; color:#aebbd0; font-size:11px; line-height:1.8; }
+.main { flex:1; min-width:0; padding:35px 40px; }
+.topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:30px; }
+.page-title h1 { font-size:27px; margin-bottom:7px; }
+.page-title p { color:var(--muted); font-size:13px; }
+.actions { display:flex; gap:10px; }
+.btn { padding:11px 17px; border-radius:9px; border:1px solid var(--border); font-size:12px; font-weight:700; cursor:pointer; background:white; color:var(--text); }
+.btn-primary { background:var(--primary); color:white; border-color:var(--primary); }
+.welcome {
+    background:linear-gradient(115deg,#344fc4,#657bf5); padding:25px 28px;
+    border-radius:15px; color:white; margin-bottom:25px;
+    display:flex; justify-content:space-between; align-items:center; gap:15px;
+}
+.welcome h2 { font-size:20px; margin-bottom:8px; }
+.welcome p { font-size:12px; color:#e1e7ff; }
+.welcome-icon { font-size:48px; }
+.summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:17px; margin-bottom:30px; }
+.summary-card { background:white; border:1px solid var(--border); padding:20px; border-radius:13px; }
+.summary-label { font-size:12px; color:var(--muted); font-weight:600; }
+.summary-number { font-size:29px; font-weight:800; margin-top:15px; }
+.summary-note { font-size:10px; color:var(--muted); margin-top:5px; }
+.message { display:none; padding:13px 16px; border-radius:9px; margin-bottom:20px; font-size:12px; }
+.message.success { display:block; background:#e6f8f0; color:#128357; }
+.message.error { display:block; background:#fff0f0; color:#d34444; }
+.message.info { display:block; background:#edf0ff; color:#526df5; }
+.section-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:18px; }
+.section-header h2 { font-size:18px; margin-bottom:5px; }
+.section-header p { color:var(--muted); font-size:11px; }
+.filters { display:flex; gap:10px; flex-wrap:wrap; }
+.search-box,.filter-select { border:1px solid var(--border); border-radius:8px; padding:10px 13px; background:white; font-size:12px; }
+.search-box { width:220px; }
+.task-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.task-card { background:white; border:1px solid var(--border); border-radius:13px; padding:22px; box-shadow:0 3px 12px rgba(30,50,90,.025); }
+.task-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px; }
+.task-number { color:var(--primary); font-size:10px; font-weight:800; margin-bottom:8px; }
+.task-title { font-size:16px; font-weight:750; line-height:1.5; }
+.task-description { color:#758198; font-size:12px; line-height:1.8; margin-bottom:18px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.status { display:inline-block; border-radius:20px; padding:7px 11px; font-size:10px; font-weight:750; white-space:nowrap; }
+.status-pending { background:#fff3dd; color:#b57916; }
+.status-progress { background:#edf0ff; color:#526df5; }
+.status-completed { background:#e4f8ed; color:#168653; }
+.task-info { display:grid; grid-template-columns:1fr 1fr; gap:13px; border-top:1px solid var(--border); padding-top:16px; }
+.info-label { color:var(--muted); font-size:10px; margin-bottom:6px; }
+.info-value { color:var(--text); font-size:11px; font-weight:700; }
+.approval-row { margin-top:15px; padding:11px; border-radius:8px; background:#f7f8fc; font-size:11px; display:flex; justify-content:space-between; gap:8px; }
+.approval-status { font-weight:750; }
+.approval-pending { color:var(--orange); }
+.approval-approved { color:var(--green); }
+.approval-rejected { color:var(--red); }
+.remarks { margin-top:10px; padding:11px; background:#fff8e9; color:#886322; border-radius:8px; font-size:11px; line-height:1.6; overflow-wrap:anywhere; }
+
+/* Manager reference attachments */
+.manager-attachments {
+    margin-top: 16px;
+    padding: 14px;
+    background: #f3f6ff;
+    border: 1px solid #dce5ff;
+    border-radius: 9px;
+}
+.manager-attachments h4 {
+    font-size: 12px;
+    margin-bottom: 10px;
+    color: #263b68;
+}
+.manager-file {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    background: white;
+    border: 1px solid #e5eaf5;
+    border-radius: 8px;
+    margin-top: 8px;
+}
+.manager-file-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+    font-weight: 650;
+    color: #34445d;
+}
+.manager-file-size {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    color: #8994a8;
+}
+.manager-file-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+}
+.manager-file-actions button {
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.manager-view-btn { background: #edf0ff; color: #526df5; }
+.manager-download-btn { background: #159968; color: white; }
+.manager-loading, .manager-empty, .manager-error {
+    font-size: 11px;
+    padding: 8px 0;
+    color: #8994a8;
+}
+.manager-error { color: #dc5555; }
+
+.upload-area { margin-top:16px; padding:13px; border:1px dashed #cbd4e5; border-radius:9px; background:#fafbff; }
+.upload-heading { display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700; margin-bottom:6px; }
+.optional-tag { margin-left:auto; color:#168653; background:#e6f8f0; padding:4px 7px; border-radius:20px; font-size:9px; font-weight:700; }
+.upload-help { color:var(--muted); font-size:10px; line-height:1.6; margin-bottom:10px; }
+.file-input { display:block; width:100%; font-size:11px; color:#59677d; }
+.file-input::file-selector-button { border:1px solid #dce2ed; border-radius:7px; background:white; padding:8px 10px; margin-right:9px; color:#34445d; font-weight:700; cursor:pointer; }
+.selected-files { margin-top:10px; display:flex; flex-direction:column; gap:7px; }
+.selected-file-item {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:8px 9px; background:white; border:1px solid var(--border);
+    border-radius:7px; font-size:10px;
+}
+.selected-file-name { min-width:0; color:#526df5; overflow-wrap:anywhere; line-height:1.5; }
+.remove-file-btn {
+    flex:0 0 auto; width:25px; height:25px; border:0; border-radius:50%;
+    background:#fee2e2; color:#b91c1c; font-size:16px; font-weight:800;
+    line-height:1; cursor:pointer;
+}
+.remove-file-btn:hover { background:#fecaca; }
+.no-selected-files { color:var(--muted); font-size:10px; }
+.complete-btn { width:100%; margin-top:13px; padding:12px; border:0; border-radius:8px; background:var(--green); color:white; font-size:12px; font-weight:750; cursor:pointer; }
+.complete-btn:hover { opacity:.9; }
+.complete-btn:disabled { background:#aab4c1; cursor:not-allowed; }
+.empty-state { background:white; border:1px solid var(--border); border-radius:13px; padding:55px 20px; text-align:center; grid-column:1/-1; }
+.empty-state h3 { font-size:16px; margin-bottom:8px; }
+.empty-state p { color:var(--muted); font-size:12px; }
+.footer { text-align:center; font-size:10px; color:#a0a9ba; margin-top:35px; }
+@media(max-width:1050px) { .summary { grid-template-columns:repeat(2,1fr); } .task-list { grid-template-columns:1fr; } }
+@media(max-width:700px) {
+    .sidebar { width:65px; padding:20px 7px; }
+    .brand { font-size:13px; padding:10px 3px 30px; text-align:center; }
+    .menu-label,.nav-text,.sidebar-bottom { display:none; }
+    .nav-link { justify-content:center; padding:14px 5px; }
+    .main { padding:22px 15px; }
+    .page-title h1 { font-size:21px; }
+    .search-box { width:100%; }
+    .filters { width:100%; }
+    .filter-select { flex:1; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">Work<span>Track</span></div>
+        <div class="menu-label">WORKSPACE</div>
+        <a href="/employee/index.html" class="nav-link"><span>⌂</span><span class="nav-text">Dashboard</span></a>
+        <a href="/employee/my-tasks.html" class="nav-link active"><span>▤</span><span class="nav-text">My Tasks</span></a>
+        <a href="/employee/notifications.html" class="nav-link"><span>♧</span><span class="nav-text">Notifications</span></a>
+        <a href="/employee/my-report.html" class="nav-link"><span>▥</span><span class="nav-text">My Reports</span></a>
+        <div class="sidebar-bottom">WorkTrack Employee Portal<br>© 2026 All rights reserved</div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="page-title">
+                <h1>My Assigned Tasks</h1>
+                <p>Manage your work and track your progress.</p>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="loadTasks()">↻ Refresh</button>
+                <button class="btn" onclick="location.href='/employee/index.html'">← Dashboard</button>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <h2>Welcome to your workspace! 👋</h2>
+                <p>Complete your tasks and submit them for manager approval. Attachments are optional.</p>
+            </div>
+            <div class="welcome-icon">📋</div>
+        </section>
+
+        <div id="message" class="message"></div>
+
+        <section class="summary">
+            <div class="summary-card"><div class="summary-label">Total Tasks</div><div class="summary-number" id="totalTasks">0</div><div class="summary-note">Tasks assigned to you</div></div>
+            <div class="summary-card"><div class="summary-label">Pending</div><div class="summary-number" id="pendingTasks">0</div><div class="summary-note">Tasks awaiting completion</div></div>
+            <div class="summary-card"><div class="summary-label">In Progress</div><div class="summary-number" id="progressTasks">0</div><div class="summary-note">Tasks currently underway</div></div>
+            <div class="summary-card"><div class="summary-label">Completed / Submitted</div><div class="summary-number" id="completedTasks">0</div><div class="summary-note">Tasks submitted to manager</div></div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <div><h2>My Tasks</h2><p>Rejected tasks can be corrected and resubmitted.</p></div>
+                <div class="filters">
+                    <input type="text" id="searchInput" class="search-box" placeholder="Search tasks..." oninput="renderTasks()">
+                    <select id="statusFilter" class="filter-select" onchange="renderTasks()">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="in progress">In Progress</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+            <div id="taskList" class="task-list">
+                <div class="empty-state"><h3>Loading tasks...</h3><p>Please wait.</p></div>
+            </div>
+        </section>
+        <footer class="footer">© 2026 WorkTrack | Employee Time Management System</footer>
+    </main>
+</div>
+
+<script>
+const token = localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
+let allTasks = [];
+const managerAttachmentsCache = new Map();
+const managerAttachmentsLoading = new Set();
+
+const MAX_FILE_COUNT = 5;
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".doc", ".docx", ".xls", ".xlsx", ".txt"];
+function showMessage(message,type) {
+    const box = document.getElementById("message");
+    box.textContent = message;
+    box.className = "message " + type;
+}
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g,c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    })[c]);
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return escapeHtml(value);
+    return date.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+}
+
+function getTaskStatus(task) {
+    return String(task.taskStatus || task.status || "Pending");
+}
+
+function getApprovalStatus(task) {
+    return String(task.approvalStatus || "Pending");
+}
+
+function getStatusClass(status) {
+    const s = String(status).toLowerCase();
+    if (s === "completed") return "status-completed";
+    if (s === "in progress") return "status-progress";
+    return "status-pending";
+}
+
+function getApprovalClass(status) {
+    const s = String(status).toLowerCase();
+    if (s === "approved") return "approval-approved";
+    if (s === "rejected") return "approval-rejected";
+    return "approval-pending";
+}
+
+function updateSummary(tasks) {
+    document.getElementById("totalTasks").textContent = tasks.length;
+    document.getElementById("pendingTasks").textContent =
+        tasks.filter(t => getTaskStatus(t).toLowerCase() === "pending").length;
+    document.getElementById("progressTasks").textContent =
+        tasks.filter(t => getTaskStatus(t).toLowerCase() === "in progress").length;
+    document.getElementById("completedTasks").textContent =
+        tasks.filter(t => getApprovalStatus(t).toLowerCase() === "approved" ||
+            getTaskStatus(t).toLowerCase() === "completed").length;
+}
+
+async function loadTasks() {
+    const taskList = document.getElementById("taskList");
+
+    if (!token) {
+        showMessage("Please login again to view your tasks.","error");
+        window.location.href = "/login.html";
+        return;
+    }
+
+    taskList.innerHTML = '<div class="empty-state"><h3>Loading tasks...</h3><p>Please wait.</p></div>';
+    managerAttachmentsCache.clear();
+
+    try {
+        const response = await fetch("/api/TaskAssignment/my-tasks",{
+            method:"GET",
+            headers:{"Authorization":"Bearer " + token,"Accept":"application/json"}
+        });
+
+        if (!response.ok) {
+            const body = await response.text();
+            throw new Error(body || "Unable to load tasks. HTTP " + response.status);
+        }
+
+        const result = await response.json();
+        allTasks = Array.isArray(result) ? result : [];
+        updateSummary(allTasks);
+        renderTasks();
+
+        if (!allTasks.length) showMessage("No tasks have been assigned to you yet.","info");
+        else showMessage("Your assigned tasks have been loaded.","info");
+    } catch (error) {
+        console.error(error);
+        allTasks = [];
+        updateSummary([]);
+        taskList.innerHTML = `<div class="empty-state"><h3>Unable to load tasks</h3><p>${escapeHtml(error.message)}</p></div>`;
+        showMessage(error.message,"error");
+    }
+}
+
+function renderTasks() {
+    const taskList = document.getElementById("taskList");
+    const search = document.getElementById("searchInput").value.trim().toLowerCase();
+    const filter = document.getElementById("statusFilter").value;
+
+    const filtered = allTasks.filter(task => {
+        const status = getTaskStatus(task).toLowerCase();
+        const name = String(task.taskName || "").toLowerCase();
+        const description = String(task.taskDescription || "").toLowerCase();
+        return (name.includes(search) || description.includes(search)) &&
+            (filter === "all" || status === filter);
+    });
+
+    if (!filtered.length) {
+        taskList.innerHTML = '<div class="empty-state"><h3>No matching tasks</h3><p>Try changing your search or status filter.</p></div>';
+        return;
+    }
+
+    taskList.innerHTML = filtered.map((task,index) => {
+        const assignmentId = Number(task.assignmentId);
+        const taskStatus = getTaskStatus(task);
+        const approvalStatus = getApprovalStatus(task);
+        const approvalLower = approvalStatus.toLowerCase();
+        const taskLower = taskStatus.toLowerCase();
+
+        const isRejected = approvalLower === "rejected";
+        const isApproved = approvalLower === "approved";
+        const isWaitingForManager = taskLower === "completed" && approvalLower === "pending";
+
+        let actionHtml = "";
+
+        if (isApproved) {
+            actionHtml = '<div class="complete-btn" style="background:#e6f8f0;color:#168653;text-align:center;cursor:default;">✓ Approved by Manager</div>';
+        } else if (isWaitingForManager) {
+            actionHtml = '<button class="complete-btn" disabled>Submitted — Waiting for Manager Approval</button>';
+        } else {
+            const buttonText = isRejected ? "↻ Resubmit for Approval" : "✓ Mark as Completed";
+            const buttonStyle = isRejected ? 'style="background:#d99124"' : "";
+            actionHtml = `
+                <div class="upload-area">
+                    <div class="upload-heading">
+                        <span>📎 Attach supporting files</span>
+                        <span class="optional-tag">OPTIONAL</span>
+                    </div>
+                    <p class="upload-help">You can submit without attaching anything. Allowed: PDF, PNG, JPG, DOC, DOCX, XLS, XLSX, TXT. Maximum 5 files, 10 MB each.</p>
+                    <input
+                        class="file-input"
+                        type="file"
+                        id="task-files-${assignmentId}"
+                        multiple
+                        accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.txt"
+                        onchange="showSelectedFiles(${assignmentId})">
+                    <div class="selected-files" id="selected-files-${assignmentId}">No files selected.</div>
+                </div>
+                <button class="complete-btn" ${buttonStyle}
+                    onclick="markTaskCompleted(${assignmentId},this)"
+                    ${assignmentId > 0 ? "" : "disabled"}>${buttonText}</button>`;
+        }
+
+        let approvalHtml = "";
+        if (isRejected || isApproved || isWaitingForManager) {
+            approvalHtml = `
+                <div class="approval-row">
+                    <span>Manager Approval</span>
+                    <span class="approval-status ${getApprovalClass(approvalStatus)}">${escapeHtml(approvalStatus)}</span>
+                </div>`;
+        }
+
+        let remarksHtml = "";
+        if (isRejected && task.managerRemarks) {
+            remarksHtml = `<div class="remarks"><strong>Manager Remarks:</strong><br>${escapeHtml(task.managerRemarks)}</div>`;
+        }
+
+        return `
+            <article class="task-card">
+                <div class="task-top">
+                    <div>
+                        <div class="task-number">ASSIGNMENT #${escapeHtml(assignmentId || index+1)}</div>
+                        <h3 class="task-title">${escapeHtml(task.taskName || "Untitled Task")}</h3>
+                    </div>
+                    <span class="status ${getStatusClass(taskStatus)}">${escapeHtml(taskStatus)}</span>
+                </div>
+                <div class="task-description">${escapeHtml(task.taskDescription || "No additional instructions provided.")}</div>
+                <div class="task-info">
+                    <div><div class="info-label">Assigned Date</div><div class="info-value">${formatDate(task.assignedDate)}</div></div>
+                    <div><div class="info-label">Due Date</div><div class="info-value">${formatDate(task.dueDate)}</div></div>
+                    <div><div class="info-label">Completed Date</div><div class="info-value">${formatDate(task.completionDate)}</div></div>
+                </div>
+                <div class="manager-attachments">
+                    <h4>📎 Files attached by your manager</h4>
+                    <div id="manager-attachments-${assignmentId}">
+                        <div class="manager-loading">Loading manager reference files...</div>
+                    </div>
+                </div>
+                ${approvalHtml}
+                ${remarksHtml}
+                ${actionHtml}
+            </article>`;
+    }).join("");
+
+    filtered.forEach(task => {
+        const assignmentId = Number(task.assignmentId);
+        if (assignmentId > 0) loadManagerAttachments(assignmentId);
+    });
+}
+
+async function loadManagerAttachments(assignmentId) {
+    const container = document.getElementById(`manager-attachments-${assignmentId}`);
+    if (!container) return;
+
+    if (managerAttachmentsCache.has(assignmentId)) {
+        displayManagerAttachments(assignmentId, managerAttachmentsCache.get(assignmentId));
+        return;
+    }
+    if (managerAttachmentsLoading.has(assignmentId)) return;
+
+    managerAttachmentsLoading.add(assignmentId);
+    try {
+        const response = await fetch(`/api/TaskAssignment/my-tasks/${assignmentId}/attachments`, {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token,
+                "Accept": "application/json"
+            }
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || `Unable to load attachments. HTTP ${response.status}`);
+        }
+
+        const attachments = await response.json();
+        managerAttachmentsCache.set(assignmentId, Array.isArray(attachments) ? attachments : []);
+        displayManagerAttachments(assignmentId, managerAttachmentsCache.get(assignmentId));
+    } catch (error) {
+        console.error("Manager attachment loading error:", assignmentId, error);
+        const currentContainer = document.getElementById(`manager-attachments-${assignmentId}`);
+        if (currentContainer) {
+            currentContainer.innerHTML = `
+                <div class="manager-error">
+                    Unable to load reference files. ${escapeHtml(error.message)}
+                    <button type="button" onclick="retryManagerAttachments(${assignmentId})">Retry</button>
+                </div>`;
+        }
+    } finally {
+        managerAttachmentsLoading.delete(assignmentId);
+    }
+}
+
+function displayManagerAttachments(assignmentId, attachments) {
+    const container = document.getElementById(`manager-attachments-${assignmentId}`);
+    if (!container) return;
+
+    if (!attachments || attachments.length === 0) {
+        container.innerHTML = `<div class="manager-empty">No reference files attached by your manager.</div>`;
+        return;
+    }
+
+    container.innerHTML = attachments.map(file => {        const attachmentId = Number(file.attachmentId);
+        return `
+            <div class="manager-file">
+                <div class="manager-file-name">
+                    📄 ${escapeHtml(file.originalFileName || "Reference file")}
+                    <span class="manager-file-size">${formatFileSize(Number(file.fileSize || 0))}</span>
+                </div>
+                <div class="manager-file-actions">
+                    <button type="button" class="manager-view-btn"
+                        onclick="openManagerAttachment(${attachmentId}, 'view')">View</button>
+                    <button type="button" class="manager-download-btn"
+                        onclick="openManagerAttachment(${attachmentId}, 'download')">Download</button>
+                </div>
+            </div>`;
+    }).join("");
+}
+
+function retryManagerAttachments(assignmentId) {
+    managerAttachmentsCache.delete(assignmentId);
+    loadManagerAttachments(assignmentId);
+}
+
+async function openManagerAttachment(attachmentId, mode) {
+    if (!token) {
+        showMessage("Please login again.", "error");
+        return;
+    }
+    if (!Number.isInteger(attachmentId) || attachmentId <= 0) {
+        showMessage("Invalid attachment ID.", "error");
+        return;
+    }
+
+    // Open a tab immediately for View so the browser does not block the popup.
+    const newTab = mode === "view" ? window.open("about:blank", "_blank") : null;
+
+    try {
+        const response = await fetch(`/api/TaskAssignment/my-tasks/attachments/${attachmentId}/download`, {
+            method: "GET",
+            headers: { "Authorization": "Bearer " + token }
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || `Unable to retrieve file. HTTP ${response.status}`);
+        }
+
+        const blob = await response.blob();
+        const fileUrl = URL.createObjectURL(blob);
+
+        if (mode === "view") {
+            if (newTab) newTab.location.href = fileUrl;
+            else window.location.href = fileUrl;
+        } else {
+            const link = document.createElement("a");
+            link.href = fileUrl;
+            link.download = getManagerFileName(attachmentId);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
+
+        setTimeout(() => URL.revokeObjectURL(fileUrl), 60000);
+    } catch (error) {
+        console.error("Manager attachment error:", error);
+        if (newTab && !newTab.closed) newTab.close();
+        showMessage(error.message, "error");
+    }
+}
+
+function getManagerFileName(attachmentId) {
+    for (const attachments of managerAttachmentsCache.values()) {
+        const file = attachments.find(item => Number(item.attachmentId) === attachmentId);
+        if (file) return file.originalFileName || "reference-file";
+    }
+    return "reference-file";
+}
+
+function showSelectedFiles(assignmentId) {
+    const input = document.getElementById(`task-files-${assignmentId}`);
+    const display = document.getElementById(`selected-files-${assignmentId}`);
+
+    if (!input || !display) return;
+
+    const files = Array.from(input.files || []);
+
+    if (files.length === 0) {
+        display.innerHTML = '<div class="no-selected-files">No files selected. You can still mark the task as completed.</div>';
+        return;
+    }
+
+    display.innerHTML = files.map((file,index) => `
+        <div class="selected-file-item">
+            <span class="selected-file-name">
+                📎 ${escapeHtml(file.name)} (${formatFileSize(file.size)})
+            </span>
+            <button
+                type="button"
+                class="remove-file-btn"
+                title="Remove ${escapeHtml(file.name)}"
+                aria-label="Remove ${escapeHtml(file.name)}"
+                onclick="removeSelectedFile(${assignmentId},${index})">×</button>
+        </div>
+    `).join("");
+}
+
+// Remove only the selected file from this task's file input.
+// The remaining selected files stay attached and can still be submitted.
+function removeSelectedFile(assignmentId,indexToRemove) {
+    const input = document.getElementById(`task-files-${assignmentId}`);
+
+    if (!input) return;
+
+    const currentFiles = Array.from(input.files || []);
+    const dataTransfer = new DataTransfer();
+
+    currentFiles.forEach((file,index) => {
+        if (index !== indexToRemove) {
+            dataTransfer.items.add(file);
+        }
+    });
+
+    input.files = dataTransfer.files;
+    showSelectedFiles(assignmentId);
+}
+
+function formatFileSize(bytes) {
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function validateSelectedFiles(files) {
+    if (files.length > MAX_FILE_COUNT) {
+        return `You can select a maximum of ${MAX_FILE_COUNT} files.`;
+    }
+
+    for (const file of files) {
+        if (file.size <= 0) return `The file "${file.name}" is empty.`;
+        if (file.size > MAX_FILE_SIZE) return `The file "${file.name}" is larger than 10 MB.`;
+
+        const extension = file.name.substring(file.name.lastIndexOf(".")).toLowerCase();
+        if (!ALLOWED_EXTENSIONS.includes(extension)) {
+            return `The file type "${extension}" is not allowed.`;
+        }
+    }
+
+    return null;
+}
+
+async function markTaskCompleted(assignmentId,button) {
+    if (!token) {
+        showMessage("Please login again.","error");
+        return;
+    }
+
+    if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
+        showMessage("Invalid assignment ID. Please refresh your tasks.","error");
+        return;
+    }
+
+    const task = allTasks.find(t => Number(t.assignmentId) === assignmentId);
+    const isResubmission = task && String(task.approvalStatus || "").toLowerCase() === "rejected";
+
+    const fileInput = document.getElementById(`task-files-${assignmentId}`);
+    const selectedFiles = Array.from(fileInput?.files || []);
+
+    const fileError = validateSelectedFiles(selectedFiles);
+    if (fileError) {
+        showMessage(fileError,"error");
+        return;
+    }
+
+    const confirmation = isResubmission
+        ? (selectedFiles.length
+            ? "Have you corrected the rejected work? Resubmit it with the selected attachment(s)?"
+            : "Have you corrected the rejected work? Resubmit it without attachments?")
+        : (selectedFiles.length
+            ? "Submit this completed task with the selected attachment(s) for manager approval?"
+            : "Submit this completed task for manager approval without attaching files?");
+
+    if (!confirm(confirmation)) return;
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+        const formData = new FormData();
+
+        // Attachments are optional. Add the files field only when files were selected.
+        selectedFiles.forEach(file => formData.append("files",file));
+
+        const response = await fetch(`/api/TaskAssignment/my-tasks/${assignmentId}/complete`,{
+            method:"PUT",
+            headers:{
+                "Authorization":"Bearer " + token,
+                "Accept":"application/json"
+            },
+            body:formData
+        });
+
+        const responseText = await response.text();
+        let result = {};
+        try { result = responseText ? JSON.parse(responseText) : {}; }
+        catch { result = {message:responseText}; }
+
+        if (!response.ok) {
+            throw new Error(result.message || result.title || responseText || "Unable to submit task. HTTP " + response.status);
+        }
+
+        showMessage(result.message || "Task submitted successfully. Your manager has been notified.","success");
+        await loadTasks();
+    } catch (error) {
+        console.error("Task submission error:",error);
+        showMessage(error.message,"error");
+        button.disabled = false;
+        button.textContent = isResubmission ? "↻ Resubmit for Approval" : "✓ Mark as Completed";
+    }
+}
+
+document.addEventListener("DOMContentLoaded",loadTasks);
+</script>
+</body>
+</html>

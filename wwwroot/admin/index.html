@@ -2,173 +2,544 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | WorkTrack</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkTrack | Admin Dashboard</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-        }
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 
-        body {
-            min-height: 100vh;
-            background: #f3f5f9;
-            padding: 40px 20px;
-            color: #172033;
-        }
+<style>
+:root {
+    --gold: #d6ad55;
+    --gold-light: #f3d995;
+    --bg: #090a0d;
+    --card: #14161c;
+    --text: #f7f7f7;
+    --muted: #999da8;
+    --border: rgba(214,173,85,0.18);
+}
 
-        .dashboard {
-            max-width: 1150px;
-            margin: auto;
-        }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        .header {
-            background: linear-gradient(120deg, #111827, #263449, #374151);
-            padding: 45px 40px;
-            border-radius: 22px;
-            color: white;
-            margin-bottom: 38px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 15px 35px rgba(17, 24, 39, 0.20);
-        }
+body {
+    font-family: 'Inter', sans-serif;
+    background:
+        radial-gradient(ellipse at 15% 5%, rgba(214,173,85,.10), transparent 35%),
+        radial-gradient(ellipse at 90% 80%, rgba(214,173,85,.07), transparent 35%),
+        var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
 
-        .admin-label {
-            display: inline-block;
-            background: rgba(212, 175, 55, 0.16);
-            color: #f5d77a;
-            padding: 7px 16px;
-            border-radius: 30px;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 2px;
-            margin-bottom: 17px;
-        }
+.container {
+    width: min(1180px, 91%);
+    margin: auto;
+}
 
-        .header h1 {
-            font-size: 35px;
-            margin-bottom: 12px;
-        }
+/* TOP HEADER */
 
-        .header p {
-            color: #d1d5db;
-            font-size: 16px;
-        }
+header {
+    padding: 25px 0;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+}
 
-        .section-title {
-            font-size: 24px;
-            margin-bottom: 23px;
-            color: #1f2937;
-        }
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
 
-        nav {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 23px;
-        }
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
 
-        nav a {
-            background: white;
-            color: #263449;
-            text-decoration: none;
-            padding: 28px 25px;
-            border-radius: 16px;
-            font-size: 16px;
-            font-weight: 650;
-            border: 1px solid #e5e7eb;
-            border-bottom: 4px solid #d4af37;
-            box-shadow: 0 7px 22px rgba(17, 24, 39, 0.06);
-            transition: 0.3s;
-            display: flex;
-            align-items: center;
-            min-height: 95px;
-        }
+.brand-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #f5df9c, #b98b32);
+    color: #111;
+    border-radius: 13px;
+    font-size: 21px;
+    box-shadow: 0 5px 25px rgba(214,173,85,.2);
+}
 
-        nav a:hover {
-            transform: translateY(-6px);
-            background: #fffdf6;
-            color: #9a7415;
-        }
+.brand h2 {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+}
 
-        .logout-container {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 40px;
-        }
+.brand h2 span {
+    color: var(--gold);
+}
 
-        .logout-btn {
-            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
-            color: white;
-            padding: 14px 34px;
-            border: none;
-            border-radius: 10px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-        }
+/* MY ACCOUNT BUTTON */
 
-        .logout-btn:hover {
-            transform: translateY(-3px);
-        }
+.account-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 21px;
+    border: 1px solid rgba(214,173,85,.30);
+    border-radius: 30px;
+    background: rgba(214,173,85,.08);
+    color: var(--gold-light);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: .3s ease;
+}
 
-        @media(max-width:600px) {
-            body { padding: 20px 15px; }
-            .header { padding: 30px 23px; }
-            .header h1 { font-size: 27px; }
-            nav { grid-template-columns: 1fr; }
-        }
-    </style>
+.account-btn i {
+    font-size: 15px;
+}
+
+.account-btn:hover {
+    background: linear-gradient(135deg, #f3d995, #c99c45);
+    color: #111;
+    border-color: var(--gold);
+    box-shadow: 0 6px 25px rgba(214,173,85,.20);
+    transform: translateY(-2px);
+}
+
+/* HERO */
+
+.hero {
+    margin-top: 45px;
+    padding: 43px;
+    border-radius: 24px;
+    border: 1px solid rgba(214,173,85,.25);
+    background:
+        linear-gradient(110deg, rgba(214,173,85,.13), transparent 65%),
+        linear-gradient(135deg, #1b1b1b, #111318);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: 45px;
+    top: -100px;
+    border: 1px solid rgba(214,173,85,.13);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 35px rgba(214,173,85,.025),
+        0 0 0 70px rgba(214,173,85,.02);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gold-light);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: clamp(28px, 4vw, 43px);
+    line-height: 1.2;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.hero h1 span {
+    color: var(--gold);
+}
+
+.hero p {
+    color: #b7b8be;
+    font-size: 14px;
+    line-height: 1.8;
+    max-width: 570px;
+}
+
+/* SECTION */
+
+.section-heading {
+    margin: 43px 0 23px;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+}
+
+.section-heading h2 {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.section-heading p {
+    margin-top: 7px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.section-line {
+    height: 3px;
+    width: 45px;
+    border-radius: 10px;
+    background: var(--gold);
+    margin-top: 12px;
+}
+
+/* MANAGEMENT CARDS */
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.dashboard-card {
+    min-height: 215px;
+    position: relative;
+    padding: 26px;
+    background: linear-gradient(145deg, #191b21, #111318);
+    border: 1px solid var(--border);
+    border-radius: 19px;
+    text-decoration: none;
+    color: white;
+    overflow: hidden;
+    transition: .3s ease;
+}
+
+.dashboard-card::before {
+    content: "";
+    position: absolute;
+    width: 130px;
+    height: 130px;
+    right: -65px;
+    top: -65px;
+    border-radius: 50%;
+    background: rgba(214,173,85,.07);
+    transition: .3s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-7px);
+    border-color: var(--gold);
+    box-shadow: 0 15px 40px rgba(0,0,0,.35);
+}
+
+.dashboard-card:hover::before {
+    transform: scale(1.8);
+}
+
+.card-icon {
+    width: 53px;
+    height: 53px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    background: rgba(214,173,85,.12);
+    border: 1px solid rgba(214,173,85,.2);
+    color: var(--gold-light);
+    font-size: 21px;
+    margin-bottom: 23px;
+    position: relative;
+    z-index: 1;
+}
+
+.dashboard-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+.dashboard-card p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    max-width: 260px;
+    position: relative;
+    z-index: 1;
+}
+
+.card-arrow {
+    position: absolute;
+    bottom: 25px;
+    right: 25px;
+    color: var(--gold);
+    font-size: 16px;
+    transition: .3s;
+}
+
+.dashboard-card:hover .card-arrow {
+    transform: translateX(6px);
+}
+
+/* BOTTOM */
+
+.bottom-section {
+    margin: 40px 0 25px;
+    padding: 24px 0;
+    border-top: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.bottom-text {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.logout-btn {
+    padding: 12px 22px;
+    border: 1px solid rgba(255,100,100,.3);
+    border-radius: 10px;
+    background: rgba(255,75,75,.07);
+    color: #ff8b8b;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.logout-btn:hover {
+    background: #a83232;
+    border-color: #a83232;
+    color: white;
+    transform: translateY(-2px);
+}
+
+footer {
+    text-align: center;
+    padding: 18px;
+    color: #656873;
+    font-size: 11px;
+    border-top: 1px solid rgba(255,255,255,.05);
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 850px) {
+    .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero {
+        padding: 32px;
+    }
+}
+
+@media(max-width: 550px) {
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 27px 22px;
+        margin-top: 25px;
+    }
+
+    .hero::after {
+        right: -150px;
+    }
+
+    .section-heading {
+        margin-top: 32px;
+    }
+
+    .bottom-section {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .brand h2 {
+        font-size: 18px;
+    }
+
+    .account-btn {
+        padding: 10px 12px;
+        font-size: 10px;
+        gap: 7px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<div class="dashboard">
+<header>
+    <div class="container navbar">
 
-    <div class="header">
-        <div class="admin-label">ADMINISTRATOR</div>
-        <h1>Admin Dashboard</h1>
-        <p>Welcome, Admin! Manage your employees, managers and organization.</p>
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <h2>WORK<span>TRACK</span></h2>
+        </div>
+
+        <!-- MY ACCOUNT BUTTON -->
+        <a href="my-account.html" class="account-btn">
+            <i class="fa-solid fa-circle-user"></i>
+            MY ACCOUNT
+        </a>
+
     </div>
+</header>
 
-    <h2 class="section-title">Organization Management</h2>
+<main class="container">
 
-    <nav>
-        
-        <a href="employees.html">👥 &nbsp; Manage Employees</a>
-        <a href="managers.html">🧑‍💼 &nbsp; Manage Managers</a>
-        <a href="tasks.html">📋 &nbsp; Manage Tasks</a>
-        <a href="departments.html">🏢 &nbsp; Manage Departments</a>
-        <a href="reports.html">📊 &nbsp; All Work-Hour Reports</a>
-    </nav>
+    <section class="hero">
+        <div class="hero-content">
 
-    <div class="logout-container">
-        <button type="button" class="logout-btn" onclick="logout()">
-            Logout
+            <div class="hero-tag">
+                <i class="fa-solid fa-crown"></i>
+                ADMIN CONTROL CENTER
+            </div>
+
+            <h1>Welcome Back,<br><span>Administrator.</span></h1>
+
+            <p>
+                Take control of your workspace. Manage employees,
+                coordinate managers, share company announcements
+                and monitor organizational performance — all in one place.
+            </p>
+
+        </div>
+    </section>
+
+    <section>
+
+        <div class="section-heading">
+            <div>
+                <h2>Management Workspace</h2>
+                <p>Choose a section to manage your organization.</p>
+                <div class="section-line"></div>
+            </div>
+        </div>
+
+        <div class="card-grid">
+
+            <a href="employees.html" class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <h3>Manage Employees</h3>
+                <p>View employee information and manage employee accounts.</p>
+                <i class="fa-solid fa-arrow-right card-arrow"></i>
+            </a>
+
+            <a href="managers.html" class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <h3>Manage Managers</h3>
+                <p>Manage manager accounts and organizational responsibilities.</p>
+                <i class="fa-solid fa-arrow-right card-arrow"></i>
+            </a>
+
+            <a href="announcements.html" class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fa-solid fa-bullhorn"></i>
+                </div>
+                <h3>Company Announcements</h3>
+                <p>Create and publish important updates for your organization.</p>
+                <i class="fa-solid fa-arrow-right card-arrow"></i>
+            </a>
+
+            <a href="visualisation.html" class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <h3>Analytics & Reports</h3>
+                <p>Explore organizational insights and performance reports.</p>
+                <i class="fa-solid fa-arrow-right card-arrow"></i>
+            </a>
+
+            <a href="settings.html" class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fa-solid fa-gear"></i>
+                </div>
+                <h3>Settings</h3>
+                <p>Configure and manage your WorkTrack application settings.</p>
+                <i class="fa-solid fa-arrow-right card-arrow"></i>
+            </a>
+
+        </div>
+    </section>
+
+    <section class="bottom-section">
+
+        <div class="bottom-text">
+            <strong style="color:#e4c477;">WorkTrack Administration</strong><br>
+            Manage your workspace with confidence.
+        </div>
+
+        <button class="logout-btn" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            &nbsp; Logout
         </button>
-    </div>
 
-</div>
+    </section>
+
+</main>
+
+<footer>
+    © 2026 WorkTrack. All Rights Reserved.
+</footer>
 
 <script>
-    function logout() {
-        const keys = [
-            "authToken",
-            "userRole",
-            "userName",
-            "userId"
-        ];
+const token =
+    sessionStorage.getItem("authToken") ||
+    localStorage.getItem("authToken");
 
-        keys.forEach(key => {
-            sessionStorage.removeItem(key);
-            localStorage.removeItem(key);
-        });
+const role =
+    sessionStorage.getItem("userRole") ||
+    localStorage.getItem("userRole");
 
-        window.location.replace("../login.html");
+if (!token) {
+    alert("Please login as Admin.");
+    window.location.replace("../login.html");
+}
+
+if (role && role.toLowerCase() !== "admin") {
+    alert("Only Admin can access this page.");
+    window.location.replace("../login.html");
+}
+
+function logout() {
+    if (!confirm("Are you sure you want to logout?")) {
+        return;
     }
+
+    const keys = ["authToken", "userRole", "userName", "userId"];
+
+    keys.forEach(key => {
+        sessionStorage.removeItem(key);
+        localStorage.removeItem(key);
+    });
+
+    window.location.replace("../login.html");
+}
 </script>
 
 </body>

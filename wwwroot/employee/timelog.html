@@ -1,0 +1,1303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkTrack | Employee Time Log</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 25px;
+    background: #f1f5f9;
+    color: #263449;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px #0f172a0d;
+}
+
+h2, h3 {
+    color: #263449;
+}
+
+p {
+    color: #64748b;
+    margin: 10px 0 20px;
+}
+
+.buttons, .filter-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.buttons {
+    margin-bottom: 20px;
+}
+
+button {
+    border: 0;
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.add, .filter-btn {
+    background: #2563eb;
+}
+
+.save, .update {
+    background: #15803d;
+}
+
+.back, .clear-btn, .cancel {
+    background: #64748b;
+}
+
+.delete {
+    background: #dc2626;
+}
+
+.edit {
+    background: #d97706;
+}
+
+input, select {
+    width: 100%;
+    min-width: 110px;
+    padding: 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+}
+
+input:disabled {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.filter-section {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+.filter-fields {
+    display: flex;
+    gap: 15px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.filter-field {
+    flex: 1;
+    min-width: 180px;
+}
+
+.filter-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+    color: #475569;
+}
+
+.filter-summary {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+th, td {
+    padding: 11px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+th {
+    background: #1e293b;
+    color: white;
+}
+
+.saved-row {
+    background: #f8fafc;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.saved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.locked {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.message {
+    display: none;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    overflow-wrap: anywhere;
+}
+
+.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.info {
+    display: block;
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.empty {
+    padding: 25px;
+    color: #64748b;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Employee Time Log</h2>
+
+    <p>
+        View your daily working hours and work descriptions.
+        You can also add, edit and delete time-log entries.
+    </p>
+
+    <div id="message" class="message"></div>
+
+    <div class="buttons">
+
+        <button type="button" class="add" id="addButton"
+                onclick="addRow()">
+            + Add Row
+        </button>
+
+        <button type="button" class="save" id="saveButton"
+                onclick="saveLogs()">
+            Save Working Hours
+        </button>
+
+        <button type="button" class="back"
+                onclick="location.href='/employee/index.html'">
+            Back to Dashboard
+        </button>
+
+    </div>
+
+    <div class="filter-section">
+
+        <h3>Filter Time Logs by Date</h3>
+
+        <div class="filter-fields">
+
+            <div class="filter-field">
+                <label for="fromDate">From Date</label>
+                <input type="date" id="fromDate">
+            </div>
+
+            <div class="filter-field">
+                <label for="toDate">To Date</label>
+                <input type="date" id="toDate">
+            </div>
+
+            <div class="filter-actions">
+
+                <button type="button" class="filter-btn"
+                        onclick="applyDateFilter()">
+                    Apply Filter
+                </button>
+
+                <button type="button" class="clear-btn"
+                        onclick="clearDateFilter()">
+                    Clear Filter
+                </button>
+
+            </div>
+
+        </div>
+
+        <div id="filterSummary" class="filter-summary">
+            Showing all saved time logs.
+        </div>
+
+    </div>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Work Date</th>
+                    <th>Assigned Task</th>
+                    <th>Hours Worked</th>
+                    <th>Work Description</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="timeLogBody">
+                <tr>
+                    <td colspan="7" class="empty">
+                        Loading your time logs...
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+"use strict";
+
+const API = "/api/Employee";
+
+const token =
+    localStorage.getItem("authToken") ||
+    sessionStorage.getItem("authToken");
+
+let assignedTasks = [];
+let savedLogs = [];
+
+if (!token) {
+    location.href = "/login.html";
+}
+
+/* READ API RESPONSE */
+
+async function readApiResponse(response) {
+
+    const text = await response.text();
+
+    if (!text.trim()) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(text);
+    } catch {
+        return { message: text };
+    }
+}
+
+/* AUTH HEADERS */
+
+function authHeaders(json = false) {
+
+    const headers = {
+        "Authorization": "Bearer " + token
+    };
+
+    if (json) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    return headers;
+}
+
+/* MESSAGES */
+
+function showMessage(message, type) {
+
+    const box = document.getElementById("message");
+
+    box.textContent = message;
+    box.className = "message " + type;
+    box.style.display = "block";
+}
+
+function hideMessage() {
+    document.getElementById("message").style.display = "none";
+}
+
+/* DATE */
+
+function localToday() {
+
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+}
+
+/* HTML ESCAPING */
+
+function escapeHtml(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+/* EMPLOYEE DISPLAY STATUS */
+/* Database Pending status will display as Saved */
+
+function getEmployeeDisplayStatus(status) {
+
+    const currentStatus = String(status || "")
+        .trim()
+        .toLowerCase();
+
+    if (currentStatus === "pending" ||
+        currentStatus === "saved") {
+        return "Saved";
+    }
+
+    if (currentStatus === "approved") {
+        return "Approved";
+    }
+
+    if (currentStatus === "rejected") {
+        return "Rejected";
+    }
+
+    return "Saved";
+}
+
+/* AUTH CHECK */
+
+function checkAuth(response) {
+
+    if (response.status === 401 || response.status === 403) {
+
+        showMessage(
+            "Your session has expired. Please log in again.",
+            "error"
+        );
+
+        setTimeout(() => {
+            location.href = "/login.html";
+        }, 1500);
+
+        return false;
+    }
+
+    return true;
+}
+
+/* SERIAL NUMBERS */
+
+function updateSerials() {
+
+    let count = 0;
+
+    document.querySelectorAll("#timeLogBody tr").forEach(row => {
+
+        const serial = row.querySelector(".serial");
+
+        if (serial) {
+            count++;
+            serial.textContent = count;
+        }
+
+    });
+}
+
+/* LOAD ASSIGNED TASKS */
+
+async function loadAssignedTasks() {
+
+    const response = await fetch(`${API}/my-assigned-tasks`, {
+        method: "GET",
+        headers: authHeaders()
+    });
+
+    if (!checkAuth(response)) {
+        throw new Error("Please log in again.");
+    }
+
+    const result = await readApiResponse(response);
+
+    if (!response.ok) {
+        throw new Error(
+            result.message ||
+            `Loading assigned tasks failed. HTTP ${response.status}.`
+        );
+    }
+
+    assignedTasks = Array.isArray(result.tasks)
+        ? result.tasks
+        : [];
+}
+
+/* LOAD SAVED TIME LOGS */
+
+async function loadSavedLogs() {
+
+    const response = await fetch(`${API}/time-logs`, {
+        method: "GET",
+        headers: authHeaders()
+    });
+
+    if (!checkAuth(response)) {
+        throw new Error("Please log in again.");
+    }
+
+    const result = await readApiResponse(response);
+
+    if (!response.ok) {
+        throw new Error(
+            result.message ||
+            `Loading time logs failed. HTTP ${response.status}.`
+        );
+    }
+
+    if (Array.isArray(result.logs)) {
+        savedLogs = result.logs;
+    } else if (Array.isArray(result)) {
+        savedLogs = result;
+    } else {
+        savedLogs = [];
+        console.error("Unexpected time-log API response:", result);
+    }
+
+    displaySavedLogs();
+}
+
+/* TASK DROPDOWN */
+
+function createTaskDropdown(selectedTaskId = "") {
+
+    const select = document.createElement("select");
+
+    select.className = "task-name";
+    select.required = true;
+
+    const first = document.createElement("option");
+
+    first.value = "";
+    first.textContent = "Select assigned task";
+
+    select.appendChild(first);
+
+    assignedTasks.forEach(task => {
+
+        const option = document.createElement("option");
+
+        option.value = task.taskId;
+        option.textContent = task.taskName;
+
+        if (String(task.taskId) === String(selectedTaskId)) {
+            option.selected = true;
+        }
+
+        select.appendChild(option);
+    });
+
+    return select;
+}
+
+/* ADD ROW */
+
+function addRow() {
+
+    if (assignedTasks.length === 0) {
+
+        showMessage(
+            "No assigned tasks are available. Your existing saved time logs can still be viewed.",
+            "error"
+        );
+
+        return;
+    }
+
+    hideMessage();
+
+    const tbody = document.getElementById("timeLogBody");
+
+    const emptyRow = tbody.querySelector(".empty");
+
+    if (emptyRow) {
+        tbody.innerHTML = "";
+    }
+
+    const row = document.createElement("tr");
+
+    row.dataset.saved = "false";
+
+    const serial = document.createElement("td");
+    serial.className = "serial";
+
+    const dateCell = document.createElement("td");
+
+    const date = document.createElement("input");
+
+    date.type = "date";
+    date.className = "work-date";
+    date.value = localToday();
+    date.max = localToday();
+    date.required = true;
+
+    dateCell.appendChild(date);
+
+    const taskCell = document.createElement("td");
+    taskCell.appendChild(createTaskDropdown());
+
+    const hoursCell = document.createElement("td");
+
+    const hours = document.createElement("input");
+
+    hours.type = "number";
+    hours.className = "hours";
+    hours.min = "0.01";
+    hours.max = "24";
+    hours.step = "0.25";
+    hours.placeholder = "Hours";
+    hours.required = true;
+
+    hoursCell.appendChild(hours);
+
+    const notesCell = document.createElement("td");
+
+    const notes = document.createElement("input");
+
+    notes.type = "text";
+    notes.className = "notes";
+    notes.maxLength = 255;
+    notes.placeholder = "Describe your work";
+
+    notesCell.appendChild(notes);
+
+    const statusCell = document.createElement("td");
+
+    statusCell.innerHTML =
+        '<span class="locked">Not saved</span>';
+
+    const actionCell = document.createElement("td");
+
+    const remove = document.createElement("button");
+
+    remove.type = "button";
+    remove.className = "delete";
+    remove.textContent = "Delete";
+
+    remove.onclick = () => {
+        row.remove();
+        updateSerials();
+    };
+
+    actionCell.appendChild(remove);
+
+    [
+        serial,
+        dateCell,
+        taskCell,
+        hoursCell,
+        notesCell,
+        statusCell,
+        actionCell
+    ].forEach(cell => row.appendChild(cell));
+
+    tbody.appendChild(row);
+
+    updateSerials();
+}
+
+/* FILTER */
+
+function applyDateFilter() {
+
+    const fromDate = document.getElementById("fromDate").value;
+    const toDate = document.getElementById("toDate").value;
+
+    if (fromDate && toDate && fromDate > toDate) {
+
+        showMessage(
+            "From Date cannot be later than To Date.",
+            "error"
+        );
+
+        return;
+    }
+
+    hideMessage();
+    displaySavedLogs();
+}
+
+function clearDateFilter() {
+
+    document.getElementById("fromDate").value = "";
+    document.getElementById("toDate").value = "";
+
+    hideMessage();
+    displaySavedLogs();
+}
+
+/* DISPLAY SAVED LOGS */
+
+function displaySavedLogs() {
+
+    const tbody = document.getElementById("timeLogBody");
+
+    const unsavedRows = [
+        ...tbody.querySelectorAll('tr[data-saved="false"]')
+    ];
+
+    tbody.innerHTML = "";
+
+    const fromDate = document.getElementById("fromDate").value;
+    const toDate = document.getElementById("toDate").value;
+
+    const filteredLogs = savedLogs.filter(log => {
+
+        const date = String(log.logDate || "").substring(0, 10);
+
+        if (fromDate && date < fromDate) return false;
+        if (toDate && date > toDate) return false;
+
+        return true;
+    });
+
+    document.getElementById("filterSummary").textContent =
+        fromDate || toDate
+        ? `Showing ${filteredLogs.length} saved time log(s) for the selected date range.`
+        : `Showing all ${savedLogs.length} saved time log(s).`;
+
+    if (filteredLogs.length === 0) {
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 7;
+        cell.className = "empty";
+
+        cell.textContent =
+            savedLogs.length === 0
+            ? "No saved time logs yet. Checkout entries and manually saved entries will appear here."
+            : "No time logs found for the selected date range.";
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+    }
+
+    filteredLogs.forEach(log => {
+
+        const row = document.createElement("tr");
+
+        row.className = "saved-row";
+        row.dataset.saved = "true";
+        row.dataset.logId = log.logId;
+
+        const logId = Number(log.logId);
+
+        row.innerHTML = `
+            <td class="serial"></td>
+
+            <td>
+                <input type="date"
+                    value="${escapeHtml(String(log.logDate || "").substring(0, 10))}"
+                    disabled>
+            </td>
+
+            <td>
+                <input type="text"
+                    value="${escapeHtml(log.taskName || "")}"
+                    disabled>
+            </td>
+
+            <td>
+                <input type="number"
+                    value="${escapeHtml(log.hoursWorked ?? "")}"
+                    disabled>
+            </td>
+
+            <td>
+                <input type="text"
+                    value="${escapeHtml(log.notes || "")}"
+                    disabled
+                    title="${escapeHtml(log.notes || "")}">
+            </td>
+
+            <td>
+                <span class="status saved">
+                    ${escapeHtml(getEmployeeDisplayStatus(log.status))}
+                </span>
+            </td>
+
+            <td>
+                <div class="action-buttons">
+                    <button type="button" class="edit"
+                        onclick="editLog(${logId})">
+                        Edit
+                    </button>
+
+                    <button type="button" class="delete"
+                        onclick="deleteLog(${logId})">
+                        Delete
+                    </button>
+                </div>
+            </td>
+        `;
+
+        tbody.appendChild(row);
+    });
+
+    unsavedRows.forEach(row => tbody.appendChild(row));
+
+    updateSerials();
+}
+
+/* EDIT TIME LOG */
+
+function editLog(logId) {
+
+    hideMessage();
+
+    const log = savedLogs.find(
+        item => Number(item.logId) === Number(logId)
+    );
+
+    if (!log) {
+        showMessage("Time log not found.", "error");
+        return;
+    }
+
+    const row = document.querySelector(
+        `tr[data-log-id="${logId}"]`
+    );
+
+    if (!row) return;
+
+    const date = String(log.logDate || "").substring(0, 10);
+
+    const taskId = log.taskId || "";
+
+    row.innerHTML = `
+        <td class="serial"></td>
+
+        <td>
+            <input type="date"
+                class="edit-date"
+                value="${escapeHtml(date)}"
+                max="${localToday()}"
+                required>
+        </td>
+
+        <td class="edit-task-cell"></td>
+
+        <td>
+            <input type="number"
+                class="edit-hours"
+                value="${escapeHtml(log.hoursWorked ?? "")}"
+                min="0.01"
+                max="24"
+                step="0.25"
+                required>
+        </td>
+
+        <td>
+            <input type="text"
+                class="edit-notes"
+                value="${escapeHtml(log.notes || "")}"
+                maxlength="255"
+                placeholder="Describe your work">
+        </td>
+
+        <td>
+            <span class="status saved">Editing</span>
+        </td>
+
+        <td>
+            <div class="action-buttons">
+                <button type="button" class="update"
+                    onclick="updateLog(${Number(logId)})">
+                    Update
+                </button>
+
+                <button type="button" class="cancel"
+                    onclick="cancelEdit()">
+                    Cancel
+                </button>
+            </div>
+        </td>
+    `;
+
+    const taskDropdown = createTaskDropdown(taskId);
+    taskDropdown.classList.add("edit-task");
+
+    row.querySelector(".edit-task-cell")
+       .appendChild(taskDropdown);
+
+    updateSerials();
+}
+
+/* CANCEL EDIT */
+
+function cancelEdit() {
+
+    displaySavedLogs();
+    hideMessage();
+}
+
+/* UPDATE TIME LOG */
+
+async function updateLog(logId) {
+
+    hideMessage();
+
+    const row = document.querySelector(
+        `tr[data-log-id="${logId}"]`
+    );
+
+    if (!row) return;
+
+    const taskId = Number(
+        row.querySelector(".edit-task").value
+    );
+
+    const logDate = row.querySelector(".edit-date").value;
+
+    const hoursWorked = Number(
+        row.querySelector(".edit-hours").value
+    );
+
+    const notes = row.querySelector(".edit-notes").value.trim();
+
+    if (!taskId || !logDate) {
+        showMessage(
+            "Please select an assigned task and work date.",
+            "error"
+        );
+        return;
+    }
+
+    if (logDate > localToday()) {
+        showMessage("Future dates are not allowed.", "error");
+        return;
+    }
+
+    if (!Number.isFinite(hoursWorked) ||
+        hoursWorked <= 0 || hoursWorked > 24) {
+
+        showMessage(
+            "Enter valid working hours between 0 and 24.",
+            "error"
+        );
+        return;
+    }
+
+    const updateButton = row.querySelector(".update");
+
+    updateButton.disabled = true;
+    updateButton.textContent = "Updating...";
+
+    try {
+
+        const response = await fetch(
+            `${API}/time-logs/${logId}`,
+            {
+                method: "PUT",
+                headers: authHeaders(true),
+                body: JSON.stringify({
+                    taskId: taskId,
+                    logDate: logDate,
+                    hoursWorked: hoursWorked,
+                    notes: notes
+                })
+            }
+        );
+
+        if (!checkAuth(response)) return;
+
+        const result = await readApiResponse(response);
+
+        if (!response.ok) {
+            throw new Error(
+                result.message ||
+                `Update failed. HTTP ${response.status}.`
+            );
+        }
+
+        const selectedTask = assignedTasks.find(
+            task => Number(task.taskId) === taskId
+        );
+
+        const index = savedLogs.findIndex(
+            item => Number(item.logId) === Number(logId)
+        );
+
+        if (index !== -1) {
+            savedLogs[index] = {
+                ...savedLogs[index],
+                taskId: taskId,
+                taskName: selectedTask
+                    ? selectedTask.taskName
+                    : savedLogs[index].taskName,
+                logDate: logDate,
+                hoursWorked: hoursWorked,
+                notes: notes
+            };
+        }
+
+        displaySavedLogs();
+
+        showMessage(
+            result.message || "Time log updated successfully!",
+            "success"
+        );
+
+        try {
+            await loadSavedLogs();
+        } catch (refreshError) {
+            console.error(
+                "Could not refresh time logs:",
+                refreshError
+            );
+        }
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+        if (updateButton.isConnected) {
+            updateButton.disabled = false;
+            updateButton.textContent = "Update";
+        }
+    }
+}
+
+/* SAVE NEW TIME LOGS */
+
+async function saveLogs() {
+
+    hideMessage();
+
+    const tbody = document.getElementById("timeLogBody");
+
+    const newRows = [
+        ...tbody.querySelectorAll('tr[data-saved="false"]')
+    ];
+
+    if (newRows.length === 0) {
+
+        showMessage(
+            "There are no new rows to save. Click + Add Row to enter working hours.",
+            "info"
+        );
+
+        return;
+    }
+
+    const saveButton = document.getElementById("saveButton");
+    const addButton = document.getElementById("addButton");
+
+    saveButton.disabled = true;
+    addButton.disabled = true;
+
+    let savedCount = 0;
+
+    const errors = [];
+    const successfullySavedRows = [];
+
+    try {
+
+        for (let i = 0; i < newRows.length; i++) {
+
+            const row = newRows[i];
+
+            const taskId = Number(
+                row.querySelector(".task-name").value
+            );
+
+            const logDate = row.querySelector(".work-date").value;
+
+            const hoursWorked = Number(
+                row.querySelector(".hours").value
+            );
+
+            const notes = row.querySelector(".notes").value.trim();
+
+            if (!taskId || !logDate ||
+                !Number.isFinite(hoursWorked) ||
+                hoursWorked <= 0 || hoursWorked > 24) {
+
+                errors.push(
+                    `Row ${i + 1}: Select a task, enter a date and valid hours between 0 and 24.`
+                );
+
+                continue;
+            }
+
+            if (logDate > localToday()) {
+
+                errors.push(
+                    `Row ${i + 1}: Future dates are not allowed.`
+                );
+
+                continue;
+            }
+
+            const response = await fetch(`${API}/time-logs`, {
+                method: "POST",
+                headers: authHeaders(true),
+                body: JSON.stringify({
+                    taskId: taskId,
+                    logDate: logDate,
+                    hoursWorked: hoursWorked,
+                    notes: notes
+                })
+            });
+
+            if (!checkAuth(response)) {
+                throw new Error("Please log in again.");
+            }
+
+            const result = await readApiResponse(response);
+
+            if (!response.ok) {
+
+                errors.push(
+                    `Row ${i + 1}: HTTP ${response.status}. ` +
+                    (result.message || "Unable to save entry.")
+                );
+
+                continue;
+            }
+
+            savedCount++;
+            successfullySavedRows.push(row);
+        }
+
+        successfullySavedRows.forEach(row => row.remove());
+
+        if (savedCount > 0) {
+            await loadSavedLogs();
+        }
+
+        if (errors.length > 0) {
+
+            showMessage(
+                `${savedCount} row(s) saved successfully. ${errors.join(" ")}`,
+                savedCount > 0 ? "success" : "error"
+            );
+
+        } else if (savedCount > 0) {
+
+            showMessage(
+                `${savedCount} time-log row(s) saved successfully!`,
+                "success"
+            );
+        }
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+
+    } finally {
+
+        saveButton.disabled = false;
+        addButton.disabled = false;
+
+        updateSerials();
+    }
+}
+
+/* DELETE TIME LOG */
+
+async function deleteLog(logId) {
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this saved time-log entry?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch(
+            `${API}/time-logs/${logId}`,
+            {
+                method: "DELETE",
+                headers: authHeaders()
+            }
+        );
+
+        if (!checkAuth(response)) return;
+
+        const result = await readApiResponse(response);
+
+        if (!response.ok) {
+            throw new Error(
+                result.message ||
+                `Delete failed. HTTP ${response.status}.`
+            );
+        }
+
+        await loadSavedLogs();
+
+        showMessage(
+            result.message || "Time log deleted successfully.",
+            "success"
+        );
+
+    } catch (error) {
+
+        showMessage(error.message, "error");
+    }
+}
+
+/* INITIALIZE PAGE */
+
+async function initializePage() {
+
+    const tbody = document.getElementById("timeLogBody");
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="7" class="empty">
+                Loading your saved time logs...
+            </td>
+        </tr>
+    `;
+
+    let taskError = null;
+    let logError = null;
+
+    // Load assigned tasks independently.
+    try {
+
+        await loadAssignedTasks();
+
+    } catch (error) {
+
+        taskError = error;
+
+        console.error(
+            "Assigned tasks loading error:",
+            error
+        );
+
+        assignedTasks = [];
+    }
+
+    // Always attempt to load saved time logs.
+    try {
+
+        await loadSavedLogs();
+
+    } catch (error) {
+
+        logError = error;
+
+        console.error(
+            "Saved time logs loading error:",
+            error
+        );
+    }
+
+    if (logError) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="empty">
+                    Unable to load saved time logs.
+                </td>
+            </tr>
+        `;
+
+        showMessage(logError.message, "error");
+        return;
+    }
+
+    if (taskError) {
+
+        showMessage(
+            "Saved time logs loaded, but assigned tasks could not be loaded. New entries may be unavailable.",
+            "info"
+        );
+
+    } else if (assignedTasks.length === 0) {
+
+        showMessage(
+            "You currently have no assigned tasks for new entries. Your saved time logs are still displayed.",
+            "info"
+        );
+    }
+}
+
+initializePage();
+
+</script>
+
+</body>
+</html>

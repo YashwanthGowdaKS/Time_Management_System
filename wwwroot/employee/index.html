@@ -115,6 +115,49 @@ body {
     line-height: 1.7;
 }
 
+/* NOTIFICATION BADGES */
+
+.notification-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
+    margin-left: auto;
+    background: #ef4444;
+    color: white;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 50px;
+    line-height: 1;
+    box-shadow: 0 2px 7px rgba(239, 68, 68, .3);
+}
+
+.notification-badge.show {
+    display: inline-flex;
+}
+
+.card-notification-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 25px;
+    height: 25px;
+    padding: 0 8px;
+    margin-left: 8px;
+    background: #ef4444;
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 50px;
+    vertical-align: middle;
+}
+
+.card-notification-badge.show {
+    display: inline-flex;
+}
+
 /* MAIN */
 
 .main {
@@ -142,10 +185,14 @@ body {
     margin-top: 6px;
 }
 
+/* TOP RIGHT PROFILE */
+
 .profile {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 12px;
+    flex-wrap: wrap;
 }
 
 .avatar {
@@ -158,6 +205,7 @@ body {
     color: var(--primary);
     font-weight: 800;
     font-size: 17px;
+    flex-shrink: 0;
 }
 
 .profile-info strong {
@@ -170,6 +218,35 @@ body {
     margin-top: 4px;
 }
 
+/* MY ACCOUNT BUTTON */
+
+.account-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: #edf0ff;
+    color: #536dfe;
+    border: 1px solid #dce2ff;
+    padding: 11px 17px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.account-btn:hover {
+    background: linear-gradient(90deg, #536dfe, #7657d5);
+    color: white;
+    border-color: transparent;
+    transform: translateY(-2px);
+}
+
+/* LOGOUT BUTTON */
+
 .logout-btn {
     background: #fff0f0;
     color: #dc3545;
@@ -180,6 +257,7 @@ body {
     font-weight: 700;
     cursor: pointer;
     transition: .2s;
+    white-space: nowrap;
 }
 
 .logout-btn:hover {
@@ -400,6 +478,16 @@ body {
     .nav-link {
         justify-content: center;
         padding: 14px 5px;
+        position: relative;
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: 3px;
+        right: 1px;
+        min-width: 18px;
+        height: 18px;
+        font-size: 10px;
     }
 
     .main {
@@ -416,7 +504,19 @@ body {
     }
 
     .profile {
-        flex-wrap: wrap;
+        width: 100%;
+        justify-content: flex-start;
+        gap: 9px;
+    }
+
+    .profile-info {
+        margin-right: auto;
+    }
+
+    .account-btn,
+    .logout-btn {
+        padding: 10px 12px;
+        font-size: 11px;
     }
 
     .welcome {
@@ -484,6 +584,8 @@ body {
         <a href="notifications.html" class="nav-link">
             <span class="icon">♢</span>
             <span class="nav-text">Notifications</span>
+            <span id="sidebarNotificationBadge"
+                  class="notification-badge"></span>
         </a>
 
         <div class="sidebar-bottom">
@@ -503,6 +605,7 @@ body {
                 <p>Manage your daily work and track your progress.</p>
             </div>
 
+            <!-- TOP RIGHT PROFILE -->
             <div class="profile">
 
                 <div class="avatar" id="avatar">EM</div>
@@ -512,6 +615,12 @@ body {
                     <p>Employee Account</p>
                 </div>
 
+                <!-- MY ACCOUNT BUTTON -->
+                <a href="my-account.html" class="account-btn">
+                    👤 My Account
+                </a>
+
+                <!-- LOGOUT BUTTON -->
                 <button class="logout-btn" type="button" onclick="logout()">
                     ↪ Logout
                 </button>
@@ -547,88 +656,68 @@ body {
             <div class="dashboard-grid">
 
                 <div class="feature-card">
-
                     <div class="feature-icon icon-blue">◷</div>
-
                     <h3>Record Daily Working Hours</h3>
-
                     <p>
                         Enter your daily working hours and
                         submit your work details.
                     </p>
-
                     <a href="timelog.html" class="card-link">
                         Record Hours →
                     </a>
-
                 </div>
 
                 <div class="feature-card">
-
                     <div class="feature-icon icon-purple">▤</div>
-
                     <h3>My Assigned Tasks</h3>
-
                     <p>
                         View your assigned tasks and
                         monitor your task progress.
                     </p>
-
                     <a href="my-tasks.html" class="card-link">
                         View My Tasks →
                     </a>
-
                 </div>
 
                 <div class="feature-card">
-
                     <div class="feature-icon icon-green">✓</div>
-
                     <h3>My Attendance</h3>
-
                     <p>
                         Check your attendance records
                         and daily working status.
                     </p>
-
                     <a href="attendance.html" class="card-link">
                         View Attendance →
                     </a>
-
                 </div>
 
                 <div class="feature-card">
-
                     <div class="feature-icon icon-orange">▥</div>
-
                     <h3>My Reports</h3>
-
                     <p>
                         Review your working hours,
                         timesheets and productivity reports.
                     </p>
-
                     <a href="my-reports.html" class="card-link">
                         View Reports →
                     </a>
-
                 </div>
 
+                <!-- NOTIFICATION DASHBOARD CARD -->
                 <div class="feature-card">
-
                     <div class="feature-icon icon-pink">♢</div>
-
-                    <h3>Notifications</h3>
-
+                    <h3>
+                        Notifications
+                        <span id="cardNotificationBadge"
+                              class="card-notification-badge"></span>
+                    </h3>
                     <p>
                         Check important updates,
                         reminders and work notifications.
                     </p>
-
                     <a href="notifications.html" class="card-link">
                         View Notifications →
                     </a>
-
                 </div>
 
             </div>
@@ -674,15 +763,16 @@ body {
 
 </div>
 
-<!-- Existing dashboard script -->
 <script src="/js/dashboard.js"></script>
 
-<!-- Logout and employee profile -->
 <script>
+
+// =====================================================
+// LOGOUT
+// =====================================================
 
 function logout() {
 
-    // Remove login information from both browser storages
     const keys = [
         "authToken",
         "userRole",
@@ -695,17 +785,21 @@ function logout() {
         localStorage.removeItem(key);
     });
 
-    // Return to login page
     window.location.replace("/login.html");
 }
 
-// Display logged-in employee name
+
+// =====================================================
+// EMPLOYEE PROFILE
+// =====================================================
+
 const storedName =
     sessionStorage.getItem("userName") ||
     localStorage.getItem("userName") ||
     "Employee";
 
 document.getElementById("employeeName").textContent = storedName;
+
 document.getElementById("welcomeHeading").textContent =
     "Welcome, " + storedName + "! 👋";
 
@@ -718,6 +812,92 @@ const initials = storedName
     .toUpperCase();
 
 document.getElementById("avatar").textContent = initials || "EM";
+
+
+// =====================================================
+// LIVE NOTIFICATION COUNTER
+// =====================================================
+
+async function updateNotificationBadge() {
+
+    const token =
+        sessionStorage.getItem("authToken") ||
+        localStorage.getItem("authToken");
+
+    if (!token) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            "/api/TaskAssignment/unread-count",
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                },
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            console.error(
+                "Notification count request failed:",
+                response.status
+            );
+            return;
+        }
+
+        const data = await response.json();
+
+        const count = Number(data.unreadCount || 0);
+
+        const sidebarBadge =
+            document.getElementById("sidebarNotificationBadge");
+
+        const cardBadge =
+            document.getElementById("cardNotificationBadge");
+
+        if (sidebarBadge) {
+
+            sidebarBadge.textContent =
+                count > 99 ? "99+" : count;
+
+            sidebarBadge.classList.toggle(
+                "show",
+                count > 0
+            );
+        }
+
+        if (cardBadge) {
+
+            cardBadge.textContent =
+                count > 99 ? "99+" : count;
+
+            cardBadge.classList.toggle(
+                "show",
+                count > 0
+            );
+        }
+
+    }
+    catch (error) {
+
+        console.error(
+            "Unable to update notifications:",
+            error
+        );
+
+    }
+}
+
+
+// Check immediately when dashboard opens.
+updateNotificationBadge();
+
+// Automatically refresh notification count every 10 seconds.
+setInterval(updateNotificationBadge, 10000);
 
 </script>
 

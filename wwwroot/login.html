@@ -10,599 +10,630 @@
 
 <style>
 :root {
-    --bg: #101F3C;
-    --panel: #172B4D;
-    --blue: #3B82F6;
-    --blue-light: #60A5FA;
-    --blue-pale: #DBEAFE;
-    --white: #FFFFFF;
-    --muted: #A8B9D2;
-    --line: rgba(255,255,255,.12);
+    --bg:#101F3C;
+    --panel:#172B4D;
+    --blue:#3B82F6;
+    --blue-light:#60A5FA;
+    --white:#FFFFFF;
+    --muted:#A8B9D2;
+    --line:rgba(255,255,255,.12);
 }
 
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
 }
 
 body {
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--white);
-    font-family: 'DM Sans', sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 30px;
-    overflow-x: hidden;
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--white);
+    font-family:'DM Sans',sans-serif;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:30px;
+    overflow-x:hidden;
 }
 
-/* Background */
+body::before,body::after {
+    content:"";
+    position:fixed;
+    border-radius:50%;
+    filter:blur(100px);
+    pointer-events:none;
+}
 
 body::before {
-    content: "";
-    position: fixed;
-    width: 550px;
-    height: 550px;
-    border-radius: 50%;
-    background: rgba(59,130,246,.17);
-    filter: blur(100px);
-    top: -250px;
-    left: -150px;
-    pointer-events: none;
+    width:550px;
+    height:550px;
+    background:rgba(59,130,246,.17);
+    top:-250px;
+    left:-150px;
 }
 
 body::after {
-    content: "";
-    position: fixed;
-    width: 450px;
-    height: 450px;
-    border-radius: 50%;
-    background: rgba(96,165,250,.12);
-    filter: blur(100px);
-    bottom: -200px;
-    right: -100px;
-    pointer-events: none;
+    width:450px;
+    height:450px;
+    background:rgba(96,165,250,.12);
+    bottom:-200px;
+    right:-100px;
 }
 
 .page {
-    width: 100%;
-    max-width: 1120px;
-    min-height: 690px;
-    display: grid;
-    grid-template-columns: 1.08fr .92fr;
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    overflow: hidden;
-    background: #142440;
-    position: relative;
-    z-index: 1;
-    box-shadow: 0 35px 100px rgba(0,0,0,.4);
-    animation: enter .7s ease;
+    width:100%;
+    max-width:1120px;
+    min-height:690px;
+    display:grid;
+    grid-template-columns:1.08fr .92fr;
+    border:1px solid var(--line);
+    border-radius:24px;
+    overflow:hidden;
+    background:#142440;
+    position:relative;
+    z-index:1;
+    box-shadow:0 35px 100px rgba(0,0,0,.4);
+    animation:enter .7s ease;
 }
 
 @keyframes enter {
-    from { opacity: 0; transform: translateY(18px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {opacity:0;transform:translateY(18px)}
+    to {opacity:1;transform:translateY(0)}
 }
 
-/* LEFT SIDE */
-
 .left {
-    padding: 42px 48px;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    background: linear-gradient(145deg, #1C3762, #101F3C);
+    padding:42px 48px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    background:linear-gradient(145deg,#1C3762,#101F3C);
+    position:relative;
+    overflow:hidden;
 }
 
 .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
 }
 
 .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display:flex;
+    align-items:center;
+    gap:12px;
 }
 
 .brand-symbol {
-    width: 43px;
-    height: 43px;
-    background: var(--blue);
-    color: white;
-    display: grid;
-    place-items: center;
-    border-radius: 13px;
-    font-size: 26px;
-    font-weight: 800;
-    font-family: 'Space Grotesk';
+    width:43px;
+    height:43px;
+    background:var(--blue);
+    display:grid;
+    place-items:center;
+    border-radius:13px;
+    font-size:26px;
+    font-weight:800;
+    font-family:'Space Grotesk';
 }
 
 .brand-name {
-    font-family: 'Space Grotesk';
-    font-size: 22px;
-    font-weight: 700;
-    letter-spacing: -1px;
+    font-family:'Space Grotesk';
+    font-size:22px;
+    font-weight:700;
+    letter-spacing:-1px;
 }
 
-.brand-name span {
-    color: var(--blue-light);
-}
+.brand-name span {color:var(--blue-light)}
 
 .version {
-    border: 1px solid var(--line);
-    padding: 7px 12px;
-    border-radius: 30px;
-    color: var(--muted);
-    font-size: 10px;
-    letter-spacing: 1px;
+    border:1px solid var(--line);
+    padding:7px 12px;
+    border-radius:30px;
+    color:var(--muted);
+    font-size:10px;
+    letter-spacing:1px;
 }
 
-/* Hero */
-
 .hero {
-    position: relative;
-    z-index: 2;
-    margin-top: 45px;
+    margin-top:45px;
+    position:relative;
+    z-index:2;
 }
 
 .eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--blue-light);
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--blue-light);
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
 }
 
 .eyebrow::before {
-    content: "";
-    width: 24px;
-    height: 2px;
-    background: var(--blue-light);
+    content:"";
+    width:24px;
+    height:2px;
+    background:var(--blue-light);
 }
 
 .hero h1 {
-    font-family: 'Space Grotesk';
-    font-size: clamp(43px, 5vw, 67px);
-    line-height: 1.04;
-    letter-spacing: -3px;
-    margin-top: 24px;
+    font-family:'Space Grotesk';
+    font-size:clamp(43px,5vw,67px);
+    line-height:1.04;
+    letter-spacing:-3px;
+    margin-top:24px;
 }
 
-.hero h1 span {
-    color: var(--blue-light);
-}
+.hero h1 span {color:var(--blue-light)}
 
 .hero p {
-    color: #B5C5DC;
-    font-size: 14px;
-    line-height: 1.9;
-    margin-top: 23px;
-    max-width: 390px;
+    color:#B5C5DC;
+    font-size:14px;
+    line-height:1.9;
+    margin-top:23px;
+    max-width:390px;
 }
 
-/* Clock illustration */
-
 .clock-area {
-    height: 230px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 12px;
+    height:230px;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-top:12px;
 }
 
 .clock {
-    width: 185px;
-    height: 185px;
-    border: 1px solid rgba(96,165,250,.5);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    background: radial-gradient(circle, rgba(59,130,246,.15), transparent 70%);
-    box-shadow: 0 0 70px rgba(59,130,246,.12);
+    width:185px;
+    height:185px;
+    border:1px solid rgba(96,165,250,.5);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    background:radial-gradient(circle,rgba(59,130,246,.15),transparent 70%);
+    box-shadow:0 0 70px rgba(59,130,246,.12);
 }
 
-.clock::before,
-.clock::after {
-    content: "";
-    position: absolute;
-    border: 1px solid rgba(96,165,250,.18);
-    border-radius: 50%;
+.clock::before,.clock::after {
+    content:"";
+    position:absolute;
+    border:1px solid rgba(96,165,250,.18);
+    border-radius:50%;
 }
 
-.clock::before {
-    inset: -17px;
-}
-
-.clock::after {
-    inset: -34px;
-}
+.clock::before {inset:-17px}
+.clock::after {inset:-34px}
 
 .clock-center {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--blue-light);
-    position: absolute;
-    z-index: 3;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:var(--blue-light);
+    position:absolute;
+    z-index:3;
 }
 
 .hand {
-    position: absolute;
-    bottom: 50%;
-    left: 50%;
-    transform-origin: bottom center;
-    border-radius: 10px;
+    position:absolute;
+    bottom:50%;
+    left:50%;
+    transform-origin:bottom center;
+    border-radius:10px;
 }
 
 .hand-hour {
-    height: 45px;
-    width: 4px;
-    background: white;
-    transform: translateX(-50%) rotate(40deg);
+    height:45px;
+    width:4px;
+    background:white;
+    transform:translateX(-50%) rotate(40deg);
 }
 
 .hand-minute {
-    height: 65px;
-    width: 3px;
-    background: var(--blue-light);
-    transform: translateX(-50%) rotate(150deg);
+    height:65px;
+    width:3px;
+    background:var(--blue-light);
+    transform:translateX(-50%) rotate(150deg);
 }
 
 .clock-number {
-    position: absolute;
-    font-family: 'Space Grotesk';
-    font-size: 11px;
-    color: #B5C5DC;
+    position:absolute;
+    font-family:'Space Grotesk';
+    font-size:11px;
+    color:#B5C5DC;
 }
 
-.n12 { top: 13px; }
-.n3 { right: 15px; }
-.n6 { bottom: 13px; }
-.n9 { left: 15px; }
+.n12 {top:13px}
+.n3 {right:15px}
+.n6 {bottom:13px}
+.n9 {left:15px}
 
 .orbit-dot {
-    position: absolute;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--blue-light);
-    box-shadow: 0 0 16px var(--blue-light);
-    top: 15px;
-    right: 28%;
-    animation: pulse 2s infinite;
+    position:absolute;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background:var(--blue-light);
+    box-shadow:0 0 16px var(--blue-light);
+    top:15px;
+    right:28%;
+    animation:pulse 2s infinite;
 }
 
 @keyframes pulse {
-    50% {
-        box-shadow: 0 0 25px 8px rgba(96,165,250,.15);
-    }
+    50% {box-shadow:0 0 25px 8px rgba(96,165,250,.15)}
 }
 
 .clock-caption {
-    position: absolute;
-    right: 0;
-    bottom: 20px;
-    color: #A8B9D2;
-    font-size: 11px;
-    letter-spacing: 1px;
+    position:absolute;
+    right:0;
+    bottom:20px;
+    color:#A8B9D2;
+    font-size:11px;
+    letter-spacing:1px;
 }
 
 .bottom-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-top: 1px solid var(--line);
-    padding-top: 20px;
-    color: #91A6C3;
-    font-size: 11px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-top:1px solid var(--line);
+    padding-top:20px;
+    color:#91A6C3;
+    font-size:11px;
 }
 
-.live {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-}
-
-.live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #60A5FA;
-}
-
-/* RIGHT SIDE */
+.live {display:flex;align-items:center;gap:7px}
+.live-dot {width:7px;height:7px;border-radius:50%;background:#60A5FA}
 
 .right {
-    background: #F8FAFC;
-    color: #17223B;
-    padding: 55px 55px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    background:#F8FAFC;
+    color:#17223B;
+    padding:55px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
 }
 
-.form-top {
-    margin-bottom: 36px;
-}
+.form-top {margin-bottom:30px}
 
-.form-top .tag {
-    display: inline-block;
-    background: #DBEAFE;
-    color: #1D4ED8;
-    border-radius: 30px;
-    padding: 7px 12px;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+.tag {
+    display:inline-block;
+    background:#DBEAFE;
+    color:#1D4ED8;
+    border-radius:30px;
+    padding:7px 12px;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:1px;
+    text-transform:uppercase;
 }
 
 .form-top h2 {
-    font-family: 'Space Grotesk';
-    font-size: 34px;
-    letter-spacing: -1.5px;
-    margin-top: 20px;
+    font-family:'Space Grotesk';
+    font-size:34px;
+    letter-spacing:-1.5px;
+    margin-top:20px;
 }
 
 .form-top p {
-    color: #78869B;
-    font-size: 13px;
-    margin-top: 9px;
-    line-height: 1.7;
+    color:#78869B;
+    font-size:13px;
+    margin-top:9px;
+    line-height:1.7;
 }
 
-.field {
-    margin-bottom: 23px;
-}
+.field {margin-bottom:20px}
 
 .field label {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 9px;
-    color: #34415B;
+    display:block;
+    font-size:12px;
+    font-weight:700;
+    margin-bottom:9px;
+    color:#34415B;
 }
 
-.input-wrap {
-    position: relative;
-}
+.input-wrap {position:relative}
 
 .input-wrap input {
-    width: 100%;
-    height: 53px;
-    border: 1px solid #DCE5F0;
-    border-radius: 10px;
-    padding: 0 45px;
-    background: #FFFFFF;
-    outline: none;
-    color: #17223B;
-    font-family: 'DM Sans';
-    font-size: 13px;
-    transition: .2s;
+    width:100%;
+    height:53px;
+    border:1px solid #DCE5F0;
+    border-radius:10px;
+    padding:0 45px;
+    background:#fff;
+    outline:none;
+    color:#17223B;
+    font-family:'DM Sans';
+    font-size:13px;
+    transition:.2s;
 }
 
-.input-wrap input:focus {
-    border-color: #3B82F6;
-    box-shadow: 0 0 0 4px rgba(59,130,246,.12);
+.input-wrap input:focus,.field>input:focus {
+    border-color:#3B82F6;
+    box-shadow:0 0 0 4px rgba(59,130,246,.12);
 }
 
-.input-wrap input::placeholder {
-    color: #A6B1C1;
-}
+.input-wrap input::placeholder {color:#A6B1C1}
 
 .field-icon {
-    position: absolute;
-    left: 15px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #8292A8;
-    font-size: 16px;
+    position:absolute;
+    left:15px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#8292A8;
+    font-size:16px;
 }
 
 .toggle {
-    position: absolute;
-    right: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    color: #2563EB;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
+    position:absolute;
+    right:14px;
+    top:50%;
+    transform:translateY(-50%);
+    background:none;
+    border:none;
+    color:#2563EB;
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
 }
 
 .options {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin: 3px 0 27px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin:3px 0 27px;
 }
 
 .remember {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    color: #6D7B90;
-    cursor: pointer;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:11px;
+    color:#6D7B90;
+    cursor:pointer;
 }
 
 .remember input {
-    accent-color: #2563EB;
-    width: 15px;
-    height: 15px;
+    accent-color:#2563EB;
+    width:15px;
+    height:15px;
 }
 
 .forgot {
-    color: #2563EB;
-    font-size: 11px;
-    font-weight: 700;
-    text-decoration: none;
+    color:#2563EB;
+    font-size:11px;
+    font-weight:700;
+    text-decoration:none;
 }
 
-.forgot:hover {
-    text-decoration: underline;
-}
-
-/* Login button */
+.forgot:hover {text-decoration:underline}
 
 .submit {
-    height: 54px;
-    width: 100%;
-    border: none;
-    border-radius: 10px;
-    background: linear-gradient(100deg, #2563EB, #3B82F6);
-    color: white;
-    font-family: 'Space Grotesk';
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    transition: .25s;
-    box-shadow: 0 8px 20px rgba(37,99,235,.2);
+    height:54px;
+    width:100%;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(100deg,#2563EB,#3B82F6);
+    color:white;
+    font-family:'Space Grotesk';
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    transition:.25s;
+    box-shadow:0 8px 20px rgba(37,99,235,.2);
 }
 
 .submit:hover {
-    background: linear-gradient(100deg, #1D4ED8, #2563EB);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 25px rgba(37,99,235,.3);
+    background:linear-gradient(100deg,#1D4ED8,#2563EB);
+    transform:translateY(-2px);
+    box-shadow:0 12px 25px rgba(37,99,235,.3);
 }
 
 .submit:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-    transform: none;
+    opacity:.6;
+    cursor:not-allowed;
+    transform:none;
 }
 
-.arrow {
-    font-size: 20px;
-    transition: .2s;
-}
+.arrow {font-size:20px;transition:.2s}
+.submit:hover .arrow {transform:translateX(5px)}
 
-.submit:hover .arrow {
-    transform: translateX(5px);
-}
-
-.message {
-    min-height: 38px;
-    margin-top: 16px;
-    text-align: center;
-    font-size: 12px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
+.message,.reset-message {
+    min-height:38px;
+    margin-top:13px;
+    text-align:center;
+    font-size:12px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
 }
 
 .divider {
-    height: 1px;
-    background: #E3EAF3;
-    margin: 24px 0;
+    height:1px;
+    background:#E3EAF3;
+    margin:24px 0;
 }
 
 .security {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    color: #8996A8;
-    font-size: 10px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:8px;
+    color:#8996A8;
+    font-size:10px;
 }
 
-.security span {
-    color: #2563EB;
-}
+.security span {color:#2563EB}
 
 .footer {
-    text-align: center;
-    color: #A0AABB;
-    font-size: 10px;
-    margin-top: 35px;
+    text-align:center;
+    color:#A0AABB;
+    font-size:10px;
+    margin-top:35px;
 }
 
-/* Responsive */
+/* TWO FACTOR PANEL */
 
-@media(max-width: 850px) {
-    body {
-        padding: 15px;
-    }
-
-    .page {
-        max-width: 520px;
-        grid-template-columns: 1fr;
-    }
-
-    .left {
-        min-height: 440px;
-        padding: 30px;
-    }
-
-    .hero {
-        margin-top: 35px;
-    }
-
-    .hero h1 {
-        font-size: 46px;
-    }
-
-    .clock-area {
-        height: 160px;
-    }
-
-    .clock {
-        width: 125px;
-        height: 125px;
-    }
-
-    .hand-hour {
-        height: 30px;
-    }
-
-    .hand-minute {
-        height: 43px;
-    }
-
-    .right {
-        padding: 42px 35px;
-    }
+#twoFactorPanel[hidden],
+#authenticatorSetup[hidden],
+form[hidden] {
+    display:none !important;
 }
 
-@media(max-width: 430px) {
-    .left {
-        padding: 25px;
-    }
+.two-factor-panel {width:100%}
 
-    .right {
-        padding: 35px 24px;
-    }
+#manualEntryKey {
+    width:100%;
+    height:52px;
+    padding:12px;
+    border:1px solid #DCE5F0;
+    border-radius:10px;
+    background:#EAF2FF;
+    color:#17223B;
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:1px;
+}
 
-    .hero h1 {
-        font-size: 39px;
-    }
+#authenticatorCode {
+    width:100%;
+    height:58px;
+    padding:12px;
+    border:1px solid #DCE5F0;
+    border-radius:10px;
+    outline:none;
+    background:white;
+    color:#17223B;
+    font-family:'Space Grotesk';
+    font-size:24px;
+    letter-spacing:9px;
+    text-align:center;
+}
 
-    .form-top h2 {
-        font-size: 29px;
-    }
+#authenticatorCode:focus {
+    border-color:#3B82F6;
+    box-shadow:0 0 0 4px rgba(59,130,246,.12);
+}
 
-    .version {
-        display: none;
-    }
+.setup-instructions {
+    color:#64748B;
+    font-size:12px;
+    line-height:1.8;
+    margin:12px 0 20px;
+}
+
+.reset-back {
+    display:block;
+    margin:15px auto 0;
+    padding:5px;
+    border:0;
+    background:transparent;
+    color:#2563EB;
+    font-family:'DM Sans';
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+
+/* FORGOT PASSWORD MODAL */
+
+.modal-overlay {
+    position:fixed;
+    inset:0;
+    background:rgba(5,15,35,.78);
+    backdrop-filter:blur(7px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:1000;
+}
+
+.modal-overlay.show {display:flex}
+
+.reset-modal {
+    width:100%;
+    max-width:440px;
+    background:#F8FAFC;
+    color:#17223B;
+    border-radius:18px;
+    padding:34px;
+    box-shadow:0 25px 80px rgba(0,0,0,.4);
+    position:relative;
+    animation:enter .25s ease;
+}
+
+.reset-close {
+    position:absolute;
+    top:14px;
+    right:17px;
+    border:0;
+    background:transparent;
+    color:#64748B;
+    font-size:25px;
+    cursor:pointer;
+}
+
+.reset-modal h2 {
+    font-family:'Space Grotesk';
+    font-size:29px;
+    letter-spacing:-1px;
+    margin-top:17px;
+}
+
+.reset-modal .intro {
+    color:#78869B;
+    font-size:13px;
+    line-height:1.7;
+    margin:9px 0 23px;
+}
+
+.reset-modal .field {margin-bottom:17px}
+
+.reset-modal .field input {
+    width:100%;
+    height:50px;
+    border:1px solid #DCE5F0;
+    border-radius:10px;
+    padding:0 14px;
+    background:#fff;
+    outline:none;
+    color:#17223B;
+    font-family:'DM Sans';
+    font-size:13px;
+}
+
+.reset-modal .submit {margin-top:5px}
+
+@media(max-width:850px) {
+    body {padding:15px}
+    .page {max-width:520px;grid-template-columns:1fr}
+    .left {min-height:440px;padding:30px}
+    .hero {margin-top:35px}
+    .hero h1 {font-size:46px}
+    .clock-area {height:160px}
+    .clock {width:125px;height:125px}
+    .hand-hour {height:30px}
+    .hand-minute {height:43px}
+    .right {padding:42px 35px}
+}
+
+@media(max-width:430px) {
+    .left {padding:25px}
+    .right {padding:35px 24px}
+    .hero h1 {font-size:39px}
+    .form-top h2 {font-size:29px}
+    .version {display:none}
+    .reset-modal {padding:28px 22px}
+    .reset-modal h2 {font-size:25px}
 }
 </style>
 </head>
@@ -611,69 +642,66 @@ body::after {
 
 <div class="page">
 
-    <!-- LEFT DESIGN PANEL -->
-    <section class="left">
+<section class="left">
 
-        <div class="topbar">
-            <div class="brand">
-                <div class="brand-symbol">W.</div>
-                <div class="brand-name">Work<span>Track</span></div>
-            </div>
+    <div class="topbar">
+        <div class="brand">
+            <div class="brand-symbol">W.</div>
+            <div class="brand-name">Work<span>Track</span></div>
+        </div>
+        <div class="version">WORKSPACE · 2026</div>
+    </div>
 
-            <div class="version">WORKSPACE · 2026</div>
+    <div class="hero">
+        <div class="eyebrow">Time is your advantage</div>
+
+        <h1>
+            Make every<br>
+            minute <span>count.</span>
+        </h1>
+
+        <p>
+            One workspace. Better productivity.
+            Smarter teams. Take control of your
+            workday with WorkTrack.
+        </p>
+    </div>
+
+    <div class="clock-area">
+        <div class="clock">
+            <span class="clock-number n12">12</span>
+            <span class="clock-number n3">03</span>
+            <span class="clock-number n6">06</span>
+            <span class="clock-number n9">09</span>
+
+            <div class="hand hand-hour"></div>
+            <div class="hand hand-minute"></div>
+            <div class="clock-center"></div>
         </div>
 
-        <div class="hero">
-            <div class="eyebrow">Time is your advantage</div>
+        <div class="orbit-dot"></div>
+        <div class="clock-caption">YOUR TIME. YOUR PROGRESS.</div>
+    </div>
 
-            <h1>
-                Make every<br>
-                minute <span>count.</span>
-            </h1>
-
-            <p>
-                One workspace. Better productivity.
-                Smarter teams. Take control of your
-                workday with WorkTrack.
-            </p>
+    <div class="bottom-info">
+        <div>Designed for focused teams.</div>
+        <div class="live">
+            <span class="live-dot"></span>
+            SYSTEM READY
         </div>
+    </div>
 
-        <div class="clock-area">
+</section>
 
-            <div class="clock">
-                <span class="clock-number n12">12</span>
-                <span class="clock-number n3">03</span>
-                <span class="clock-number n6">06</span>
-                <span class="clock-number n9">09</span>
+<section class="right">
 
-                <div class="hand hand-hour"></div>
-                <div class="hand hand-minute"></div>
-                <div class="clock-center"></div>
-            </div>
+    <!-- LOGIN FORM -->
 
-            <div class="orbit-dot"></div>
-            <div class="clock-caption">YOUR TIME. YOUR PROGRESS.</div>
-
-        </div>
-
-        <div class="bottom-info">
-            <div>Designed for focused teams.</div>
-            <div class="live">
-                <span class="live-dot"></span>
-                SYSTEM READY
-            </div>
-        </div>
-
-    </section>
-
-    <!-- LOGIN PANEL -->
-    <section class="right">
+    <div id="loginPanel">
 
         <div class="form-top">
             <div class="tag">✦ Your workspace awaits</div>
-
             <h2>Welcome back.</h2>
-
             <p>
                 Sign in to continue where you left off.
                 Enter your account details below.
@@ -687,7 +715,6 @@ body::after {
 
                 <div class="input-wrap">
                     <span class="field-icon">✉</span>
-
                     <input
                         type="email"
                         id="email"
@@ -702,27 +729,21 @@ body::after {
 
                 <div class="input-wrap">
                     <span class="field-icon">⌑</span>
-
                     <input
                         type="password"
                         id="password"
                         placeholder="Enter your password"
-                        class="password-input"
                         autocomplete="current-password"
                         required
                         style="padding-right:65px">
 
-                    <button
-                        type="button"
-                        class="toggle"
-                        id="togglePassword">
+                    <button type="button" class="toggle" id="togglePassword">
                         SHOW
                     </button>
                 </div>
             </div>
 
             <div class="options">
-
                 <label class="remember">
                     <input type="checkbox" id="rememberMe">
                     Remember me
@@ -731,7 +752,6 @@ body::after {
                 <a href="#" class="forgot" id="forgotPassword">
                     Forgot password?
                 </a>
-
             </div>
 
             <button type="submit" class="submit" id="loginButton">
@@ -743,31 +763,241 @@ body::after {
 
         </form>
 
-        <div class="divider"></div>
+    </div>
 
-        <div class="security">
-            <span>▣</span>
-            Your workspace is protected by secure authentication
+    <!-- TWO FACTOR AUTHENTICATION PANEL -->
+
+    <div id="twoFactorPanel" hidden>
+
+        <div class="form-top">
+            <div class="tag">✦ Account security</div>
+
+            <h2 id="twoFactorTitle">Verify your identity.</h2>
+
+            <p id="twoFactorDescription">
+                Enter the six-digit code from your authenticator app.
+            </p>
         </div>
 
-        <div class="footer">
-            © 2026 WorkTrack · All rights reserved
+        <!-- FIRST-TIME SETUP INSTRUCTIONS -->
+
+        <div id="authenticatorSetup" hidden>
+
+            <div class="field">
+                <label for="manualEntryKey">AUTHENTICATOR SETUP KEY</label>
+
+                <input
+                    type="text"
+                    id="manualEntryKey"
+                    readonly>
+            </div>
+
+            <p class="setup-instructions">
+                1. Open Google Authenticator on your phone.<br>
+                2. Tap the + button.<br>
+                3. Select Enter a setup key.<br>
+                4. Enter WorkTrack as the account name.<br>
+                5. Paste the setup key shown above.<br>
+                6. Select Time based and tap Add.
+            </p>
+
+            <div class="divider"></div>
+
         </div>
 
-    </section>
+        <!-- AUTHENTICATOR CODE FORM -->
 
+        <form id="twoFactorForm">
+
+            <div class="field">
+                <label for="authenticatorCode">
+                    SIX-DIGIT AUTHENTICATOR CODE
+                </label>
+
+                <input
+                    type="text"
+                    id="authenticatorCode"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    pattern="[0-9]{6}"
+                    placeholder="000000"
+                    required>
+            </div>
+
+            <button type="submit"
+                    class="submit"
+                    id="verifyTwoFactorButton">
+                <span>Verify and continue</span>
+                <span class="arrow">→</span>
+            </button>
+
+        </form>
+
+        <p class="message" id="twoFactorMessage" aria-live="polite"></p>
+
+        <button type="button"
+                id="backToLoginButton"
+                class="reset-back">
+            ← Back to login
+        </button>
+
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="security">
+        <span>▣</span>
+        Your workspace is protected by secure authentication
+    </div>
+
+    <div class="footer">
+        © 2026 WorkTrack · All rights reserved
+    </div>
+
+</section>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+
+<div class="modal-overlay" id="resetModal"
+     role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+
+    <div class="reset-modal">
+
+        <button type="button" class="reset-close"
+                id="closeResetModal" aria-label="Close">&times;</button>
+
+        <div class="tag">✦ Account recovery</div>
+
+        <h2 id="resetTitle">Reset your password.</h2>
+
+        <p class="intro" id="resetIntro">
+            Enter your registered WorkTrack email address.
+            We'll send you a verification code.
+        </p>
+
+        <form id="resetEmailForm">
+
+            <div class="field">
+                <label for="resetEmail">REGISTERED EMAIL ADDRESS</label>
+
+                <input type="email"
+                       id="resetEmail"
+                       placeholder="Enter your registered email"
+                       autocomplete="email"
+                       required>
+            </div>
+
+            <button type="submit" class="submit" id="sendOtpButton">
+                <span>Send verification code</span>
+                <span class="arrow">→</span>
+            </button>
+
+        </form>
+
+        <form id="verifyOtpForm" hidden>
+
+            <div class="field">
+                <label for="resetOtp">SIX-DIGIT OTP</label>
+
+                <input type="text"
+                       id="resetOtp"
+                       inputmode="numeric"
+                       autocomplete="one-time-code"
+                       maxlength="6"
+                       pattern="[0-9]{6}"
+                       placeholder="Enter the 6-digit code"
+                       required>
+            </div>
+
+            <button type="submit" class="submit" id="verifyOtpButton">
+                <span>Verify OTP</span>
+                <span class="arrow">→</span>
+            </button>
+
+        </form>
+
+        <form id="newPasswordForm" hidden>
+
+            <div class="field">
+                <label for="newPassword">NEW PASSWORD</label>
+
+                <input type="password"
+                       id="newPassword"
+                       minlength="8"
+                       autocomplete="new-password"
+                       placeholder="At least 8 characters"
+                       required>
+            </div>
+
+            <div class="field">
+                <label for="confirmNewPassword">CONFIRM NEW PASSWORD</label>
+
+                <input type="password"
+                       id="confirmNewPassword"
+                       minlength="8"
+                       autocomplete="new-password"
+                       placeholder="Re-enter your new password"
+                       required>
+            </div>
+
+            <button type="submit" class="submit" id="savePasswordButton">
+                <span>Update password</span>
+                <span class="arrow">→</span>
+            </button>
+
+        </form>
+
+        <p class="reset-message" id="resetMessage" aria-live="polite"></p>
+
+        <button type="button" class="reset-back" id="resetBackButton" hidden>
+            ← Back
+        </button>
+
+    </div>
 </div>
 
 <script>
-const API_URL = "/api/auth/login";
+
+// =========================================================
+// API CONFIGURATION
+// =========================================================
+
+const API_BASE_URL = window.location.origin + "/api/auth";
+
+// =========================================================
+// LOGIN ELEMENTS
+// =========================================================
 
 const form = document.getElementById("loginForm");
+const loginPanel = document.getElementById("loginPanel");
 const message = document.getElementById("message");
 const loginButton = document.getElementById("loginButton");
 
-// Show / hide password
-document.getElementById("togglePassword")
-.addEventListener("click", function() {
+const twoFactorPanel = document.getElementById("twoFactorPanel");
+const twoFactorForm = document.getElementById("twoFactorForm");
+const twoFactorMessage = document.getElementById("twoFactorMessage");
+
+const twoFactorTitle = document.getElementById("twoFactorTitle");
+const twoFactorDescription = document.getElementById("twoFactorDescription");
+
+const authenticatorSetup = document.getElementById("authenticatorSetup");
+const manualEntryKey = document.getElementById("manualEntryKey");
+const authenticatorCode = document.getElementById("authenticatorCode");
+
+const verifyTwoFactorButton =
+    document.getElementById("verifyTwoFactorButton");
+
+let challengeToken = "";
+let twoFactorPurpose = "";
+let rememberLogin = false;
+
+// =========================================================
+// SHOW / HIDE PASSWORD
+// =========================================================
+
+document.getElementById("togglePassword").addEventListener("click", function() {
 
     const password = document.getElementById("password");
 
@@ -780,14 +1010,106 @@ document.getElementById("togglePassword")
     }
 });
 
-// Login
+// =========================================================
+// API RESPONSE HELPER
+// =========================================================
+
+async function readApiResponse(response) {
+
+    const responseText = await response.text();
+
+    let result = {};
+
+    try {
+        result = responseText ? JSON.parse(responseText) : {};
+    } catch {
+        throw new Error("Invalid server response. Check the API.");
+    }
+
+    console.log("API URL:", response.url);
+    console.log("HTTP Status:", response.status);
+    console.log("API Response:", result);
+
+    if (!response.ok) {
+        throw new Error(
+            result.message ||
+            "Request failed. HTTP Status: " + response.status
+        );
+    }
+
+    return result;
+}
+
+async function postAuthRequest(endpoint, data) {
+
+    const response = await fetch(API_BASE_URL + endpoint, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+
+    return await readApiResponse(response);
+}
+
+// =========================================================
+// SHOW TWO FACTOR SCREEN
+// =========================================================
+
+function showTwoFactorPage(isSetup) {
+
+    loginPanel.hidden = true;
+    twoFactorPanel.hidden = false;
+
+    if (isSetup) {
+
+        twoFactorTitle.textContent =
+            "Set up your authenticator.";
+
+        twoFactorDescription.textContent =
+            "Add WorkTrack to Google Authenticator using the setup key below.";
+
+        authenticatorSetup.hidden = false;
+
+        twoFactorMessage.textContent =
+            "After adding your account, enter the six-digit code.";
+
+    } else {
+
+        twoFactorTitle.textContent =
+            "Verify your identity.";
+
+        twoFactorDescription.textContent =
+            "Enter the six-digit code displayed in your authenticator app.";
+
+        authenticatorSetup.hidden = true;
+
+        twoFactorMessage.textContent =
+            "Your password was verified. Complete the second step to continue.";
+    }
+
+    twoFactorMessage.style.color = "#2563EB";
+
+    authenticatorCode.value = "";
+
+    if (!isSetup) {
+        authenticatorCode.focus();
+    }
+}
+
+// =========================================================
+// LOGIN
+// =========================================================
+
 form.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
-    const rememberMe = document.getElementById("rememberMe").checked;
+
+    rememberLogin = document.getElementById("rememberMe").checked;
 
     message.style.color = "#2563EB";
     message.textContent = "Checking your account...";
@@ -797,32 +1119,138 @@ form.addEventListener("submit", async function(event) {
 
     try {
 
-        const response = await fetch(API_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email: email,
-                password: password
-            })
+        // STEP 1: Verify email and password.
+
+        const result = await postAuthRequest("/login", {
+            email: email,
+            password: password
         });
 
-        const responseText = await response.text();
-
-        let result = {};
-
-        try {
-            result = responseText ? JSON.parse(responseText) : {};
-        } catch {
-            throw new Error("Invalid server response. Check your API.");
-        }
-
-        if (!response.ok) {
+        if (!result.challengeToken) {
             throw new Error(
-                result.message || "Invalid email or password."
+                "The server did not return a 2FA challenge token."
             );
         }
+
+        challengeToken = result.challengeToken;
+
+        // STEP 2: First-time authenticator setup.
+
+        if (result.requiresTwoFactorSetup === true) {
+
+            twoFactorPurpose = "setup";
+
+            message.textContent = "Preparing authenticator setup...";
+
+            const setupResult = await postAuthRequest("/2fa/setup", {
+                challengeToken: challengeToken
+            });
+
+            if (!setupResult.manualEntryKey) {
+                throw new Error(
+                    "Authenticator setup key was not returned."
+                );
+            }
+
+            manualEntryKey.value = setupResult.manualEntryKey;
+
+            showTwoFactorPage(true);
+
+        }
+
+        // STEP 3: Existing authenticator user.
+
+        else if (result.requiresTwoFactor === true) {
+
+            twoFactorPurpose = "login";
+
+            showTwoFactorPage(false);
+
+        }
+
+        else {
+
+            throw new Error(
+                "Unexpected login response from the server."
+            );
+        }
+
+    } catch (error) {
+
+        console.error("Login error:", error);
+
+        message.style.color = "#DC3545";
+        message.textContent = error.message;
+
+        challengeToken = "";
+        twoFactorPurpose = "";
+
+        loginButton.disabled = false;
+
+        loginButton.innerHTML =
+            "<span>Sign in to WorkTrack</span><span class='arrow'>→</span>";
+    }
+});
+
+// =========================================================
+// VERIFY TWO FACTOR AUTHENTICATION
+// =========================================================
+
+twoFactorForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const code = authenticatorCode.value.trim();
+
+    if (!/^\d{6}$/.test(code)) {
+
+        twoFactorMessage.style.color = "#DC3545";
+
+        twoFactorMessage.textContent =
+            "Please enter a valid six-digit authenticator code.";
+
+        return;
+    }
+
+    if (!challengeToken || !twoFactorPurpose) {
+
+        twoFactorMessage.style.color = "#DC3545";
+
+        twoFactorMessage.textContent =
+            "Your login session has expired. Please log in again.";
+
+        return;
+    }
+
+    verifyTwoFactorButton.disabled = true;
+
+    verifyTwoFactorButton.innerHTML =
+        "<span>Verifying...</span>";
+
+    twoFactorMessage.style.color = "#2563EB";
+    twoFactorMessage.textContent =
+        "Verifying your authenticator code...";
+
+    try {
+
+        // Choose setup verification or normal login verification.
+
+        const endpoint = twoFactorPurpose === "setup"
+            ? "/2fa/verify-setup"
+            : "/2fa/verify-login";
+
+        const result = await postAuthRequest(endpoint, {
+            challengeToken: challengeToken,
+            code: code
+        });
+
+        // A normal access JWT must be returned only after 2FA succeeds.
+
+        if (!result.token) {
+            throw new Error("Access token was not returned.");
+        }
+
+        // Dashboard mapping.
 
         const dashboards = {
             Admin: "/admin/index.html",
@@ -833,20 +1261,25 @@ form.addEventListener("submit", async function(event) {
 
         const dashboard = dashboards[result.role];
 
-        if (!result.token || !dashboard) {
-            throw new Error("Invalid login information or user role.");
+        if (!dashboard) {
+            throw new Error("Invalid user role.");
         }
 
         if (result.dashboard && result.dashboard !== dashboard) {
-            throw new Error("Dashboard does not match your assigned role.");
+            throw new Error(
+                "Dashboard does not match your assigned role."
+            );
         }
 
-        // Clear old session information
+        // Clear previously stored authentication details.
+
         const keys = [
             "authToken",
             "userRole",
             "userName",
-            "userId"
+            "userId",
+            "departmentId",
+            "managerId"
         ];
 
         keys.forEach(key => {
@@ -854,41 +1287,426 @@ form.addEventListener("submit", async function(event) {
             localStorage.removeItem(key);
         });
 
-        // Store authentication information
-        const storage = rememberMe ? localStorage : sessionStorage;
+        // Store the access token after successful 2FA.
+
+        const storage = rememberLogin
+            ? localStorage
+            : sessionStorage;
 
         storage.setItem("authToken", result.token);
         storage.setItem("userRole", result.role);
         storage.setItem("userName", result.fullName || "");
         storage.setItem("userId", result.userId ?? "");
 
-        message.style.color = "#2563EB";
-        message.textContent = "Welcome back! Opening your dashboard...";
+        if (result.departmentId != null) {
+            storage.setItem("departmentId", result.departmentId);
+        }
+
+        if (result.managerId != null) {
+            storage.setItem("managerId", result.managerId);
+        }
+
+        challengeToken = "";
+        twoFactorPurpose = "";
+
+        twoFactorMessage.style.color = "#16A34A";
+
+        twoFactorMessage.textContent =
+            "Authentication successful! Opening your dashboard...";
 
         window.location.href = dashboard;
 
     } catch (error) {
 
-        message.style.color = "#DC3545";
-        message.textContent = error.message;
+        console.error("2FA verification error:", error);
 
-        loginButton.disabled = false;
-        loginButton.innerHTML =
-            "<span>Sign in to WorkTrack</span><span class='arrow'>→</span>";
+        twoFactorMessage.style.color = "#DC3545";
+        twoFactorMessage.textContent = error.message;
 
-        console.error("Login error:", error);
+        authenticatorCode.value = "";
+        authenticatorCode.focus();
+
+    } finally {
+
+        verifyTwoFactorButton.disabled = false;
+
+        verifyTwoFactorButton.innerHTML =
+            "<span>Verify and continue</span><span class='arrow'>→</span>";
     }
 });
 
-// Forgot password
+// =========================================================
+// BACK TO LOGIN
+// =========================================================
+
+document.getElementById("backToLoginButton")
+    .addEventListener("click", function() {
+
+        challengeToken = "";
+        twoFactorPurpose = "";
+
+        manualEntryKey.value = "";
+        authenticatorCode.value = "";
+
+        twoFactorPanel.hidden = true;
+        loginPanel.hidden = false;
+
+        message.style.color = "#64748B";
+        message.textContent =
+            "Please sign in again to continue.";
+
+        loginButton.disabled = false;
+
+        loginButton.innerHTML =
+            "<span>Sign in to WorkTrack</span><span class='arrow'>→</span>";
+    });
+
+// =========================================================
+// FORGOT PASSWORD
+// =========================================================
+
+const resetModal = document.getElementById("resetModal");
+const resetEmailForm = document.getElementById("resetEmailForm");
+const verifyOtpForm = document.getElementById("verifyOtpForm");
+const newPasswordForm = document.getElementById("newPasswordForm");
+
+const resetMessage = document.getElementById("resetMessage");
+const resetTitle = document.getElementById("resetTitle");
+const resetIntro = document.getElementById("resetIntro");
+const resetBackButton = document.getElementById("resetBackButton");
+
+let resetEmailAddress = "";
+let passwordResetToken = "";
+let resetStep = 1;
+
+// Display reset messages.
+
+function showResetMessage(text, isError = false) {
+
+    resetMessage.style.color =
+        isError ? "#DC3545" : "#2563EB";
+
+    resetMessage.textContent = text;
+}
+
+// Change reset form steps.
+
+function setResetStep(step) {
+
+    resetStep = step;
+
+    resetEmailForm.hidden = step !== 1;
+    verifyOtpForm.hidden = step !== 2;
+    newPasswordForm.hidden = step !== 3;
+
+    resetBackButton.hidden = step === 1;
+
+    resetMessage.textContent = "";
+
+    if (step === 1) {
+
+        resetTitle.textContent = "Reset your password.";
+
+        resetIntro.textContent =
+            "Enter your registered WorkTrack email address. We'll send you a verification code.";
+
+    } else if (step === 2) {
+
+        resetTitle.textContent = "Verify your email.";
+
+        resetIntro.textContent =
+            "Enter the six-digit OTP sent to " +
+            resetEmailAddress +
+            ". The code expires in 5 minutes.";
+
+        document.getElementById("resetOtp").focus();
+
+    } else {
+
+        resetTitle.textContent = "Create a new password.";
+
+        resetIntro.textContent =
+            "Choose a new password with at least 8 characters.";
+
+        document.getElementById("newPassword").focus();
+    }
+}
+
+// Button loading state.
+
+function setButtonLoading(button, loading, normalText) {
+
+    button.disabled = loading;
+
+    button.innerHTML = loading
+        ? "<span>Please wait...</span>"
+        : "<span>" + normalText + "</span><span class='arrow'>→</span>";
+}
+
+// Open forgot password.
+
 document.getElementById("forgotPassword")
-.addEventListener("click", function(event) {
+    .addEventListener("click", function(event) {
+
+        event.preventDefault();
+
+        resetEmailAddress =
+            document.getElementById("email").value.trim();
+
+        passwordResetToken = "";
+
+        resetModal.classList.add("show");
+
+        setResetStep(1);
+
+        document.getElementById("resetEmail").value =
+            resetEmailAddress;
+
+        document.getElementById("resetEmail").focus();
+    });
+
+// Close modal.
+
+function closeResetModal() {
+
+    resetModal.classList.remove("show");
+
+    resetEmailForm.reset();
+    verifyOtpForm.reset();
+    newPasswordForm.reset();
+
+    resetEmailAddress = "";
+    passwordResetToken = "";
+
+    setResetStep(1);
+}
+
+document.getElementById("closeResetModal")
+    .addEventListener("click", closeResetModal);
+
+resetModal.addEventListener("click", function(event) {
+
+    if (event.target === resetModal) {
+        closeResetModal();
+    }
+});
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape" &&
+        resetModal.classList.contains("show")) {
+        closeResetModal();
+    }
+});
+
+// STEP 1: REQUEST OTP.
+
+resetEmailForm.addEventListener("submit", async function(event) {
+
     event.preventDefault();
 
-    alert(
-        "Please contact your system administrator to reset your password."
-    );
+    const email =
+        document.getElementById("resetEmail").value.trim();
+
+    const button = document.getElementById("sendOtpButton");
+
+    if (!email) {
+        showResetMessage(
+            "Please enter your registered email address.",
+            true
+        );
+        return;
+    }
+
+    setButtonLoading(button, true, "Send verification code");
+
+    try {
+
+        const result = await postAuthRequest(
+            "/forgot-password/request",
+            {email: email}
+        );
+
+        resetEmailAddress = email;
+
+        setResetStep(2);
+
+        showResetMessage(
+            result.message ||
+            "OTP request processed. Check your registered email."
+        );
+
+    } catch (error) {
+
+        console.error("OTP Request Error:", error);
+
+        showResetMessage(error.message, true);
+
+    } finally {
+
+        setButtonLoading(button, false, "Send verification code");
+    }
 });
+
+// STEP 2: VERIFY OTP.
+
+verifyOtpForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const otp =
+        document.getElementById("resetOtp").value.trim();
+
+    const button = document.getElementById("verifyOtpButton");
+
+    if (!/^\d{6}$/.test(otp)) {
+        showResetMessage(
+            "Enter the six-digit OTP sent to your email.",
+            true
+        );
+        return;
+    }
+
+    setButtonLoading(button, true, "Verify OTP");
+
+    try {
+
+        const result = await postAuthRequest(
+            "/forgot-password/verify",
+            {
+                email: resetEmailAddress,
+                otp: otp
+            }
+        );
+
+        if (!result.resetToken) {
+            throw new Error(
+                "The server did not return a password reset token."
+            );
+        }
+
+        passwordResetToken = result.resetToken;
+
+        setResetStep(3);
+
+        showResetMessage(
+            "OTP verified successfully. Create your new password."
+        );
+
+    } catch (error) {
+
+        console.error("OTP Verification Error:", error);
+
+        showResetMessage(error.message, true);
+
+    } finally {
+
+        setButtonLoading(button, false, "Verify OTP");
+    }
+});
+
+// STEP 3: RESET PASSWORD.
+
+newPasswordForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const newPassword =
+        document.getElementById("newPassword").value;
+
+    const confirmPassword =
+        document.getElementById("confirmNewPassword").value;
+
+    const button = document.getElementById("savePasswordButton");
+
+    if (newPassword.length < 8) {
+        showResetMessage(
+            "Password must contain at least 8 characters.",
+            true
+        );
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        showResetMessage(
+            "New password and confirm password do not match.",
+            true
+        );
+        return;
+    }
+
+    if (!passwordResetToken) {
+        showResetMessage(
+            "Your reset session has expired. Please start again.",
+            true
+        );
+        return;
+    }
+
+    setButtonLoading(button, true, "Update password");
+
+    try {
+
+        const result = await postAuthRequest(
+            "/forgot-password/reset",
+            {
+                resetToken: passwordResetToken,
+                newPassword: newPassword,
+                confirmPassword: confirmPassword
+            }
+        );
+
+        passwordResetToken = "";
+
+        showResetMessage(
+            result.message ||
+            "Password updated successfully. You can now log in."
+        );
+
+        setTimeout(() => {
+
+            const savedEmail = resetEmailAddress;
+
+            closeResetModal();
+
+            document.getElementById("email").value =
+                savedEmail;
+
+            document.getElementById("password").value = "";
+
+            message.style.color = "#16A34A";
+
+            message.textContent =
+                "Password reset successfully. Please sign in with your new password.";
+
+        }, 1400);
+
+    } catch (error) {
+
+        console.error("Password Reset Error:", error);
+
+        showResetMessage(error.message, true);
+
+    } finally {
+
+        setButtonLoading(button, false, "Update password");
+    }
+});
+
+// BACK BUTTON.
+
+resetBackButton.addEventListener("click", function() {
+
+    if (resetStep === 3) {
+
+        setResetStep(2);
+
+    } else if (resetStep === 2) {
+
+        setResetStep(1);
+    }
+});
+
 </script>
 
 </body>
