@@ -47,14 +47,17 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddOpenApi();
 builder.Services.AddScoped<EmailService>();
 
+
 // 7. Configure CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        policy.WithOrigins(
+            "https://witty-cliff-0c1460a00.6.azurestaticapps.net/login.html"
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod();
     });
 });
 
