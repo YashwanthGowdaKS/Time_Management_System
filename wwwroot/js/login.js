@@ -1,5 +1,5 @@
 // API URL - uses the same ASP.NET Core server as the login page
-const API_URL = "/api/auth/login";
+const API_URL = "https://timesheet-be-efh7e8huhtade0cy.centralindia-01.azurewebsites.net/";
 
 // HTML elements
 const loginForm = document.getElementById("loginForm");
