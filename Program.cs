@@ -15,6 +15,7 @@ DotNetEnv.Env.Load(".env");
 
 // 2. Create application builder
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHealthChecks();
 
 // 3. Register API controllers
 builder.Services.AddControllers();
