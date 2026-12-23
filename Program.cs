@@ -174,6 +174,7 @@ app.MapGet("/debug/routes", () =>
 
     return Results.Ok(routes);
 });
-
+app.MapGet("/health", () =>
+    Results.Ok("Healthy"));
 // 22. Run application
 app.Run();
